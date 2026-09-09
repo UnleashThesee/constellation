@@ -6,6 +6,7 @@ import { SwipeScreenV3 } from './features/swipe/SwipeScreenV3';
 import { AideChoix } from './features/aide_choix/AideChoix';
 import { FeteApp } from './features/fete/FeteApp';
 import { BivouacApp } from './features/bivouac/BivouacApp';
+import { DisposApp } from './features/dispos/DisposApp';
 import { MapScreen } from './features/map/MapScreen';
 import { CombinatorScreen } from './features/combinator/CombinatorScreen';
 import { IdeasScreen } from './features/ideas/IdeasScreen';
@@ -217,5 +218,6 @@ export default function App() {
   if (location.pathname.startsWith('/choix')) return <AideChoix />;
   if (location.pathname.startsWith('/fete')) return <FeteApp />;
   if (location.pathname.startsWith('/bivouac')) return <BivouacApp />;
+  if (location.pathname.startsWith('/dispos')) return <DisposApp />;
   return <MainApp />;
 }
