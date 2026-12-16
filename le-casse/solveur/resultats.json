@@ -1,0 +1,242 @@
+[
+ {
+  "id": 1,
+  "nom": "Le mont-de-piété",
+  "taille": "15×8",
+  "routes": [
+   {
+    "nom": "Chrono — par la boutique, dans le dos du veilleur",
+    "tours": 22,
+    "actions": "NEEENEE.WWNNNNSSSWWWSS",
+    "valide": true
+   },
+   {
+    "nom": "Ombre — par la réserve",
+    "tours": 26,
+    "actions": "NNWWNNNNEEEEEEWWWWWSSSSEES",
+    "valide": true
+   },
+   {
+    "nom": "Porte — par le couloir, en aveuglant la sentinelle",
+    "tours": 39,
+    "actions": "NEEENEEEEENNNeWWWWWWEEEEESSSS.WWWWWWWWS",
+    "valide": true
+   }
+  ],
+  "any": {
+   "tours": 22,
+   "actions": "NEEENEE.WWNNNNSSSWWWSS",
+   "etats": 187,
+   "ms": 7,
+   "valide": true
+  },
+  "cent": {
+   "tours": 34,
+   "actions": "NEEENEEEEENNNeWWWWWWWWWWWWSSSSSEES",
+   "etats": 1021,
+   "ms": 11,
+   "valide": true
+  }
+ },
+ {
+  "id": 2,
+  "nom": "Le manoir Vaubert",
+  "taille": "16×8",
+  "routes": [
+   {
+    "nom": "Discrétion — au rythme de la sentinelle",
+    "tours": 21,
+    "actions": "NNNN..NNNWSS....ESSSS",
+    "valide": true
+   },
+   {
+    "nom": "Obscurité — éteindre la lampe du salon",
+    "tours": 35,
+    "actions": "NNNN..NNWN......EEEEESW...WWWSSSSSS",
+    "valide": true
+   },
+   {
+    "nom": "Diversion — éteindre la lampe de la chambre",
+    "tours": 31,
+    "actions": "NNNN..NNNWSWWWSWWWWEEESSSSEEEES",
+    "valide": true
+   }
+  ],
+  "any": {
+   "tours": 21,
+   "actions": "NNNN..NNNWSwS...ESSSS",
+   "etats": 394,
+   "ms": 6,
+   "valide": true
+  },
+  "cent": {
+   "tours": 55,
+   "actions": "NNNWWWWNNNNWNWW.WWEEEESEEEEwN.......EEEEESW...WSWWSSSSS",
+   "etats": 21226,
+   "ms": 150,
+   "valide": true
+  }
+ },
+ {
+  "id": 3,
+  "nom": "La bibliothèque des Archives",
+  "taille": "15×9",
+  "routes": [
+   {
+    "nom": "Discrétion — par les rayonnages",
+    "tours": 30,
+    "actions": "NENNENNWNWWWWWEe..EEESESSWSSWS",
+    "valide": true
+   },
+   {
+    "nom": "Diversion — le caillou",
+    "tours": 26,
+    "actions": "NWWWWWNNE>ENNNSSWWSSEEEEES",
+    "valide": true
+   },
+   {
+    "nom": "Diversion — la lampe du couloir",
+    "tours": 41,
+    "actions": "NEEEEEEENN.NNSWWWWWWNNWWWWNNNSSWWSSEEEEES",
+    "valide": true
+   }
+  ],
+  "any": {
+   "tours": 26,
+   "actions": "NWWWWWNNE>ENNNSSWWSSEEEEES",
+   "etats": 851,
+   "ms": 6,
+   "valide": true
+  },
+  "cent": {
+   "tours": 62,
+   "actions": "NWWWWEEEEENNENN..NWWENEESS.NNEESESWNvNWWWWWNSWWWWE.EESESSWSSWS",
+   "etats": 69267,
+   "ms": 431,
+   "valide": true
+  }
+ },
+ {
+  "id": 4,
+  "nom": "La galerie Montclar",
+  "taille": "17×8",
+  "routes": [
+   {
+    "nom": "Discrétion — le tour complet, dans le flux de la ronde",
+    "tours": 40,
+    "actions": "NWWWWWWWNNNNEEEEEEENSEEEEEEESSSSWWWWWWWS",
+    "valide": true
+   },
+   {
+    "nom": "Diversion — le caillou pour vider le poste de garde",
+    "tours": 35,
+    "actions": "NWWWWWWWNNNNEEEEEEESEE<.WNWNSSSnSSS",
+    "valide": true
+   },
+   {
+    "nom": "Force — la fiole sur la sentinelle, retour par le raccourci",
+    "tours": 28,
+    "actions": "NWWWWWWWNNNNEEEEEEENSSSSSSSS",
+    "valide": true
+   }
+  ],
+  "any": {
+   "tours": 28,
+   "actions": "NWWWWWWWNNNNEEEEEEENSSSSSSSS",
+   "etats": 6108,
+   "ms": 37,
+   "valide": true
+  },
+  "cent": {
+   "tours": 49,
+   "actions": "NWWWWWWWNNNNEEEEEEENS<SSSSEEEWWWSSEEEEEEEWWWWWWWS",
+   "etats": 7860,
+   "ms": 39,
+   "valide": true
+  }
+ },
+ {
+  "id": 5,
+  "nom": "Le comptoir des changeurs",
+  "taille": "17×11",
+  "routes": [
+   {
+    "nom": "Discrétion — la clé du bureau, au rythme du commis",
+    "tours": 42,
+    "actions": "NWWWWWWWSENWSSSSNN.NEEEEEENNNNNEEEWWSSSSES",
+    "valide": true
+   },
+   {
+    "nom": "Force — endormir le veilleur pour sa clé",
+    "tours": 43,
+    "actions": "NEEEEEEESSSWWEENNNNNWNWWWNWWWWWEEEESSSWWWSS",
+    "valide": true
+   },
+   {
+    "nom": "Obscurité — la porte de service, lampe éteinte",
+    "tours": 40,
+    "actions": "NEEEEEEESNNNNSSWWWWNNNWWWWWEEEES.SSWWWSS",
+    "valide": true
+   }
+  ],
+  "any": {
+   "tours": 38,
+   "actions": "NEEEEEEESSSWWEENNWWW<WWWWWWNNNNNSSSSES",
+   "etats": 24554,
+   "ms": 179,
+   "valide": true
+  },
+  "cent": {
+   "tours": 62,
+   "actions": "NEEEEEEESSSWWEENNNNNNSSS<WWWWWNNNNWWWWWWWWWWWEEEEEEEEESSSWWWSS",
+   "etats": 591756,
+   "ms": 5335,
+   "valide": true
+  }
+ },
+ {
+  "id": 6,
+  "nom": "Le donjon",
+  "taille": "19×9",
+  "routes": [
+   {
+    "nom": "Discrétion — la clé de la salle des gardes",
+    "tours": 40,
+    "actions": "NWWWNNNENNN.ENEESEEEEENWWWWWWWSSWSSSEEES",
+    "valide": true
+   },
+   {
+    "nom": "Caisse — avancer à couvert dans le couloir",
+    "tours": 30,
+    "actions": "NWWWNNNEEEEEEEENNNNSSWWWWSSWSS",
+    "valide": true
+   },
+   {
+    "nom": "Diversion — les cailloux pour faire quitter son poste à la sentinelle",
+    "tours": 52,
+    "actions": "NENNN....SSWWWSWEEEEEEEE>NNWWWWNNEEEENNNNSSWWWWSSWSS",
+    "valide": true
+   },
+   {
+    "nom": "Force — la fiole sur la sentinelle du couloir",
+    "tours": 60,
+    "actions": "NENNN....SSWWWSWEEEENEEEEEEEEEEEEN.NNWWWWWWWWNNNNSSWWWWSSWSS",
+    "valide": true
+   }
+  ],
+  "any": {
+   "tours": 30,
+   "actions": "NWWWNNNEEEEEEEENNNNSSWWWWSSWSS",
+   "etats": 290,
+   "ms": 5,
+   "valide": true
+  },
+  "cent": {
+   "tours": 65,
+   "actions": "NWWWNNNENNNNENSWSSnE.EEEEEENNNNSSEEEEE..ENNNWNSESSWWWWWWWWWWSSWSS",
+   "etats": 86664,
+   "ms": 619,
+   "valide": true
+  }
+ }
+]

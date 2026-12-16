@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Construit assets/atlas.png (+ src/atlas.gen.js) et assets/sfx/*.mp3 à partir des sources CC0
+copiées dans assets/sources/. Usage : python3 outils/atlas.py [apercu.png]"""
+import os, subprocess, sys
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, 'assets', 'sources')
+SHEETS = {
+    'R': Image.open(os.path.join(SRC, 'kenney-roguelike-rpg-pack', 'roguelikeSheet_transparent.png')).convert('RGBA'),
+    'I': Image.open(os.path.join(SRC, 'kenney-roguelike-indoors', 'roguelikeIndoor_transparent.png')).convert('RGBA'),
+    'C': Image.open(os.path.join(SRC, 'kenney-roguelike-characters', 'roguelikeChar_transparent.png')).convert('RGBA'),
+}
+
+def tile(s, c, r):
+    return SHEETS[s].crop((c * 17, r * 17, c * 17 + 16, r * 17 + 16))
+
+def comp(*layers):
+    t = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for c, r in layers:
+        t.alpha_composite(tile('C', c, r))
+    return t
+
+def art(rows, pal):
+    t = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                t.putpixel((x, y), pal[ch])
+    return t
+
+def glyph(rows, col, out=(30, 24, 30, 255)):
+    """Glyphe 5×7 agrandi ×2, avec contour."""
+    t = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    pts = set()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == '#':
+                for dy in (0, 1):
+                    for dx in (0, 1):
+                        pts.add((3 + x * 2 + dx, 1 + y * 2 + dy))
+    for (x, y) in pts:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if 0 <= x + dx < 16 and 0 <= y + dy < 16:
+                    t.putpixel((x + dx, y + dy), out)
+    for p in pts:
+        t.putpixel(p, col)
+    return t
+
+def repaint(t, edits):
+    t = t.copy()
+    for (x, y), col in edits.items():
+        t.putpixel((x, y), col + (255,))
+    return t
+
+F = {}  # nom -> image 16×16
+
+# --- sols, murs ------------------------------------------------------------
+for name, (c, r) in {
+    'bois': (8, 2), 'bois2': (8, 3), 'parquet': (9, 2), 'parquet2': (9, 3), 'dalle': (6, 2), 'dalle2': (6, 3),
+    'marbre': (7, 2), 'marbre2': (7, 3), 'brique': (5, 2), 'brique2': (5, 3),
+    'm_pierre': (26, 18), 'm_pierre2': (26, 19), 'm_creme': (19, 18), 'm_creme2': (19, 19), 'm_bois': (34, 17), 'm_bois2': (35, 17),
+    'plat_bois': (50, 17), 'plat_pierre': (22, 15),
+}.items():
+    F[name] = tile('R', c, r)
+for name, (c0, r0) in {'tapisR': (10, 13), 'tapisV': (10, 16), 'tapisB': (10, 22)}.items():
+    for j in range(3):
+        for i in range(3):
+            F[f'{name}{j * 3 + i}'] = tile('R', c0 + i, r0 + j)
+cap = Image.new('RGBA', (16, 16), (54, 52, 70, 255))
+for (x, y) in [(2, 3), (9, 1), (12, 7), (5, 10), (13, 13), (7, 14), (1, 12), (10, 4), (4, 6)]:
+    cap.putpixel((x, y), (64, 62, 82, 255))
+for k in range(16):
+    for (x, y) in [(k, 0), (0, k)]: cap.putpixel((x, y), (70, 68, 90, 255))
+    for (x, y) in [(k, 15), (15, k)]: cap.putpixel((x, y), (40, 38, 54, 255))
+F['m_cap'] = cap
+
+# --- objets ----------------------------------------------------------------
+for name, (s, c, r) in {
+    'bague': ('R', 32, 9), 'bourse': ('R', 45, 10), 'coffret': ('R', 37, 9), 'bijou': ('R', 34, 9), 'grimoire': ('R', 50, 15),
+    'parchemin': ('R', 44, 15), 'statuette': ('R', 43, 10), 'tableau': ('R', 30, 10), 'lingots': ('R', 45, 11), 'orbe': ('R', 50, 9),
+    'tresor': ('R', 43, 11), 'caillou': ('R', 44, 10), 'fiole': ('R', 55, 12),
+    'caisse': ('R', 47, 17), 'caisse_top': ('R', 49, 17),
+    'lampe_on': ('I', 20, 1), 'lampe_off': ('I', 20, 0), 'torche_off': ('R', 16, 8), 'torche_on1': ('R', 17, 8), 'torche_on2': ('R', 18, 8),
+    'lustre': ('I', 18, 5), 'porte': ('R', 32, 1), 'porte_fer': ('R', 32, 2), 'etagere': ('R', 48, 12), 'etagere2': ('R', 47, 12),
+    'table': ('I', 5, 0), 'tab1': ('R', 29, 10), 'tab2': ('R', 31, 10), 'tab3': ('R', 29, 11), 'tab4': ('R', 30, 11),
+    'ban1': ('R', 51, 0), 'ban2': ('R', 51, 3), 'plante': ('I', 16, 0), 'grille': ('R', 35, 3),
+}.items():
+    F[name] = tile(s, c, r)
+
+GOLD, GOLD_D, GOLD_O = (255, 204, 0, 255), (232, 164, 0, 255), (150, 98, 22, 255)
+F['cle'] = art([
+    '', '', '', '',
+    '..ooo...........',
+    '.oYYYo..........',
+    'oYo.oYoooooooo..',
+    'oY...YYYYYYYYDo.',
+    'oYo.oDoooYoDoo..',
+    '.oDDDo..oDoDo...',
+    '..ooo....o.o....',
+], {'o': GOLD_O, 'Y': GOLD, 'D': GOLD_D})
+
+# --- personnages -------------------------------------------------------------
+HAIR, HAIR_D, SKIN, EYE = (92, 92, 92), (73, 73, 73), (229, 196, 157), (161, 125, 82)
+voleur = comp((0, 0), (3, 0), (15, 5), (23, 4))
+F['voleur'] = voleur
+F['voleur_dos'] = repaint(voleur, {**{(x, 4): HAIR for x in range(5, 11)}, **{(x, 5): HAIR for x in range(5, 11)}, **{(x, 6): HAIR_D for x in range(5, 11)}})
+F['voleur_cote'] = repaint(voleur, {(5, 4): HAIR, (6, 4): HAIR, (5, 5): HAIR, (6, 5): HAIR, (5, 6): HAIR_D,
+                                    (7, 5): SKIN, (8, 5): EYE, (9, 5): SKIN, (10, 5): EYE})
+STEEL, STEEL_D = (233, 233, 233), (204, 204, 204)
+def garde(pants, armor, helmet, key=False):
+    g = comp((0, 0), pants, armor, helmet)
+    dos = repaint(g, {**{(x, 4): STEEL for x in range(6, 11)}, **{(x, 5): STEEL_D for x in range(6, 11)}})
+    cote = repaint(g, {(6, 4): STEEL, (7, 4): SKIN, (8, 4): SKIN, (9, 4): SKIN, (10, 4): SKIN,
+                       (6, 5): STEEL, (7, 5): SKIN, (8, 5): EYE, (9, 5): SKIN, (10, 5): EYE})
+    out = [g, dos, cote]
+    if key:
+        for t in out:
+            for (x, y), c in {(3, 10): GOLD_O, (2, 11): GOLD_O, (3, 11): GOLD, (4, 11): GOLD_O, (3, 12): GOLD, (2, 12): GOLD_O, (4, 12): GOLD_O,
+                              (3, 13): GOLD, (4, 13): GOLD_D, (2, 13): GOLD_O, (3, 14): GOLD_O}.items():
+                t.putpixel((x, y), c)
+    return out
+F['garde'], F['garde_dos'], F['garde_cote'] = garde((3, 2), (10, 4), (28, 0))
+F['gardecle'], F['gardecle_dos'], F['gardecle_cote'] = garde((3, 0), (13, 4), (29, 0), key=True)
+
+# --- signes ------------------------------------------------------------------
+F['bulle_q'] = glyph(['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..'], (255, 226, 120, 255))
+F['bulle_x'] = glyph(['..#..', '..#..', '..#..', '..#..', '..#..', '.....', '..#..'], (255, 86, 64, 255))
+F['bulle_z'] = glyph(['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'], (190, 210, 255, 255))
+chev = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+for y in range(3, 11):
+    for x in range(16):
+        d = abs(x - 7.5)
+        if d <= (y - 3) + 0.5 and not (d <= (y - 6) + 0.5):
+            chev.putpixel((x, y), (255, 255, 255, 255))
+F['chevron'] = chev
+F['blanc'] = Image.new('RGBA', (16, 16), (255, 255, 255, 255))
+
+# --- assemblage ----------------------------------------------------------------
+CELL, COLS = 18, 16
+names = list(F.keys())
+rows = (len(names) + COLS - 1) // COLS
+H = 1
+while H < rows * CELL: H *= 2
+W = 512 if COLS * CELL > 256 else 256
+atlas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+frames = {}
+for k, name in enumerate(names):
+    cx, cy = k % COLS, k // COLS
+    t = F[name]
+    x0, y0 = cx * CELL + 1, cy * CELL + 1
+    # extrusion des bords (évite les fuites entre cases de l'atlas)
+    big = Image.new('RGBA', (18, 18), (0, 0, 0, 0))
+    big.paste(t, (1, 1))
+    big.paste(t.crop((0, 0, 16, 1)), (1, 0)); big.paste(t.crop((0, 15, 16, 16)), (1, 17))
+    big.paste(t.crop((0, 0, 1, 16)), (0, 1)); big.paste(t.crop((15, 0, 16, 16)), (17, 1))
+    for (sx, sy, dx, dy) in [(0, 0, 0, 0), (15, 0, 17, 0), (0, 15, 0, 17), (15, 15, 17, 17)]:
+        big.putpixel((dx, dy), t.getpixel((sx, sy)))
+    atlas.paste(big, (x0 - 1, y0 - 1))
+    frames[name] = [cx, cy]
+atlas.save(os.path.join(ROOT, 'assets', 'atlas.png'), optimize=True)
+with open(os.path.join(ROOT, 'src', 'atlas.gen.js'), 'w') as f:
+    f.write('// Généré par outils/atlas.py — ne pas modifier à la main.\n')
+    f.write('export const ATLAS = { cell: %d, w: %d, h: %d, frames: {\n' % (CELL, W, H))
+    for name in names:
+        f.write("  %s: [%d, %d],\n" % (name, frames[name][0], frames[name][1]))
+    f.write('} };\n')
+print(len(names), 'images →', atlas.size)
+
+if len(sys.argv) > 1:
+    Z = 4
+    pv = Image.new('RGBA', (COLS * (16 * Z + 4), rows * (16 * Z + 4)), (70, 70, 84, 255))
+    for k, name in enumerate(names):
+        t = F[name].resize((16 * Z, 16 * Z), Image.NEAREST)
+        pv.paste(t, ((k % COLS) * (16 * Z + 4) + 2, (k // COLS) * (16 * Z + 4) + 2), t)
+    pv.save(sys.argv[1])
+
+# --- sons ----------------------------------------------------------------------
+SFX = {
+    'pas1': 'footstep02', 'pas2': 'footstep05', 'pas3': 'footstep08', 'porte_o': 'doorOpen_1', 'porte_g': 'doorOpen_2', 'porte_f': 'doorClose_4',
+    'verrou': 'metalLatch', 'lampe': 'metalClick', 'butin': 'handleCoins', 'butin2': 'handleCoins2', 'objet': 'handleSmallLeather',
+    'lancer': 'cloth1', 'caillou': 'bookPlace1', 'chute': 'dropLeather', 'coup': 'chop', 'caisse': 'creak2', 'alerte': 'metalPot1', 'refus': 'beltHandle1',
+}
+os.makedirs(os.path.join(ROOT, 'assets', 'sfx'), exist_ok=True)
+for name, src in SFX.items():
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', os.path.join(SRC, 'kenney-rpg-audio', src + '.ogg'),
+                    '-ac', '1', '-ar', '44100', '-b:a', '64k', os.path.join(ROOT, 'assets', 'sfx', name + '.mp3')], check=True)
+print(len(SFX), 'sons convertis')

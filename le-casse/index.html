@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Casse</title>
+<style>
+  :root { --or: #e9c46a; --or2: #b98f3c; --encre: #0b0c12; --pap: #ece3cf; --froid: #8fa3d8; --rouge: #e5604a; --vert: #86d19b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05060b; color: var(--pap); overflow: hidden;
+    font-family: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif; -webkit-font-smoothing: antialiased; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  kbd { font-family: inherit; font-size: .82em; color: var(--encre); background: var(--or); border-radius: 4px; padding: .06em .45em; margin: 0 .15em 0 0;
+    box-shadow: 0 2px 0 var(--or2); font-weight: 700; white-space: nowrap; }
+  .ic { display: inline-block; width: 32px; height: 32px; image-rendering: pixelated; image-rendering: crisp-edges; vertical-align: middle; }
+  .badge { display: inline-block; font-style: normal; font-weight: 700; letter-spacing: .04em; padding: .1em .6em; border-radius: 99px; border: 1px solid currentColor; }
+  .badge.any { color: var(--or); } .badge.cent { color: var(--vert); }
+
+  #hud > div { position: fixed; pointer-events: none; text-shadow: 0 1px 3px #000, 0 0 12px #000; }
+  #hg { left: 26px; top: 18px; }
+  #titre { font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: var(--or); }
+  #nom { font-size: 26px; font-weight: 700; line-height: 1.15; }
+  #lieu { font-size: 14px; font-style: italic; color: var(--froid); }
+  #hc { left: 50%; top: 12px; transform: translateX(-50%); text-align: center; }
+  #tours { font-size: 60px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+  #hc small { display: block; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--froid); margin-top: -2px; }
+  #hc .ligne { margin-top: 6px; font-size: 15px; display: flex; gap: 12px; justify-content: center; align-items: center; }
+  #record { color: var(--pap); opacity: .85; font-variant-numeric: tabular-nums; }
+  #hd { right: 26px; top: 18px; width: 300px; }
+  #butin, #sac { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; min-height: 40px; }
+  .obj { padding: 3px; border-radius: 8px; background: rgba(10, 11, 18, .55); border: 1px solid rgba(233, 196, 106, .35); opacity: .45; filter: grayscale(.8); }
+  .obj.pris { opacity: 1; filter: none; border-color: var(--or); background: rgba(233, 196, 106, .18); }
+  .obj.hors { border-style: dashed; }
+  .inv { display: inline-flex; align-items: center; padding: 2px 8px 2px 2px; border-radius: 8px; background: rgba(10, 11, 18, .55); border: 1px solid rgba(143, 163, 216, .4); }
+  .inv b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  #sac { margin-top: 6px; }
+  #panneau { left: 0; right: 0; bottom: 40px; display: flex; gap: 12px; justify-content: center; align-items: stretch; padding: 0 20px; font-size: 13px; text-shadow: none; }
+  #panneau .bloc { padding: 7px 14px 8px; background: rgba(8, 9, 15, .66); border: 1px solid rgba(233, 196, 106, .22); border-radius: 10px; }
+  #panneau h3 { margin: 0 0 3px; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--or); font-weight: 400; }
+  #panneau table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  #panneau th { font-weight: 400; font-size: 10px; color: var(--froid); text-align: right; padding: 0 0 0 16px; }
+  #panneau td { padding: 0 0 0 16px; text-align: right; } #panneau td:first-child, #panneau th:first-child { text-align: left; padding-left: 0; }
+  #panneau tr.actif td { color: #fff; font-weight: 700; }
+  #panneau small { color: var(--froid); }
+  .essais { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; gap: 0 18px; min-width: 300px; }
+  .essais li { display: flex; gap: 6px; color: #c9c2b2; white-space: nowrap; } .essais li span { color: var(--froid); }
+  .essais li.ok { color: var(--vert); } .essais li.top { font-weight: 700; } .essais li.top::after { content: "★"; color: var(--or); }
+  .essais li.pris { color: #e79a8c; } .essais li.rien { font-style: italic; opacity: .6; }
+  #touches { left: 0; right: 0; bottom: 12px; display: flex; gap: 6px 18px; justify-content: center; flex-wrap: wrap; font-size: 13px; color: #d8d0bd; padding: 0 20px; }
+  #vise { left: 50%; bottom: 122px; transform: translateX(-50%); display: none; font-size: 16px; color: var(--or); }
+  #bandeau { left: 50%; top: 130px; transform: translate(-50%, -12px); opacity: 0; transition: opacity .25s, transform .25s; text-align: center;
+    padding: 10px 28px; background: rgba(40, 8, 8, .78); border: 1px solid var(--rouge); border-radius: 10px; }
+  #bandeau.vu { opacity: 1; transform: translate(-50%, 0); }
+  #bandeau b { display: block; font-size: 30px; color: #ffd9d0; letter-spacing: .06em; } #bandeau span { font-size: 15px; }
+
+  #ecran { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(4, 5, 10, .72); }
+  #ecran.vu { display: flex; } #ecran.leger { background: rgba(4, 5, 10, .45); }
+  .carte { min-width: 420px; max-width: 92vw; padding: 26px 34px 22px; background: linear-gradient(180deg, rgba(20, 21, 32, .96), rgba(10, 11, 18, .96));
+    border: 1px solid rgba(233, 196, 106, .5); border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .7), inset 0 0 0 4px rgba(233, 196, 106, .06); text-align: center; }
+  .carte h1 { margin: 0; font-size: 58px; letter-spacing: .12em; text-transform: uppercase; color: var(--or); font-weight: 700; }
+  .carte h2 { margin: 0 0 4px; font-size: 38px; color: var(--or); }
+  .carte .sous { margin: 0 0 16px; font-style: italic; color: var(--froid); letter-spacing: .1em; }
+  .carte .lieu { margin: 0; font-style: italic; color: var(--froid); }
+  .carte .score { font-size: 22px; margin: 14px 0 6px; } .carte .score b { font-size: 54px; color: #fff; font-variant-numeric: tabular-nums; }
+  .carte .score .badge { font-size: 15px; vertical-align: middle; margin-left: 8px; }
+  .carte .rec { margin: 0 0 14px; color: var(--vert); }
+  .carte .aide { margin: 16px 0 0; display: flex; gap: 6px 18px; justify-content: center; flex-wrap: wrap; font-size: 14px; color: #d8d0bd; }
+  table.niveaux { width: 100%; border-collapse: collapse; font-size: 17px; font-variant-numeric: tabular-nums; }
+  table.niveaux th { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--froid); font-weight: 400; padding: 0 10px 6px; }
+  table.niveaux td { padding: 7px 10px; border-top: 1px solid rgba(233, 196, 106, .14); min-width: 64px; }
+  table.niveaux td.nm { text-align: left; min-width: 280px; } table.niveaux td.num { color: var(--or); font-weight: 700; min-width: 0; }
+  table.niveaux small { display: block; font-size: 12px; font-style: italic; color: var(--froid); }
+  table.niveaux tr.ouvert { cursor: pointer; } table.niveaux tr.ouvert:hover td { background: rgba(233, 196, 106, .07); }
+  table.niveaux tr.sel td { background: rgba(233, 196, 106, .16); color: #fff; }
+  table.niveaux tr.ferme td { opacity: .38; }
+  table.niveaux tr.total td { font-weight: 700; color: var(--or); border-top: 1px solid rgba(233, 196, 106, .5); }
+  @media (max-width: 1100px) { #nom { font-size: 20px; } #tours { font-size: 46px; } #panneau { font-size: 11px; gap: 6px; } .essais { min-width: 0; } }
+  @media (max-height: 640px) { #touches { font-size: 11px; bottom: 6px; } .carte h1 { font-size: 40px; } table.niveaux td { padding: 4px 10px; } }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hud">
+  <div id="hg"><div id="titre"></div><div id="nom"></div><div id="lieu"></div></div>
+  <div id="hc"><div id="tours">0</div><small>tours</small><div class="ligne"><em id="cat" class="badge any">any%</em><span id="record"></span></div></div>
+  <div id="hd"><div id="butin"></div><div id="sac"></div></div>
+  <div id="panneau"></div>
+  <div id="bandeau"></div>
+  <div id="vise"><kbd>F</kbd> direction ? &nbsp; <kbd>Échap</kbd> annuler</div>
+  <div id="touches"></div>
+</div>
+<div id="ecran"></div>
+<noscript>Ce jeu a besoin de JavaScript.</noscript>
+<script src="game.js"></script>
+</body>
+</html>
