@@ -123,6 +123,11 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
     const b1 = (await etat()).bpm;
     await page.keyboard.press('NumpadAdd');
     verifie(b1 < b0 && (await etat()).bpm === b0, `− / + changent le tempo (${b0} → ${b1} → ${b0} bpm)`);
+    { // qualité d'affichage : O fait défiler auto → légère → moyenne → haute → auto
+      const q = [];
+      for (let i = 0; i < 4; i++) { await page.keyboard.press('KeyO'); const e = await etat(); q.push(e.qualiteAuto ? 'auto' : e.qualite); }
+      verifie(q.join(',') === '1,3,5,auto', `O change la qualité d'affichage (${q.join(' → ')})`);
+    }
     await page.keyboard.press('KeyR');
     // une partie entière en temps réel, au clavier, au rythme de la musique (tempo lent : le navigateur de test est lent)
     const r1 = res[0];

@@ -1,6 +1,6 @@
 // Sauvegarde locale : records, historique des essais, niveaux débloqués.
 const CLE = 'le-casse.v4';
-const vide = () => ({ v: 4, debloque: 1, cat: 'any', dernier: 0, contrat: 1, kit: 0, muet: false, tempo: 0, niveaux: {} });
+const vide = () => ({ v: 4, debloque: 1, cat: 'any', dernier: 0, contrat: 1, kit: 0, muet: false, tempo: 0, q: 3, qmax: 5, qauto: true, niveaux: {} });
 
 export class Store {
   constructor() {

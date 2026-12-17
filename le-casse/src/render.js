@@ -4,7 +4,6 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ATLAS } from './atlas.gen.js';
 import { DX, DY, GS, G_P, G_D, G_M, M_INV, M_FIX, M_WAKE, M_KO, M_CHASE, M_SHUT, lightGrid, effH, lampeOn, soundReach } from './engine.js';
 
@@ -13,6 +12,20 @@ const TILT = (24 * Math.PI) / 180; // inclinaison des sprites vers la caméra
 const HU = 0.5; // hauteur d'un niveau (meuble bas = 1 niveau, mur = 2 niveaux)
 const SUB = 4; // résolution de la carte de lumière (texels par case)
 const N_OMBRE = 5, N_SIMPLE = 7; // lampes rendues en vraies lumières (les plus proches)
+// Paliers de qualité, du plus léger au plus riche. px : nombre maximal de pixels calculés ; ombre / simple : lampes
+// rendues en vraies lumières (avec / sans ombres portées) ; lune : taille de la carte d'ombres de la lune.
+// D'un palier à l'autre c'est surtout la résolution qui change : le nombre de lumières (qui oblige à recompiler
+// les shaders, donc un à-coup) ne change qu'entre 2 et 3 et entre 4 et 5.
+// La lecture du jeu n'en dépend pas : la carte de lumière des règles est dessinée à tous les paliers.
+const QUALITES = [
+  { px: 0.5e6, ombre: 0, simple: 4, lune: 1024, bloom: false, lanternes: false },
+  { px: 0.8e6, ombre: 0, simple: 4, lune: 1024, bloom: true, lanternes: false },
+  { px: 1.2e6, ombre: 0, simple: 4, lune: 2048, bloom: true, lanternes: false },
+  { px: 1.3e6, ombre: 2, simple: 4, lune: 2048, bloom: true, lanternes: true },
+  { px: 1.9e6, ombre: 2, simple: 4, lune: 2048, bloom: true, lanternes: true },
+  { px: 2.8e6, ombre: 4, simple: 7, lune: 2048, bloom: true, lanternes: true },
+];
+export const Q_MAX = QUALITES.length - 1;
 const ZOOMS = [14, 22]; // distances de caméra (puis vue d'ensemble)
 const HAUT = new THREE.Vector3(0, 1, 0);
 const DUREE = 280; // durée de référence par défaut des animations d'un tour (ms)
@@ -121,6 +134,9 @@ const EtalonShader = {
       c *= mix(0.5, 1.0, v);
       c = mix(c, vec3(l * 1.3, l * 0.25, l * 0.2), uAlerte * (0.35 + 0.65 * (1.0 - v)));
       gl_FragColor = vec4(c * uFondu, 1.0);
+      // dernière passe : rendu des tons et espace de couleur faits ici (pas de passe de sortie séparée)
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
     }`,
 };
 
@@ -130,7 +146,6 @@ export class Vue {
     this.canvas = canvas;
     this.bullesEl = bulles || null;
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.shadowMap.autoUpdate = false;
@@ -148,9 +163,9 @@ export class Vue {
 
     // uniformes partagés (carte de lumière des règles)
     this.U = { map: { value: tex }, uLightA: { value: null }, uLightB: { value: null }, uMix: { value: 1 }, uGrid: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 } };
-    this.matDecor = this.patch(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0, alphaTest: 0.5, vertexColors: true }));
-    this.matTapis = this.patch(new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    this.matLoin = new THREE.MeshStandardMaterial({ map: tex, color: 0x5a6a8c, roughness: 1, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide });
+    this.matDecor = this.patch(new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, vertexColors: true }));
+    this.matTapis = this.patch(new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    this.matLoin = new THREE.MeshLambertMaterial({ map: tex, color: 0x5a6a8c, alphaTest: 0.5, side: THREE.DoubleSide });
     this.matOmbre = new THREE.MeshDistanceMaterial({ map: tex, alphaTest: 0.5 });
     this.matOmbreDir = new THREE.MeshDepthMaterial({ map: tex, alphaTest: 0.5, depthPacking: THREE.RGBADepthPacking });
     this.matNu = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, toneMapped: false, side: THREE.DoubleSide });
@@ -160,13 +175,14 @@ export class Vue {
     const lune = (this.lune = new THREE.DirectionalLight(0xb6c0e4, 0.62));
     lune.castShadow = true;
     lune.shadow.mapSize.set(2048, 2048); lune.shadow.bias = -0.0015; lune.shadow.normalBias = 0.04;
+    lune.shadow.autoUpdate = false; // chaque carte d'ombres n'est redessinée que si quelque chose a bougé près d'elle (majOmbres)
     this.scene.add(lune, lune.target);
 
     // lumières des lampes : un petit lot réaffecté aux lampes les plus proches de la caméra
     this.lot = [];
     for (let k = 0; k < N_OMBRE + N_SIMPLE; k++) {
       const li = new THREE.PointLight(0xffb469, 0, 6, 1.5);
-      if (k < N_OMBRE) { li.castShadow = true; li.shadow.mapSize.set(512, 512); li.shadow.bias = -0.003; li.shadow.normalBias = 0.03; li.shadow.camera.near = 0.08; li.shadow.camera.far = 14; }
+      if (k < N_OMBRE) { li.castShadow = true; li.shadow.mapSize.set(512, 512); li.shadow.bias = -0.003; li.shadow.normalBias = 0.03; li.shadow.camera.near = 0.08; li.shadow.camera.far = 14; li.shadow.autoUpdate = false; }
       this.scene.add(li);
       this.lot.push(li);
     }
@@ -174,12 +190,12 @@ export class Vue {
     const comp = (this.composer = new EffectComposer(r));
     comp.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.6, 0.95);
+    { const b = this.bloom, taille = b.setSize; b.setSize = (w, h) => taille.call(b, w / 2, h / 2); } // halo calculé deux fois plus petit : il est flou par nature
     comp.addPass(this.bloom);
     this.flouH = new ShaderPass(FlouShader); this.flouV = new ShaderPass(FlouShader);
     comp.addPass(this.flouH); comp.addPass(this.flouV);
     this.etalon = new ShaderPass(EtalonShader);
     comp.addPass(this.etalon);
-    comp.addPass(new OutputPass());
 
     this.tweens = [];
     this.fx = [];
@@ -194,7 +210,18 @@ export class Vue {
     this.D = DUREE; // durée de référence d'un tour (voir duree())
     this.tm = 0; // horloge d'ambiance (elle s'arrête dans les silences de la musique)
     this.pouls = null; this.periode = 600; this.silence = 0;
-    this.resize();
+    // qualité : palier courant, plafond trouvé, réglage automatique d'après la fluidité mesurée
+    this.q = -1; this.Q = QUALITES[3]; this.nLot = this.Q.ombre + this.Q.simple;
+    this.qMax = Q_MAX; this.qAuto = true; this.surQualite = null;
+    this.ech = []; this.echT = 0; this.mesureDes = 0; this.lent = 0; this.bon = 0; this.essai = false;
+    this.mob = []; this.nImg = 0; this.ombresSales = false; this.luneSale = false;
+    this.regler(3);
+    {
+      const g = new THREE.PlaneGeometry(1, 1);
+      g.setAttribute('aD', new THREE.Float32BufferAttribute([0, 0, 0, 0], 1));
+      this.gardien = new THREE.Mesh(g, this.matOnde(new THREE.Color(1, 1, 1)));
+      try { this.renderer.compile(this.gardien, this.camera, this.scene); } catch (e) { /* sans importance */ }
+    }
   }
 
   texHalo() {
@@ -549,6 +576,7 @@ export class Vue {
       const o = { base: gd.key ? 'gardecle' : 'garde', m: null, x: 0, z: 0, hop: 0, ko: 0 };
       o.m = this.sprite(o.base, 1.06, { fantome: 0xff7a5c });
       o.lanterne = new THREE.PointLight(0xffc27a, 1.5, 3.4, 1.4);
+      o.lanterne.visible = this.Q.lanternes;
       o.bulle = this.sprite('bulle_q', 0.5, { nu: true });
       o.bulle.visible = false;
       o.chev = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: this.atlas, transparent: true, opacity: 0.9, color: 0xffd08a, depthWrite: false, toneMapped: false }));
@@ -658,12 +686,13 @@ export class Vue {
     const ordre = N.lampes.map((o) => ({ o, d: o.cible > 0.5 || o.allume || o.k > 0.05 ? o.pos.distanceToSquared(this.regard) : 1e9 })).sort((a, b) => a.d - b.d);
     N.lampes.forEach((o) => { o.light = null; });
     ordre.forEach(({ o, d }, k) => {
-      if (k >= this.lot.length || d >= 1e9) return;
+      if (k >= this.nLot || d >= 1e9) return;
       const li = this.lot[k];
+      // une lumière qui change de lampe : sa carte d'ombres est à refaire (les autres restent valables)
+      if (li.castShadow && (li.position.distanceToSquared(o.pos) > 1e-6 || li.distance !== o.portee)) { li.shadow.needsUpdate = true; this.renderer.shadowMap.needsUpdate = true; }
       o.light = li; li.position.copy(o.pos); li.distance = o.portee;
     });
     this.lotVu = this.regard.clone();
-    this.ombres = Math.max(this.ombres, 2);
   }
 
   // --- animations ----------------------------------------------------------------
@@ -908,7 +937,7 @@ export class Vue {
     this.tween(Math.min(D * 0.6, 140), (k) => { this.U.uMix.value = k; });
     this.alerteCible = this.tension(S);
     this.affecterLumieres();
-    this.ombres = 3;
+    this.ombres = 1;
   }
 
   signe(gi, nom, ms) { const o = this.niv.gardes[gi]; o.signe = nom; o.signeFin = this.t + ms; }
@@ -952,6 +981,25 @@ export class Vue {
   }
 
   // Onde de bruit : elle se propage case par case sur les cases que le son atteint (champ de soundReach).
+  // Matériau de l'onde de bruit (jamais libéré : son shader reste compilé d'un bruit à l'autre).
+  matOnde(col) {
+    return new THREE.ShaderMaterial({
+      uniforms: { uP: { value: 0 }, uA: { value: 1 }, uC: { value: col } },
+      vertexShader: 'attribute float aD; varying float vD; varying vec2 vUv; void main(){ vD = aD; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uP; uniform float uA; uniform vec3 uC; varying float vD; varying vec2 vUv;
+        void main(){
+          float f = uP - vD;
+          if (f < -0.7) discard;
+          float front = exp(-f * f * 3.0), trace = smoothstep(-0.2, 0.6, f) * 0.14;
+          vec2 q = abs(vUv - 0.5); float m = max(q.x, q.y);
+          float forme = smoothstep(0.5, 0.42, m) * (0.55 + 0.45 * smoothstep(0.25, 0.42, m));
+          float a = (front * 0.6 + trace) * forme * uA;
+          gl_FragColor = vec4(uC, a);
+        }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+  }
+
   onde(S, e, delai = 0) {
     const N = this.niv, L = N.L, r = e.r;
     const f = soundReach(L, S, e.at, r);
@@ -971,21 +1019,7 @@ export class Vue {
     g.setAttribute('aD', new THREE.Float32BufferAttribute(dist, 1));
     g.setIndex(idx);
     const col = e.tps === '_' ? new THREE.Color(1.25, 0.62, 0.4) : e.pas ? new THREE.Color(0.85, 0.8, 0.66) : new THREE.Color(1.1, 0.86, 0.5);
-    const mat = new THREE.ShaderMaterial({
-      uniforms: { uP: { value: 0 }, uA: { value: 1 }, uC: { value: col } },
-      vertexShader: 'attribute float aD; varying float vD; varying vec2 vUv; void main(){ vD = aD; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform float uP; uniform float uA; uniform vec3 uC; varying float vD; varying vec2 vUv;
-        void main(){
-          float f = uP - vD;
-          if (f < -0.7) discard;
-          float front = exp(-f * f * 3.0), trace = smoothstep(-0.2, 0.6, f) * 0.14;
-          vec2 q = abs(vUv - 0.5); float m = max(q.x, q.y);
-          float forme = smoothstep(0.5, 0.42, m) * (0.55 + 0.45 * smoothstep(0.25, 0.42, m));
-          float a = (front * 0.6 + trace) * forme * uA;
-          gl_FragColor = vec4(uC, a);
-        }`,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    });
+    const mat = this.matOnde(col);
     const m = new THREE.Mesh(g, mat);
     m.userData.jetable = true; m.renderOrder = 4; m.visible = false;
     N.g.add(m);
@@ -996,7 +1030,7 @@ export class Vue {
       m.visible = true;
       mat.uniforms.uP.value = Math.min(1, t / P) * fin;
       mat.uniforms.uA.value = t < P ? 1 : 1 - (t - P) / Z;
-      if (k >= 1) { mat.dispose(); this.retirerFx(fx); }
+      if (k >= 1) this.retirerFx(fx);
     }, delai, true);
   }
 
@@ -1018,7 +1052,7 @@ export class Vue {
       const s = 0.3 + 0.08 * Math.sin(Math.PI * Math.min(1, k * 3));
       m.scale.set(s, s, 1);
       m.material.opacity = 0.9 * (1 - k * k);
-      if (k >= 1) { m.material.dispose(); this.retirerFx(f); }
+      if (k >= 1) this.retirerFx(f);
     }, delai, true);
   }
 
@@ -1084,7 +1118,7 @@ export class Vue {
       N.g.add(m);
       m.userData.jetable = true;
       const f = { m }; this.fx.push(f);
-      this.tween(420, (q) => { const d = 0.15 + 0.5 * Math.sqrt(q); m.position.set(x + Math.cos(a) * d, y + 0.08 + 0.2 * q, z + Math.sin(a) * d); const s = 0.3 + 0.5 * q; m.scale.set(s, s, 1); m.material.opacity = 0.55 * (1 - q); if (q >= 1) { m.material.dispose(); this.retirerFx(f); } }, 0, true);
+      this.tween(420, (q) => { const d = 0.15 + 0.5 * Math.sqrt(q); m.position.set(x + Math.cos(a) * d, y + 0.08 + 0.2 * q, z + Math.sin(a) * d); const s = 0.3 + 0.5 * q; m.scale.set(s, s, 1); m.material.opacity = 0.55 * (1 - q); if (q >= 1) this.retirerFx(f); }, 0, true);
     }
   }
 
@@ -1152,21 +1186,100 @@ export class Vue {
 
   resize() {
     const w = this.canvas.clientWidth || window.innerWidth, h = this.canvas.clientHeight || window.innerHeight;
+    // résolution de calcul : plafonnée par le palier de qualité (l'image est ensuite étirée à la taille de la fenêtre)
+    const pr = Math.max(0.4, Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(this.Q.px / Math.max(1, w * h))));
+    this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h, false);
+    this.composer.setPixelRatio(pr);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-    const pr = this.renderer.getPixelRatio();
     this.flouH.uniforms.uDir.value.set(1 / (w * pr), 0); this.flouV.uniforms.uDir.value.set(0, 1 / (h * pr));
     this.flouH.uniforms.uMax.value = this.flouV.uniforms.uMax.value = 2.1 * pr * Math.max(0.6, h / 900);
     this.pxScale = h * pr / 900;
     this.largeur = w; this.hauteurEcran = h;
     this.cadrer();
     this.ombres = 3;
+    this.mesureDes = this.t + 1200;
+  }
+
+  // Applique un palier de qualité (0 … Q_MAX).
+  regler(n) {
+    n = Math.max(0, Math.min(Q_MAX, n | 0));
+    if (n === this.q) return;
+    this.q = n;
+    const Q = (this.Q = QUALITES[n]);
+    this.nLot = Q.ombre + Q.simple;
+    this.lot.forEach((li, k) => { li.visible = k < this.nLot; li.castShadow = k < Q.ombre; li.sale = false; });
+    const om = this.lune.shadow;
+    if (om.mapSize.x !== Q.lune) { om.mapSize.set(Q.lune, Q.lune); if (om.map) { om.map.dispose(); om.map = null; } }
+    this.bloom.enabled = Q.bloom;
+    if (this.niv) { for (const o of this.niv.gardes) o.lanterne.visible = Q.lanternes; this.affecterLumieres(); }
+    this.resize();
+    this.ech.length = 0; this.lent = 0;
+    this.mesureDes = this.t + 1800; // le temps de recompiler les shaders : ces images-là ne comptent pas
+  }
+  // Réglage venu de la sauvegarde ou du joueur. auto : le jeu choisit lui-même le palier d'après la fluidité.
+  qualite(o) {
+    if (o.max !== undefined) this.qMax = Math.max(0, Math.min(Q_MAX, o.max | 0));
+    if (o.auto !== undefined) { this.qAuto = !!o.auto; this.essai = false; this.bon = 0; this.lent = 0; }
+    if (o.n !== undefined) this.regler(o.n);
+  }
+  // Mesure la durée des images ; trop lent : un palier plus bas. Longtemps fluide : un essai au palier du dessus,
+  // abandonné pour de bon s'il fait ralentir.
+  mesurer(now, brut) {
+    if (!this.qAuto) return;
+    if (now < this.mesureDes || !(brut > 0) || brut > 1500) { this.ech.length = 0; this.echT = now; return; }
+    const a = this.ech;
+    a.push(brut);
+    if (now - this.echT < 1000 || a.length < 6) return;
+    a.sort((x, y) => x - y);
+    const med = a[a.length >> 1];
+    a.length = 0; this.echT = now;
+    if (med > 21) {
+      this.bon = 0;
+      if (++this.lent >= 2 || med > 40) {
+        const essai = this.essai;
+        this.essai = false; this.lent = 0;
+        if (this.q > 0) {
+          this.regler(this.q - (med > 50 && this.q > 1 && !essai ? 2 : 1));
+          if (essai) this.qMax = this.q;
+          if (this.surQualite) this.surQualite(this.q, this.qMax);
+        }
+      }
+    } else {
+      this.lent = 0; this.bon++;
+      if (this.essai && this.bon >= 4) { this.essai = false; if (this.surQualite) this.surQualite(this.q, this.qMax); }
+      if (!this.essai && this.bon >= 10 && this.q < this.qMax) { this.essai = true; this.bon = 0; this.regler(this.q + 1); }
+    }
+  }
+  // Ombres portées : seules les cartes d'ombres près desquelles quelque chose vient de bouger sont redessinées,
+  // et une image sur deux seulement tant que le mouvement dure (la dernière position est toujours rendue).
+  majOmbres(tourne) {
+    const mob = this.mob, bouge = mob.length > 0;
+    let tout = tourne;
+    if (this.ombres > 0) { tout = true; this.ombres--; }
+    if (!tout && !bouge && !this.ombresSales) return;
+    this.nImg++;
+    let besoin = false, reste = false;
+    if (bouge) this.luneSale = true;
+    if (tout || (this.luneSale && (!bouge || (this.nImg & 1) === 0))) { this.lune.shadow.needsUpdate = true; this.luneSale = false; besoin = true; } else if (this.luneSale) reste = true;
+    for (let k = 0; k < this.Q.ombre; k++) {
+      const li = this.lot[k];
+      let pres = false;
+      const r = li.distance + 0.8, r2 = r * r;
+      for (let i = 0; i < mob.length; i += 2) { const dx = mob[i] - li.position.x, dz = mob[i + 1] - li.position.z; if (dx * dx + dz * dz < r2) { pres = true; break; } }
+      if (pres) li.sale = true;
+      if (tout || (li.sale && (!pres || ((this.nImg + k) & 1) === 1))) { li.shadow.needsUpdate = true; li.sale = false; besoin = true; } else if (li.sale) reste = true;
+    }
+    this.ombresSales = reste;
+    if (besoin) this.renderer.shadowMap.needsUpdate = true;
   }
 
   frame(now) {
-    const dt = Math.min(0.1, (now - this.t) / 1000 || 0);
+    const brut = now - this.t;
+    const dt = Math.min(0.1, brut / 1000 || 0);
     this.t = now;
+    this.mesurer(now, brut);
     const N = this.niv;
     if (!N || !this.S) return;
     const S = this.S;
@@ -1324,7 +1437,18 @@ export class Vue {
     this.etalon.uniforms.uFondu.value = this.fondu * (1 - 0.09 * this.silence);
     this.bloom.strength = 0.34 + 0.1 * e;
 
-    if (actif || this.ombres > 0) { this.renderer.shadowMap.needsUpdate = true; if (!actif) this.ombres--; }
+    // ce qui a bougé depuis l'image précédente (et projette une ombre)
+    const mob = this.mob;
+    mob.length = 0;
+    const note = (o, x, z, c) => { if (o._mx !== x || o._mz !== z || o._mc !== c) { if (o._mx !== undefined) mob.push(o._mx, o._mz); o._mx = x; o._mz = z; o._mc = c; mob.push(x, z); } };
+    note(j, j.x + (j.dx || 0), j.z + (j.dz || 0), j.y + j.hop + j.vis * 8 + j.sy);
+    for (const o of N.gardes) note(o, o.x, o.z, o.hop + o.ko * 4);
+    for (const o of N.caisses) note(o, o.x, o.z, 0);
+    for (const o of N.portes) { const v = o.vantaux[0]; if (v) note(o, v.piv.position.x, v.piv.position.z, o.a); }
+    for (const o of N.butin) note(o, o.bx + o.ox, o.bz + o.oz, o.vis + o.oy);
+    for (const o of N.objets) note(o, o.m.position.x, o.m.position.z, o.vis);
+    for (const f of N.fumees.values()) { const o = f.volutes[0]; if (o) note(f, o.x, o.z, Math.round(f.a * 16)); }
+    this.majOmbres(Math.abs(yc - yaw) > 0.0005);
     this.composer.render();
   }
 }

@@ -24,7 +24,7 @@ export class UI {
     document.head.appendChild(st);
     $('touches').innerHTML = [
       ['Flèches / ZQSD', 'se déplacer'], ['Maj + direction', 'agir · sauter'], ['Espace', 'attendre'], ['F / G / H puis direction', 'lancer'],
-      ['A / E', 'tourner la vue'], ['V', 'zoom'], ['P', 'pause'], ['− / +', 'tempo'], ['R', 'recommencer'], ['Tab', 'any% ↔ 100 %'], ['Échap', 'menu'], ['M', 'son'],
+      ['A / E', 'tourner la vue'], ['V', 'zoom'], ['P', 'pause'], ['− / +', 'tempo'], ['R', 'recommencer'], ['Tab', 'any% ↔ 100 %'], ['Échap', 'menu'], ['M', 'son'], ['O', 'qualité'],
     ].map(([k, v]) => `<span><kbd>${k}</kbd> ${v}</span>`).join('');
     this.initPiste();
   }
@@ -93,7 +93,8 @@ export class UI {
     const cle = fixe ? `f${pi.b}|${P}|${motif}` : pi.pause ? `p${pos}|${pi.b}|${P}|${motif}` : '';
     if (cle && cle === pi.cache) return;
     pi.cache = cle;
-    const demi = pi.voie.clientWidth / 2 || 280;
+    if (!pi.demi) pi.demi = pi.voie.clientWidth / 2 || 280; // mesuré une fois (remis à zéro au redimensionnement)
+    const demi = pi.demi;
     const pas = (demi - 18) / (PISTE_NB - 1.5); // pixels par temps
     for (let i = 0; i < PISTE_NB; i++) {
       const k = pi.b - 1 + i;
@@ -125,9 +126,9 @@ export class UI {
         ecl = ph < 0.3 ? fort * (1 - ph / 0.3) : 0;
       }
     }
-    pi.coeur.style.transform = `translate(-50%,-50%) scale(${(1 + 0.32 * pouls).toFixed(3)})`;
-    pi.coeur.style.setProperty('--p', pouls.toFixed(3));
-    pi.eclat.style.opacity = ecl.toFixed(3);
+    const sp = pouls.toFixed(2), se = ecl.toFixed(2);
+    if (sp !== pi.sp) { pi.sp = sp; pi.coeur.style.transform = `translate(-50%,-50%) scale(${(1 + 0.32 * pouls).toFixed(3)})`; pi.coeur.style.setProperty('--p', sp); }
+    if (se !== pi.se) { pi.se = se; pi.eclat.style.opacity = se; }
     pi.eclat.style.transform = `translate(-50%,-50%) scale(${(0.8 + Math.min(1, ph / 0.3) * (0.9 + fort)).toFixed(3)})`;
   }
 
@@ -146,6 +147,15 @@ export class UI {
         { opacity: 0, transform: 'translate(-50%, -24px) scale(1)' },
       ], { duration: 500, easing: 'ease-out', fill: 'forwards' });
     }
+  }
+
+  // message passager au-dessus de la piste (réglages)
+  note(texte) {
+    let el = $('note');
+    if (!el) { el = document.createElement('div'); el.id = 'note'; document.body.appendChild(el); }
+    el.textContent = texte; el.className = 'vu';
+    clearTimeout(this.noteT);
+    this.noteT = setTimeout(() => { el.className = ''; }, 1600);
   }
 
   tempo(bpm, pause) {

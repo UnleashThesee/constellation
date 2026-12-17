@@ -4,7 +4,7 @@ import {
   compileLevel, initState, step, temps, A_WAIT, A_ACT, A_THROW, A_SMOKE, A_HOOK, ACTION_CODES, KITS,
   GS, G_M, M_INV, M_FIX, M_WAKE, M_CHASE, M_SHUT,
 } from './engine.js';
-import { Vue } from './render.js';
+import { Vue, Q_MAX } from './render.js';
 import { Sons } from './audio.js';
 import { Store } from './store.js';
 import { UI } from './ui.js';
@@ -25,6 +25,23 @@ function demarrer(img) {
   const ui = new UI(atlasUrl, LEVELS, store);
   let vue;
   try { vue = new Vue(document.getElementById('scene'), img, document.getElementById('bulles')); } catch (e) { ui.erreur('WebGL est indisponible dans ce navigateur.'); return; }
+  // qualité d'affichage : le jeu s'ajuste seul à la machine ; O force un palier (auto → légère → moyenne → haute)
+  {
+    const d = store.d, borne = (x, d0) => (Number.isFinite(+x) ? clamp(+x | 0, 0, Q_MAX) : d0);
+    d.q = borne(d.q, 3); d.qmax = borne(d.qmax, Q_MAX);
+    // à chaque lancement, le plafond trouvé la dernière fois a droit à un nouvel essai, un palier plus haut
+    vue.qualite({ n: d.q, max: d.qauto === false ? Q_MAX : Math.min(Q_MAX, Math.max(d.q, d.qmax) + 1), auto: d.qauto !== false });
+    vue.surQualite = (q, max) => { d.q = q; d.qmax = max; store.save(); };
+  }
+  const PALIERS = [['auto', -1], ['légère', 1], ['moyenne', 3], ['haute', Q_MAX]];
+  function changerQualite() {
+    const d = store.d;
+    const i = d.qauto !== false ? 0 : Math.max(1, PALIERS.findIndex((p) => p[1] === d.q));
+    const [nom, n] = PALIERS[(i + 1) % PALIERS.length];
+    if (n < 0) { d.qauto = true; vue.qualite({ auto: true, max: Q_MAX }); } else { d.qauto = false; d.q = n; vue.qualite({ auto: false, n }); }
+    store.save(); sons.menu();
+    ui.note('Qualité : ' + nom);
+  }
   const sons = new Sons();
   sons.muet = !!store.d.muet;
   const musique = sons.musique;
@@ -392,6 +409,7 @@ function demarrer(img) {
     // caméra : libre à tout moment, ne coûte rien
     if (c === 'KeyQ' || c === 'KeyE') { e.preventDefault(); if (!e.repeat) vue.tourner(c === 'KeyE' ? 1 : -1); return; }
     if (c === 'KeyV' || c === 'KeyC') { if (!e.repeat) vue.zoomer(0); return; }
+    if (c === 'KeyO') { if (!e.repeat) changerQualite(); return; }
     // tempo
     if (e.key === '-' || c === 'NumpadSubtract') { e.preventDefault(); if (!e.repeat) changerTempo(-1); return; }
     if (e.key === '+' || e.key === '=' || c === 'NumpadAdd') { e.preventDefault(); if (!e.repeat) changerTempo(1); return; }
@@ -426,13 +444,13 @@ function demarrer(img) {
   window.addEventListener('keyup', (e) => { if (estMaj(e.code) && m.maj) { m.maj = false; majApercu(); } });
   window.addEventListener('blur', () => { if (m.maj) { m.maj = false; majApercu(); } if (h.enCours && !h.pause) basculerPause(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && h.enCours && !h.pause) basculerPause(true); });
-  window.addEventListener('resize', () => vue.resize());
+  window.addEventListener('resize', () => { vue.resize(); if (ui.pi) ui.pi.demi = 0; });
   window.addEventListener('pointerdown', () => sons.reveil());
   window.addEventListener('wheel', (e) => { if (m.mode !== 'menu' && m.mode !== 'attente') vue.zoomer(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 
   // Accès pour les tests automatiques (rejoue des suites d'actions au clavier, lit l'état).
   window.LeCasse = {
-    etat: () => ({ mode: m.mode, niveau: m.def ? m.def.id : 0, cat: m.cat, kit: m.kit, rot: vue.rot, tours: m.S ? m.S.t : 0, statut: m.S ? m.S.status : 0, alertes: m.S ? m.S.al : 0, code: m.code, debloque: store.d.debloque, plan: m.def ? m.def.map : null, bpm: h.bpm, pause: h.pause, enCours: h.enCours }),
+    etat: () => ({ mode: m.mode, niveau: m.def ? m.def.id : 0, cat: m.cat, kit: m.kit, rot: vue.rot, tours: m.S ? m.S.t : 0, statut: m.S ? m.S.status : 0, alertes: m.S ? m.S.al : 0, code: m.code, debloque: store.d.debloque, plan: m.def ? m.def.map : null, bpm: h.bpm, pause: h.pause, enCours: h.enCours, qualite: vue.q, qualiteAuto: vue.qAuto }),
     ouvrir: (id, kit) => ouvrir(id - 1, kit),
     contrat: (n) => ouvrirContrat(n),
     // tempo absolu (tests automatiques) : 20 à 600 bpm ; null rend la main au réglage du joueur

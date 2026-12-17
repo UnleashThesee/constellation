@@ -8,6 +8,9 @@ Double-cliquez sur **`index.html`**. Rien à installer, pas de serveur : tout le
 
 Les touches sont rappelées en bas de l'écran. Les scores sont enregistrés dans le navigateur.
 
+La qualité d'affichage s'ajuste toute seule à la machine pour rester fluide ; la touche **O** permet de la forcer
+(auto → légère → moyenne → haute).
+
 ## Contenu du dossier
 
 | Élément | Rôle |
