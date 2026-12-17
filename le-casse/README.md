@@ -16,7 +16,7 @@ Les touches sont rappelées en bas de l'écran. Les scores sont enregistrés dan
 | `src/` | sources du jeu (moteur de règles, affichage Three.js, interface) |
 | `assets/` | images et sons (sources CC0 et fichiers dérivés) — voir `CREDITS.md` |
 | `solveur/` | solveur indépendant et ses résultats (**divulgâche tout**) |
-| `outils/` | construction du bundle, de l'atlas, vérification automatique |
+| `outils/` | construction du bundle, de l'atlas, vérification automatique (**`campagne.json` divulgâche les plans**) |
 | `DOSSIER_MJ.md` | dossier du meneur de jeu (**à n'ouvrir qu'à la fin**) |
 
 ## Reconstruire (facultatif)
@@ -24,8 +24,9 @@ Les touches sont rappelées en bas de l'écran. Les scores sont enregistrés dan
 ```
 npm install
 npm run atlas     # assets/atlas.png, assets/sfx/*.mp3 (Python 3 + Pillow, ffmpeg)
+npm run figer     # src/levels.js à partir de outils/campagne.json
 npm run build     # game.js
-npm run solveur   # solveur/resultats.json
+npm run solveur   # solveur/resultats.json (long : plusieurs minutes)
 npm run dossier   # DOSSIER_MJ.md
 npm run verif     # rejoue les solutions dans Chromium en file:// (Playwright)
 ```

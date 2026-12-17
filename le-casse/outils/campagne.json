@@ -1,0 +1,8 @@
+[
+  { "gabarit": 1, "graine": 40, "profil": { "formes": ["L"] }, "nom": "Le mont-de-piété", "lieu": "Rue des Lombards", "butin": { "main": "bague", "bonus": "bourse" }, "deco": { "sol": "bois", "mur": "creme" } },
+  { "gabarit": 2, "graine": 27, "profil": { "formes": ["U"] }, "nom": "Le manoir Vaubert", "lieu": "Colline Sainte-Anne", "butin": { "main": "coffret", "bonus": "bourse" }, "deco": { "sol": "parquet", "mur": "boiserie" } },
+  { "gabarit": 3, "graine": 3, "profil": { "formes": ["deux"] }, "nom": "Les entrepôts du quai", "lieu": "Quai aux Encres", "butin": { "main": "grimoire", "bonus": "parchemin" }, "deco": { "sol": "dalle", "mur": "brique" } },
+  { "gabarit": 4, "graine": 9, "profil": { "formes": ["escalier"] }, "nom": "La galerie Montclar", "lieu": "Place du Palais", "butin": { "main": "statuette", "bonus": "tableau" }, "deco": { "sol": "marbre", "mur": "pierre", "murs": ["tab1", "tab2", "tab3", "tab4", "tab1", "tab2"] } },
+  { "gabarit": 5, "graine": 22, "profil": { "formes": ["croix"] }, "nom": "Le comptoir des changeurs", "lieu": "Port franc", "butin": { "main": "lingots", "bonus": "bourse" }, "deco": { "sol": "bois", "mur": "pierre", "murs": ["ban2", "tab3"] } },
+  { "gabarit": 6, "graine": 10, "profil": { "formes": ["cour"] }, "nom": "Le donjon de Hautecombe", "lieu": "Citadelle", "butin": { "main": "orbe", "bonus": "tresor" }, "deco": { "sol": "brique", "mur": "pierre", "murs": ["ban1", "ban2"] } }
+]

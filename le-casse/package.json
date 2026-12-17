@@ -2,12 +2,13 @@
   "name": "le-casse",
   "private": true,
   "type": "module",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Le Casse — jeu d'infiltration au tour par tour (2D HD, Three.js). Ouvrir index.html.",
   "scripts": {
     "atlas": "python3 outils/atlas.py",
     "build": "node outils/build.mjs",
-    "solveur": "node solveur/solveur.mjs",
+    "solveur": "node --expose-gc --max-old-space-size=5000 solveur/solveur.mjs",
+    "figer": "node outils/figer.mjs",
     "verif": "node outils/verif.cjs",
     "dossier": "node outils/dossier.mjs"
   },

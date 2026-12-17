@@ -1,8 +1,10 @@
 // Interface : compteur de tours, records, historique, menu. Aucune règle n'y est expliquée.
 import { ATLAS } from './atlas.gen.js';
+import { KITS } from './engine.js';
 
 const $ = (id) => document.getElementById(id);
 const CAT = { any: 'any%', cent: '100 %' };
+const IC_KIT = ['voleur', 'caillou', 'grappin', 'bombe', 'fiole'];
 
 export function icone(nom, cls = '') {
   const f = ATLAS.frames[nom];
@@ -17,8 +19,8 @@ export class UI {
     st.textContent = `.ic{background-image:url(${atlasUrl});background-size:${ATLAS.w * 2}px ${ATLAS.h * 2}px}`;
     document.head.appendChild(st);
     $('touches').innerHTML = [
-      ['Flèches / ZQSD', 'se déplacer'], ['Espace', 'attendre'], ['Maj + direction', 'agir'], ['F puis direction', 'lancer'],
-      ['R', 'recommencer'], ['Tab', 'any% ↔ 100 %'], ['Échap', 'menu'], ['M', 'son'],
+      ['Flèches / ZQSD', 'se déplacer'], ['Maj + direction', 'agir · sauter'], ['Espace', 'attendre'], ['F / G puis direction', 'lancer'],
+      ['A / E', 'tourner la vue'], ['V', 'zoom'], ['R', 'recommencer'], ['Tab', 'any% ↔ 100 %'], ['Échap', 'menu'], ['M', 'son'],
     ].map(([k, v]) => `<span><kbd>${k}</kbd> ${v}</span>`).join('');
   }
 
@@ -43,11 +45,26 @@ export class UI {
     });
     $('butin').innerHTML = h;
     let s = '';
+    if (S.gr > 0) s += `<span class="inv">${icone('grappin')}</span>`;
     if (S.st > 0) s += `<span class="inv">${icone('caillou')}<b>${S.st}</b></span>`;
-    if (S.k > 0) s += `<span class="inv">${icone('cle')}<b>${S.k}</b></span>`;
+    if (S.sb > 0) s += `<span class="inv">${icone('bombe')}<b>${S.sb}</b></span>`;
     if (S.ko > 0) s += `<span class="inv">${icone('fiole')}<b>${S.ko}</b></span>`;
+    if (S.k > 0) s += `<span class="inv">${icone('cle')}<b>${S.k}</b></span>`;
     $('sac').innerHTML = s;
     $('vise').style.display = m.vise ? 'block' : 'none';
+    if (m.vise) $('vise').innerHTML = `${icone(m.vise === 2 ? 'bombe' : 'caillou')} direction ? &nbsp; <kbd>Échap</kbd> annuler`;
+    // équipement : on le choisit avant le premier tour
+    const choix = S.t === 0 && S.status === 0 && m.kits.filter(Boolean).length > 1;
+    let q = '';
+    if (choix) {
+      q = '<span class="lbl">Équipement</span>';
+      KITS.forEach((kit, k) => {
+        const ouvert = m.kits[k];
+        q += `<span class="kit ${k === m.kit ? 'sel' : ''} ${ouvert ? '' : 'ferme'}"><kbd>${k + 1}</kbd>${ouvert ? `${icone(IC_KIT[k])}${kit.nom}` : '· · ·'}</span>`;
+      });
+    } else if (m.kit > 0) q = `<span class="kit sel seul">${icone(IC_KIT[m.kit])}${KITS[m.kit].nom}</span>`;
+    $('kits').innerHTML = q;
+    $('kits').className = choix ? 'choix' : '';
     this.panneau(m);
   }
 
@@ -63,12 +80,13 @@ export class UI {
       <tr class="${cat === 'cent' ? 'actif' : ''}"><td>100 %</td><td>${cat === 'cent' ? m.S.t : '·'}</td><td>${bC === null ? '—' : bC}</td></tr></table></div>
       <div class="bloc"><h3>Total des ${nb} casses</h3>
       <table><tr><th></th><th>record</th></tr><tr><td>any%</td><td>${tot(tA)}</td></tr><tr><td>100 %</td><td>${tot(tC)}</td></tr></table></div>
-      <div class="bloc"><h3>Essais sur ce casse — ${CAT[cat]}${f.n ? ` (${f.n})` : ''}</h3><ol class="essais">`;
-    const hist = f.hist.slice(-8).reverse();
+      <div class="bloc"><h3>Essais — ${CAT[cat]}${f.n ? ` (${f.n})` : ''}</h3><ol class="essais">`;
+    const hist = f.hist.slice(-6).reverse();
     if (!hist.length) h += '<li class="rien">aucun essai terminé</li>';
     for (const e of hist) {
+      const avec = e.k ? ` <small>${KITS[e.k].nom.toLowerCase()}</small>` : '';
       const txt = e.r === 'ok' ? `réussi en <b>${e.t}</b>${e.al === 0 ? ' <i class="fant" title="sans alerte">◇</i>' : ''}` : e.r === 'pris' ? `attrapé au tour ${e.t}` : `abandon au tour ${e.t}`;
-      h += `<li class="${e.r}${e.r === 'ok' && e.t === f.best ? ' top' : ''}"><span>n° ${e.n}</span> ${txt}</li>`;
+      h += `<li class="${e.r}${e.r === 'ok' && e.t === f.best ? ' top' : ''}"><span>n° ${e.n}</span> ${txt}${avec}</li>`;
     }
     h += '</ol></div>';
     $('panneau').innerHTML = h;

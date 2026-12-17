@@ -1,37 +1,26 @@
-// Routes de référence, exprimées comme des contraintes pour le solveur.
-// Elles sont les mêmes pour tous les casses ; seule la « vedette » (la mécanique ajoutée par le niveau) change.
-//   ghost  : ne jamais être repéré          alert : être repéré au moins une fois
-//   forbid : natures d'action interdites    require : natures d'action obligatoires
-//   autreSortie : finir par une autre sortie que celle de la meilleure solution any%
+// Routes de référence, exprimées comme des contraintes pour le solveur (voir recherche.mjs).
+// Les mêmes familles servent pour tous les casses : seules celles qui sont réalisables comptent.
+import { KITS } from '../src/engine.js';
 
-export const OUTILS = ['lamp', 'throw', 'ko', 'steal', 'push', 'pull', 'unlock'];
+export const FAMILLES = [
+  { cle: 'portes', nom: 'Par les portes — sans jamais quitter le sol', opts: (L) => ({ maxH: 0 }) },
+  { cle: 'fenetres', nom: 'Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut', si: (L) => L.ch.includes('W'), opts: (L) => ({ maxH: 1, requireTiles: [tuiles(L, (t) => L.ch[t] === 'W')] }) },
+  { cle: 'toits', nom: 'Par les hauteurs — en passant sur un mur ou un meuble haut', opts: (L) => ({ requireTiles: [tuiles(L, (t) => L.H[t] === 2)] }) },
+  { cle: 'fantome', nom: 'Fantôme — sans jamais être repéré', opts: () => ({ ghost: true }) },
+  { cle: 'culot', nom: 'Culot — se faire voir et semer les gardes', opts: () => ({ alert: true }) },
+  { cle: 'chute', nom: 'Chute libre — assommer un garde en lui tombant dessus', opts: () => ({ require: ['takedown'] }) },
+  { cle: 'cailloux', nom: 'Diversion — un caillou bien lancé', kit: 1, opts: () => ({ require: ['throw'] }) },
+  { cle: 'caisse', nom: 'Déménageur — en poussant une caisse', si: (L) => L.hasCrates, opts: () => ({ require: ['push'] }) },
+  { cle: 'grappin', nom: 'Monte-en-l\'air — au grappin', kit: 2, opts: () => ({ require: ['hook'] }) },
+  { cle: 'fumee', nom: 'Écran de fumée — un fumigène', kit: 3, opts: () => ({ require: ['smoke'] }) },
+  { cle: 'fiole', nom: 'Marchand de sable — la fiole', kit: 4, opts: () => ({ require: ['ko'] }) },
+  { cle: 'sortie', nom: 'Autre issue — ressortir ailleurs', autreSortie: true, si: (L) => L.exits.length > 1, opts: () => ({}) },
+];
 
-// mécanique ajoutée par chaque casse → nature(s) d'action qui la mettent en jeu
-export const VEDETTE = {
-  2: { nom: 'Lampiste — en jouant avec une lampe', kinds: ['lamp'] },
-  3: { nom: 'Diversion — un caillou bien lancé', kinds: ['throw'] },
-  4: { nom: 'Force — la fiole', kinds: ['ko'] },
-  5: { nom: 'Serrurier — par la porte verrouillée', kinds: ['unlock'] },
-  6: { nom: 'Déménageur — en déplaçant une caisse', kinds: ['push', 'pull'] },
-};
-
-export function routesDe(id) {
-  const r = [
-    { cle: 'culot', nom: 'Culot — se faire voir et prendre les gardes de vitesse', opts: { alert: true } },
-    { cle: 'fantome', nom: 'Fantôme — sans jamais être repéré', opts: { ghost: true } },
-    { cle: 'pur', nom: 'Mains nues — fantôme, sans aucun outil (ombres, portes et patience)', opts: { ghost: true, forbid: OUTILS } },
-    { cle: 'sortie', nom: 'Autre issue — ressortir ailleurs', autreSortie: true, opts: {} },
-  ];
-  const v = VEDETTE[id];
-  if (v) for (const k of v.kinds) r.push({ cle: 'vedette-' + k, nom: v.nom + (v.kinds.length > 1 ? (k === 'push' ? ' (poussée)' : ' (tirée)') : ''), opts: { require: [k] } });
-  return r;
+export function tuiles(L, f) {
+  const s = new Set();
+  for (let t = 0; t < L.n; t++) if (f(t)) s.add(t);
+  return s;
 }
 
-export function zone(L, spec) {
-  const set = new Set();
-  for (const r of [].concat(spec)) {
-    const [x1, y1, x2, y2] = r.split(',').map(Number);
-    for (let y = y1; y <= (y2 ?? y1); y++) for (let x = x1; x <= (x2 ?? x1); x++) set.add(y * L.w + x);
-  }
-  return set;
-}
+export const nomKit = (k) => KITS[k].nom;

@@ -8,10 +8,20 @@ export const DIR_NAMES = 'NESW';
 
 // Actions du joueur
 export const A_WAIT = 4;
-export const A_ACT = 5; // 5..8  : agir vers N,E,S,W
-export const A_THROW = 9; // 9..12 : lancer vers N,E,S,W
-export const N_ACTIONS = 13;
-export const ACTION_CODES = 'NESW.nesw^>v<';
+export const A_ACT = 5; // 5..8   : agir / sauter vers N,E,S,W
+export const A_THROW = 9; // 9..12  : lancer un caillou
+export const A_SMOKE = 13; // 13..16 : lancer un fumigène
+export const N_ACTIONS = 17;
+export const ACTION_CODES = 'NESW.nesw^>v<1234';
+
+// Équipement choisi avant le casse
+export const KITS = [
+  { nom: 'Mains nues', st: 0, gr: 0, sb: 0, ko: 0 },
+  { nom: 'Cailloux', st: 2, gr: 0, sb: 0, ko: 0 },
+  { nom: 'Grappin', st: 0, gr: 1, sb: 0, ko: 0 },
+  { nom: 'Fumigènes', st: 0, gr: 0, sb: 2, ko: 0 },
+  { nom: 'Fiole', st: 0, gr: 0, sb: 0, ko: 1 },
+];
 
 // Modes d'un garde
 export const M_PATROL = 0;
@@ -20,23 +30,31 @@ export const M_FIX = 2;
 export const M_WAKE = 3;
 export const M_KO = 4;
 export const M_CHASE = 5;
+export const M_SHUT = 6;
 
 // Champs d'un garde dans le tableau plat S.g
+// G_W : compteur d'attente (ronde) ou cap de fuite du voleur (poursuite ; 4 = inconnu)
 export const G_P = 0, G_D = 1, G_M = 2, G_RI = 3, G_W = 4, G_TG = 5, G_C = 6, GS = 7;
 
 export const RULES = {
   STONE_R: 6, // portée (en pas) du bruit d'un caillou
   THUD_R: 3, // portée du bruit d'un corps qui tombe
   CRATE_R: 3, // portée du bruit d'une caisse poussée
+  LAND_R: 3, // portée du bruit d'une réception après une chute de 2 niveaux
   THROW_RANGE: 5, // distance max d'un lancer
-  LOOK: 2, // tours passés à regarder sur place après un bruit
+  LOOK: 3, // tours passés à regarder sur place après un bruit
   LAMP_R2: 5, // rayon² par défaut d'une lampe
   SHOUT_R: 5, // portée du cri d'un garde qui repère le voleur
   SCAN: 4, // tours passés à chercher du regard après une poursuite
   CHASE_SPEED: 2, // pas par tour d'un garde qui poursuit
+  SEARCH: 3, // cases fouillées dans la direction de fuite
+  SMOKE_T: 5, // durée d'un nuage de fumée
 };
 
 const INF = 32767;
+// Hauteurs en dixièmes de niveau : œil d'un garde / lampe, plafonnier ; corps = 10·h + 7
+const ZS = [15, 26];
+const Z_DOOR = 22, Z_CRATE = 10;
 
 // ---------------------------------------------------------------------------
 // Compilation d'un niveau
@@ -65,9 +83,12 @@ export function compileLevel(def) {
     def, id: def.id, w, h, n,
     X: new Int16Array(n), Y: new Int16Array(n),
     ch: new Array(n).fill(' '),
-    inside: new Uint8Array(n), // 1 = case de l'intérieur du bâtiment (sol ou objet), 0 = mur/vide
-    opaque: new Uint8Array(n), // bloque vue, lumière et son (statique)
-    solid: new Uint8Array(n), // bloque le déplacement (statique)
+    inside: new Uint8Array(n), // 1 = case du monde (tout sauf le vide)
+    ext: new Uint8Array(n), // 1 = dehors
+    H: new Uint8Array(n), // hauteur d'appui : 0 sol, 1 meuble bas / fenêtre, 2 mur / étagère, 9 vide
+    stand: new Uint8Array(n), // le voleur peut s'y tenir
+    gsolid: new Uint8Array(n), // un garde ne peut pas y entrer
+    oh: new Uint8Array(n), // hauteur d'obstacle pour la vue (dixièmes)
     doors: [], doorAt: new Int16Array(n).fill(-1),
     lamps: [], lampObjAt: new Int16Array(n).fill(-1),
     loot: [], lootAt: new Int16Array(n).fill(-1),
@@ -78,6 +99,8 @@ export function compileLevel(def) {
   };
   const torches = [];
   const guardChars = [];
+  const sol = (i) => { L.stand[i] = 1; };
+  const bloc = (i, H, stand, oh) => { L.H[i] = H; L.stand[i] = stand; L.gsolid[i] = 1; L.oh[i] = oh; };
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
@@ -88,45 +111,68 @@ export function compileLevel(def) {
       }
       const c = rows[y][x] || ' ';
       L.ch[i] = c;
+      if (c !== ' ') L.inside[i] = 1;
       switch (c) {
-        case ' ': case '#': L.opaque[i] = L.solid[i] = 1; break;
-        case 'B': L.opaque[i] = L.solid[i] = 1; L.inside[i] = 1; break; // meuble haut
-        case 'T': case '=': L.solid[i] = 1; L.inside[i] = 1; break; // meuble bas / grille
-        case '.': L.inside[i] = 1; break;
+        case ' ': bloc(i, 9, 0, 90); break;
+        case '#': bloc(i, 2, 1, 20); break;
+        case 'B': bloc(i, 2, 1, 20); break; // meuble haut
+        case '&': // meuble haut, butin bonus posé dessus
+          bloc(i, 2, 1, 20);
+          L.lootAt[i] = L.loot.length;
+          L.loot.push({ i, main: false, solid: false, perche: true });
+          break;
+        case 'T': case '=': bloc(i, 1, 1, 10); break; // meuble bas, muret, haie
+        case 'A': bloc(i, 2, 0, 20); break; // arbre
+        case 'W': bloc(i, 1, 1, 10); break; // fenêtre
+        case '.': sol(i); break;
+        case ',': sol(i); L.ext[i] = 1; break;
         case '+': case '/': case 'L':
-          L.inside[i] = 1;
+          sol(i);
           L.doorAt[i] = L.doors.length;
           L.doors.push({ i, init: c === '+' ? 0 : c === '/' ? 1 : 2 });
           break;
-        case 'S': L.inside[i] = 1; L.start = i; L.isExit[i] = 1; L.exits.push(i); break;
-        case 'X': L.inside[i] = 1; L.isExit[i] = 1; L.exits.push(i); break;
-        case '*': case '$': case 'M': case '%': {
-          L.inside[i] = 1;
-          const solid = c === 'M' || c === '%';
-          if (solid) L.solid[i] = 1;
+        case 'S': sol(i); L.start = i; L.isExit[i] = 1; L.exits.push(i); break;
+        case 'X': sol(i); L.isExit[i] = 1; L.exits.push(i); break;
+        case '*': case '$':
+          sol(i);
           L.lootAt[i] = L.loot.length;
-          L.loot.push({ i, main: c === '*' || c === 'M', solid });
+          L.loot.push({ i, main: c === '*', solid: false });
           break;
-        }
-        case 'o': L.inside[i] = 1; L.stones0.push(i); break;
-        case 'k': case 'p':
-          L.inside[i] = 1;
+        case 'M': case '%': // butin sur un socle
+          bloc(i, 1, 0, 10);
+          L.lootAt[i] = L.loot.length;
+          L.loot.push({ i, main: c === 'M', solid: true });
+          break;
+        case 'o': sol(i); L.stones0.push(i); break;
+        case 'k': case 'p': case 'f': case 'g':
+          sol(i);
           L.itemAt[i] = L.items.length;
-          L.items.push({ i, kind: c === 'k' ? 'key' : 'potion' });
+          L.items.push({ i, kind: { k: 'key', p: 'potion', f: 'smoke', g: 'hook' }[c] });
           break;
-        case 'l': // lustre : lumière fixe, hors de portée
-          L.inside[i] = 1;
-          L.lamps.push({ at: i, src: i, wall: false, fixed: true, dir: -1, init: 1, r2: RULES.LAMP_R2 });
+        case 'l': // plafonnier : lumière fixe, hors de portée
+          sol(i);
+          L.lamps.push({ at: i, src: i, wall: false, fixed: true, dir: -1, init: 1, r2: RULES.LAMP_R2, z: 1 });
           break;
-        case 'C': L.inside[i] = 1; L.crates.push(i); break;
-        case '!': case 'i':
-          L.inside[i] = 1; L.solid[i] = 1;
-          L.lampObjAt[i] = L.lamps.length;
-          L.lamps.push({ at: i, src: i, wall: false, dir: -1, init: c === '!' ? 1 : 0, r2: RULES.LAMP_R2 });
+        case 'C': sol(i); L.crates.push(i); break;
+        case '!': case 'i': // lampe sur pied
+          bloc(i, 1, 0, 0);
+          L.lamps.push({ at: i, src: i, wall: false, fixed: false, dir: -1, init: c === '!' ? 1 : 0, r2: RULES.LAMP_R2, z: 0 });
           break;
-        case 't': case 'u': L.opaque[i] = L.solid[i] = 1; torches.push(i); break;
+        case 't': case 'u': bloc(i, 2, 1, 20); torches.push(i); break;
         default:
-          if (c >= '1' && c <= '9') { L.inside[i] = 1; guardChars.push([c, i]); } else throw new Error(`Caractère inconnu « ${c} » en ${x},${y}`);
+          if (c >= '1' && c <= '9') { sol(i); guardChars.push([c, i]); } else throw new Error(`Caractère inconnu « ${c} » en ${x},${y}`);
+      }
+    }
+  }
+  // Dehors : tout ce qui touche le sol extérieur sans franchir mur, porte ni fenêtre.
+  {
+    const q = [];
+    for (let i = 0; i < n; i++) if (L.ext[i]) q.push(i);
+    for (let k = 0; k < q.length; k++) {
+      for (let d = 0; d < 4; d++) {
+        const t = L.nb[q[k] * 4 + d];
+        if (t < 0 || L.ext[t] || L.H[t] >= 2 || L.doorAt[t] >= 0 || L.ch[t] === 'W') continue;
+        L.ext[t] = 1; q.push(t);
       }
     }
   }
@@ -136,16 +182,24 @@ export function compileLevel(def) {
     let dir = -1;
     const forced = def.torch && def.torch[key];
     if (forced) dir = DIR_NAMES.indexOf(forced);
-    else for (const d of [2, 1, 3, 0]) { const q = L.nb[i * 4 + d]; if (q >= 0 && !L.opaque[q]) { dir = d; break; } }
+    else {
+      let best = -1;
+      for (const d of [2, 1, 3, 0]) {
+        const q = L.nb[i * 4 + d];
+        if (q < 0 || L.H[q] !== 0 || !L.stand[q] || L.doorAt[q] >= 0) continue;
+        const note = L.ext[q] ? 1 : 2;
+        if (note > best) { best = note; dir = d; }
+      }
+    }
     if (dir < 0) throw new Error(`Torche sans sol voisin en ${key}`);
-    L.lampObjAt[i] = L.lamps.length;
-    L.lamps.push({ at: i, src: L.nb[i * 4 + dir], wall: true, dir, init: L.ch[i] === 't' ? 1 : 0, r2: RULES.LAMP_R2 });
+    L.lamps.push({ at: i, src: L.nb[i * 4 + dir], wall: true, fixed: false, dir, init: L.ch[i] === 't' ? 1 : 0, r2: RULES.LAMP_R2, z: 0 });
   }
   for (const lamp of L.lamps) {
     const o = def.lamps && def.lamps[`${L.X[lamp.at]},${L.Y[lamp.at]}`];
     if (o && o.r2) lamp.r2 = o.r2;
   }
   L.lamps.sort((a, b) => a.at - b.at);
+  if (L.lamps.length > 30) throw new Error('Trop de lampes');
   L.lamps.forEach((lamp, li) => { if (!lamp.fixed) L.lampObjAt[lamp.at] = li; });
   guardChars.sort((a, b) => (a[0] < b[0] ? -1 : 1));
   for (const [c, i] of guardChars) {
@@ -167,43 +221,56 @@ export function compileLevel(def) {
   return L;
 }
 
-export function initState(L) {
+export function initState(L, kit = 0) {
+  const K = KITS[kit] || KITS[0];
+  const def = L.def;
   const g = [];
   for (const gd of L.guards) g.push(gd.p, gd.d, M_PATROL, 0, 0, 0, 0);
   let lamps = 0;
   L.lamps.forEach((lamp, li) => { if (lamp.init) lamps |= 1 << li; });
   return {
-    t: 0, p: L.start, st: L.def.stones || 0, k: L.def.keys || 0, ko: L.def.potions || 0,
-    loot: 0, items: 0, gk: 0, sf: L.stones0.slice(), al: 0,
+    t: 0, p: L.start,
+    st: (def.stones || 0) + K.st, k: def.keys || 0, ko: (def.potions || 0) + K.ko,
+    gr: def.hook || K.gr ? 1 : 0, sb: (def.smoke || 0) + K.sb,
+    loot: 0, items: 0, gk: 0, sf: L.stones0.slice(), sm: [], al: 0, alarm: 0,
     doors: L.doors.map((d) => d.init), lamps, cr: L.crates.slice(), g,
-    status: 0, // 0 en cours, 1 repéré, 2 réussi
-    by: -1, // garde qui a repéré le joueur
+    status: 0, // 0 en cours, 1 attrapé, 2 réussi
+    by: -1, // garde qui a attrapé le voleur
   };
 }
 
 export function cloneState(S) {
   return {
-    t: S.t, p: S.p, st: S.st, k: S.k, ko: S.ko, loot: S.loot, items: S.items, gk: S.gk, sf: S.sf.slice(), al: S.al,
+    t: S.t, p: S.p, st: S.st, k: S.k, ko: S.ko, gr: S.gr, sb: S.sb,
+    loot: S.loot, items: S.items, gk: S.gk, sf: S.sf.slice(), sm: S.sm.slice(), al: S.al, alarm: S.alarm,
     doors: S.doors.slice(), lamps: S.lamps, cr: S.cr.slice(), g: S.g.slice(),
     status: S.status, by: S.by,
   };
 }
 
-// Clé compacte de l'état (hors compteur de tours) — sert au solveur.
+// Clé compacte de l'état (hors compteur de tours et d'alertes) — sert au solveur.
 export function stateKey(S) {
-  let s = String.fromCharCode(S.p + 1, S.st + 1, S.k + 1, S.ko + 1, S.loot + 1, S.items + 1, S.gk + 1, S.lamps + 1);
+  let s = String.fromCharCode(
+    S.p + 1, S.st + 1, S.k + 1, S.ko + 1, S.loot + 1, S.items + 1, S.gk + 1,
+    (S.lamps & 0x7fff) + 1, (S.lamps >>> 15) + 1, S.gr * 2 + S.alarm + 1, S.sb + 1,
+  );
   for (let i = 0; i < S.doors.length; i++) s += String.fromCharCode(S.doors[i] + 1);
   if (S.cr.length) {
     const c = S.cr.slice().sort((a, b) => a - b);
     for (let i = 0; i < c.length; i++) s += String.fromCharCode(c[i] + 1);
   }
   for (let i = 0; i < S.g.length; i++) s += String.fromCharCode(S.g[i] + 1);
-  for (let i = 0; i < S.sf.length; i++) s += String.fromCharCode(S.sf[i] + 1);
+  if (S.sf.length || S.sm.length) {
+    s += '\0';
+    for (let i = 0; i < S.sf.length; i++) s += String.fromCharCode(S.sf[i] + 1);
+    s += '\0';
+    for (let i = 0; i < S.sm.length; i++) s += String.fromCharCode(S.sm[i] + 1);
+  }
   return s;
 }
 
 // ---------------------------------------------------------------------------
-// Géométrie : opacité, ligne de vue, lumière
+// Géométrie : hauteurs, ligne de vue, lumière, fumée
 // ---------------------------------------------------------------------------
 
 function crateAt(S, t) {
@@ -212,68 +279,117 @@ function crateAt(S, t) {
   return -1;
 }
 
-function dynOpaque(L, S, t) {
-  const di = L.doorAt[t];
-  if (di >= 0 && S.doors[di] !== 1) return true;
-  return S.cr.length > 0 && crateAt(S, t) >= 0;
+// Hauteur à laquelle on se tient sur une case (une caisse fait une marche).
+export function effH(L, S, t) {
+  const hh = L.H[t];
+  if (hh) return hh;
+  return S.cr.length > 0 && crateAt(S, t) >= 0 ? 1 : 0;
 }
 
-function buildLos(L, a, b) {
+const isOpen = (v) => (v & 1) === 1;
+
+export function inSmoke(L, S, t) {
+  const sm = S.sm;
+  for (let i = 0; i < sm.length; i += 2) {
+    const c = sm[i];
+    const dx = L.X[c] - L.X[t], dy = L.Y[c] - L.Y[t];
+    if (dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1) return true;
+  }
+  return false;
+}
+
+// Prépare la ligne de vue a → b : la ligne part de la hauteur ZS[zi] et vise un
+// corps posé à la hauteur hb. Une case traversée bloque si son obstacle monte au
+// moins jusqu'à la ligne. Renvoie null si un obstacle fixe bloque.
+function compileLos(L, a, zi, b, hb) {
   const ax = L.X[a], ay = L.Y[a], bx = L.X[b], by = L.Y[b];
   const dx = bx - ax, dy = by - ay;
   const sx = Math.sign(dx), sy = Math.sign(dy);
   const adx = Math.abs(dx), ady = Math.abs(dy);
+  const den = dx * dx + dy * dy;
+  const za = ZS[zi], dz = hb * 10 + 7 - za;
+  // 0 : ne bloque jamais ; 1 : bloque toujours ; 2 : porte ; 4 : caisse éventuelle
+  const cls = (x, y) => {
+    const t = y * L.w + x;
+    const zz = za * den + dz * ((x - ax) * dx + (y - ay) * dy);
+    if (L.oh[t] * den >= zz) return 1;
+    let m = 0;
+    if (L.doorAt[t] >= 0 && Z_DOOR * den >= zz) m |= 2;
+    if (L.hasCrates && L.H[t] === 0 && L.stand[t] && Z_CRATE * den >= zz) m |= 4;
+    return m;
+  };
   let x = ax, y = ay, i = 0, j = 0;
-  const s = [], p = [];
-  const dyn = (t) => L.doorAt[t] >= 0 || L.hasCrates;
+  const s = [], p = [], ts = [], tp = [];
   while (x !== bx || y !== by) {
     let cmp;
     if (adx === 0) cmp = 1; else if (ady === 0) cmp = -1; else cmp = (2 * i + 1) * ady - (2 * j + 1) * adx;
     if (cmp < 0) { x += sx; i++; } else if (cmp > 0) { y += sy; j++; } else {
-      // passage exact par un coin : bloqué seulement si les deux cases du coin sont opaques
+      // passage exact par un coin : bloqué seulement si les deux cases du coin bloquent
+      const c1 = cls(x + sx, y), c2 = cls(x, y + sy);
       const t1 = y * L.w + (x + sx), t2 = (y + sy) * L.w + x;
-      const o1 = L.opaque[t1], o2 = L.opaque[t2];
-      if (o1 && o2) return null;
-      if (o1) { if (dyn(t2)) s.push(t2); } else if (o2) { if (dyn(t1)) s.push(t1); } else if (dyn(t1) && dyn(t2)) p.push(t1, t2);
+      if (c1 === 1 && c2 === 1) return null;
+      if (c1 && c2) p.push(t1, c1, t2, c2);
+      tp.push(t1, t2);
       x += sx; y += sy; i++; j++;
     }
     if (x !== bx || y !== by) {
+      const c = cls(x, y);
+      if (c === 1) return null;
       const t = y * L.w + x;
-      if (L.opaque[t]) return null;
-      if (dyn(t)) s.push(t);
+      if (c) s.push(t, c);
+      ts.push(t);
     }
   }
-  return { s, p };
+  return { s, p, ts, tp };
 }
 
-export function los(L, S, a, b) {
+function dynBlock(L, S, t, m) {
+  if (m === 1) return true;
+  if ((m & 2) && !isOpen(S.doors[L.doorAt[t]])) return true;
+  return (m & 4) !== 0 && crateAt(S, t) >= 0;
+}
+
+// Ligne de vue de a (hauteur ZS[zi]) vers un corps posé en b à la hauteur hb.
+export function los(L, S, a, zi, b, hb, fumee) {
   if (a === b) return true;
-  const k = a * L.n + b;
+  const k = ((a * L.n + b) * 2 + zi) * 3 + hb;
   let e = L.losCache.get(k);
-  if (e === undefined) { e = buildLos(L, a, b); L.losCache.set(k, e); }
+  if (e === undefined) { e = compileLos(L, a, zi, b, hb); L.losCache.set(k, e); }
   if (e === null) return false;
   const s = e.s, p = e.p;
-  for (let i = 0; i < s.length; i++) if (dynOpaque(L, S, s[i])) return false;
-  for (let i = 0; i < p.length; i += 2) if (dynOpaque(L, S, p[i]) && dynOpaque(L, S, p[i + 1])) return false;
+  for (let i = 0; i < s.length; i += 2) if (dynBlock(L, S, s[i], s[i + 1])) return false;
+  for (let i = 0; i < p.length; i += 4) if (dynBlock(L, S, p[i], p[i + 1]) && dynBlock(L, S, p[i + 2], p[i + 3])) return false;
+  if (fumee && S.sm.length) {
+    const ts = e.ts, tp = e.tp;
+    for (let i = 0; i < ts.length; i++) if (inSmoke(L, S, ts[i])) return false;
+    for (let i = 0; i < tp.length; i += 2) if (inSmoke(L, S, tp[i]) && inSmoke(L, S, tp[i + 1])) return false;
+  }
   return true;
 }
 
-export function isLit(L, S, t) {
+function litAt(L, S, t, hb) {
   const tx = L.X[t], ty = L.Y[t];
   for (let li = 0; li < L.lamps.length; li++) {
     if (!((S.lamps >> li) & 1)) continue;
     const lamp = L.lamps[li];
     const dx = L.X[lamp.src] - tx, dy = L.Y[lamp.src] - ty;
-    if (dx * dx + dy * dy <= lamp.r2 && los(L, S, lamp.src, t)) return true;
+    if (dx * dx + dy * dy <= lamp.r2 && los(L, S, lamp.src, lamp.z, t, hb, false)) return true;
   }
   const g = S.g;
   for (let o = 0; o < g.length; o += GS) {
     if (g[o + G_M] === M_KO) continue;
     const gp = g[o + G_P];
     const dx = L.X[gp] - tx, dy = L.Y[gp] - ty;
-    if (dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1 && los(L, S, gp, t)) return true;
+    if (dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1 && los(L, S, gp, 0, t, hb, false)) return true;
   }
   return false;
+}
+
+const hb2 = (hh) => (hh > 2 ? 2 : hh);
+
+// La case t est-elle éclairée (à la hauteur où l'on s'y tient) ?
+export function isLit(L, S, t) {
+  return litAt(L, S, t, hb2(effH(L, S, t)));
 }
 
 export function inCone(L, gp, gd, t) {
@@ -284,15 +400,17 @@ export function inCone(L, gp, gd, t) {
   return l <= f;
 }
 
-function guardSees(L, S, o, t) {
+function guardSees(L, S, o, t, hb) {
   const gp = S.g[o + G_P];
-  return inCone(L, gp, S.g[o + G_D], t) && los(L, S, gp, t);
+  if (!inCone(L, gp, S.g[o + G_D], t)) return false;
+  if (S.sm.length && (inSmoke(L, S, gp) || inSmoke(L, S, t))) return false;
+  return los(L, S, gp, 0, t, hb, true);
 }
 
 // Un garde qui voit le voleur ne met pas fin à la partie : il donne l'alerte et le poursuit.
 function alert(L, S, gi, ev) {
   const g = S.g, o = gi * GS;
-  g[o + G_M] = M_CHASE; g[o + G_TG] = S.p; g[o + G_C] = 0; g[o + G_W] = 0;
+  g[o + G_M] = M_CHASE; g[o + G_TG] = S.p; g[o + G_C] = 0; g[o + G_W] = 4;
   S.al++;
   // son cri attire les collègues à portée de voix
   const f = soundReach(L, S, g[o + G_P], RULES.SHOUT_R);
@@ -305,20 +423,18 @@ function alert(L, S, gi, ev) {
 }
 
 // Met à jour ce que chaque garde voit du voleur. Renvoie le masque des gardes qui le voient.
-function spot(L, S, ev) {
+function spot(L, S, ev, hd) {
   const g = S.g;
+  const hp = hb2(effH(L, S, S.p));
   let lit = -1, mask = 0;
   for (let o = 0, gi = 0; o < g.length; o += GS, gi++) {
     if (g[o + G_M] === M_KO) continue;
-    let sees = g[o + G_P] === S.p;
-    if (!sees && guardSees(L, S, o, S.p)) {
-      if (lit < 0) lit = isLit(L, S, S.p) ? 1 : 0;
-      sees = lit === 1;
-    }
-    if (!sees) continue;
+    if (!guardSees(L, S, o, S.p, hp)) continue;
+    if (lit < 0) lit = litAt(L, S, S.p, hp) ? 1 : 0;
+    if (lit !== 1) break;
     mask |= 1 << gi;
     if (g[o + G_M] !== M_CHASE) alert(L, S, gi, ev);
-    g[o + G_TG] = S.p; g[o + G_C] = 0;
+    g[o + G_TG] = S.p; g[o + G_C] = 0; g[o + G_W] = hd;
   }
   return mask;
 }
@@ -326,9 +442,10 @@ function spot(L, S, ev) {
 // Le voleur est-il vu en ce moment ? (affichage)
 export function seenNow(L, S) {
   const g = S.g;
+  const hp = hb2(effH(L, S, S.p));
   for (let o = 0; o < g.length; o += GS) {
     if (g[o + G_M] === M_KO) continue;
-    if (g[o + G_P] === S.p || (guardSees(L, S, o, S.p) && isLit(L, S, S.p))) return true;
+    if (guardSees(L, S, o, S.p, hp) && litAt(L, S, S.p, hp)) return true;
   }
   return false;
 }
@@ -340,15 +457,15 @@ export function lightGrid(L, S) {
   return out;
 }
 
-// bit 0 : dans le champ d'un garde ; bit 1 : et éclairée (le joueur y serait repéré)
+// bit 0 : dans le champ d'un garde ; bit 1 : et éclairée (le voleur y serait repéré)
 export function visionGrid(L, S, light) {
   const out = new Uint8Array(L.n);
   const g = S.g;
   for (let o = 0; o < g.length; o += GS) {
     if (g[o + G_M] === M_KO) continue;
     for (let t = 0; t < L.n; t++) {
-      if (!L.inside[t] || L.opaque[t] || (out[t] & 1)) continue;
-      if (guardSees(L, S, o, t)) out[t] = light[t] ? 3 : 1;
+      if (!L.inside[t] || (out[t] & 1)) continue;
+      if (guardSees(L, S, o, t, hb2(effH(L, S, t)))) out[t] = light[t] ? 3 : 1;
     }
   }
   return out;
@@ -366,7 +483,7 @@ function passSig(L, S) {
 }
 
 function guardPassable(L, S, t) {
-  if (L.solid[t]) return false;
+  if (L.gsolid[t]) return false;
   const di = L.doorAt[t];
   if (di >= 0 && S.doors[di] === 2) return false;
   return !(S.cr.length > 0 && crateAt(S, t) >= 0);
@@ -392,10 +509,11 @@ function distField(L, S, sig, key, seeds) {
   return f;
 }
 
-// Distance de propagation du son : traverse tout sauf les murs et les portes fermées.
-function soundReach(L, S, src, r) {
+// Propagation du son : il passe par-dessus les obstacles bas et par les fenêtres,
+// mais ni à travers les murs et les meubles hauts, ni par les portes fermées.
+export function soundReach(L, S, src, r) {
   let ds = '';
-  for (let i = 0; i < S.doors.length; i++) ds += S.doors[i] === 1 ? '1' : '0';
+  for (let i = 0; i < S.doors.length; i++) ds += isOpen(S.doors[i]) ? '1' : '0';
   const key = src + ':' + r + ':' + ds;
   let f = L.sndCache.get(key);
   if (f) return f;
@@ -407,28 +525,24 @@ function soundReach(L, S, src, r) {
     if (f[c] >= r) continue;
     for (let d = 0; d < 4; d++) {
       const nx = L.nb[c * 4 + d];
-      if (nx < 0 || f[nx] !== INF || L.opaque[nx]) continue;
+      if (nx < 0 || f[nx] !== INF || L.H[nx] >= 2) continue;
       const di = L.doorAt[nx];
-      if (di >= 0 && S.doors[di] !== 1) continue;
+      if (di >= 0 && !isOpen(S.doors[di])) continue;
       f[nx] = f[c] + 1; q.push(nx);
     }
   }
   L.sndCache.set(key, f);
   return f;
 }
-export { soundReach };
-
-function lampActionTiles(L, lamp) {
-  if (lamp.wall) return [lamp.src];
-  const out = [];
-  for (let d = 0; d < 4; d++) { const q = L.nb[lamp.at * 4 + d]; if (q >= 0 && !L.solid[q]) out.push(q); }
-  return out;
-}
 
 function neighborsOf(L, t) {
   const out = [];
-  for (let d = 0; d < 4; d++) { const q = L.nb[t * 4 + d]; if (q >= 0 && !L.solid[q]) out.push(q); }
+  for (let d = 0; d < 4; d++) { const q = L.nb[t * 4 + d]; if (q >= 0 && !L.gsolid[q]) out.push(q); }
   return out;
+}
+
+function lampActionTiles(L, lamp) {
+  return lamp.wall ? [lamp.src] : neighborsOf(L, lamp.at);
 }
 
 function dirTo(L, a, b) {
@@ -452,6 +566,17 @@ function koGuardAt(S, t) {
   return -1;
 }
 
+function anyGuardAt(S, t) {
+  const g = S.g;
+  for (let o = 0; o < g.length; o += GS) if (g[o + G_P] === t) return true;
+  return false;
+}
+
+function closedDoorAt(L, S, t) {
+  const di = L.doorAt[t];
+  return di >= 0 && !isOpen(S.doors[di]);
+}
+
 // Faire les poches d'un garde qui ne regarde pas dans notre direction.
 function steal(L, S, gi, dir, ev) {
   const o = gi * GS;
@@ -462,10 +587,16 @@ function steal(L, S, gi, dir, ev) {
   return true;
 }
 
+function knock(L, S, gi) {
+  const o = gi * GS;
+  S.g[o + G_M] = M_KO; S.g[o + G_C] = 0; S.g[o + G_TG] = 0; S.g[o + G_W] = 0;
+  if (L.guards[gi].key && !((S.gk >> gi) & 1)) { S.gk |= 1 << gi; S.k++; return true; }
+  return false;
+}
+
 function freeForBody(L, S, t) {
-  if (t < 0 || L.solid[t] || t === S.p) return false;
-  const di = L.doorAt[t];
-  if (di >= 0 && S.doors[di] !== 1) return false;
+  if (t < 0 || L.gsolid[t] || t === S.p) return false;
+  if (closedDoorAt(L, S, t)) return false;
   return crateAt(S, t) < 0 && !anyGuardAt(S, t);
 }
 
@@ -473,19 +604,6 @@ function addStone(S, t) {
   let i = 0;
   while (i < S.sf.length && S.sf[i] < t) i++;
   S.sf.splice(i, 0, t);
-}
-
-function anyGuardAt(S, t) {
-  const g = S.g;
-  for (let o = 0; o < g.length; o += GS) if (g[o + G_P] === t) return true;
-  return false;
-}
-
-function walkableForPlayer(L, S, t) {
-  if (L.solid[t]) return false;
-  const di = L.doorAt[t];
-  if (di >= 0 && S.doors[di] !== 1) return false;
-  return crateAt(S, t) < 0;
 }
 
 function toPatrol(L, S, gi) {
@@ -496,13 +614,37 @@ function toPatrol(L, S, gi) {
   if (gd.route.length) S.g[o + G_RI] = gd.back[S.g[o + G_RI]];
 }
 
+// Résultat de l'action en cours (le moteur n'est jamais réentrant).
+let nzT = -1, nzR = 0, cap = 4;
+
+// Déplace le voleur ; une chute de deux niveaux s'entend.
+function bouge(L, S, to, dir, kind, via, hp, ev) {
+  const from = S.p;
+  const h1 = effH(L, S, to);
+  S.p = to; cap = dir;
+  if (hp - h1 >= 2) { nzT = to; nzR = RULES.LAND_R; }
+  if (ev) ev.push({ type: 'move', from, to, dir, kind, via, h0: hp, h1 });
+  pickup(L, S, ev);
+}
+
+// Tomber de haut sur un garde l'assomme.
+function plonge(L, S, gi, to, dir, via, hp, ev) {
+  const from = S.p;
+  const key = knock(L, S, gi);
+  S.p = to; cap = dir;
+  nzT = to; nzR = RULES.THUD_R;
+  if (ev) ev.push({ type: 'move', from, to, dir, kind: via >= 0 ? 'leap' : 'drop', via, h0: hp, h1: 0 }, { type: 'ko', gi, at: to, dir, key, above: true });
+  pickup(L, S, ev);
+}
+
 // Applique l'action `a` à l'état S (non modifié). Renvoie le nouvel état,
 // ou null si l'action est impossible (aucun tour n'est alors dépensé).
 // `ev`, s'il est fourni, reçoit la liste des événements du tour (affichage, sons).
 export function step(L, S0, a, goalAll, ev) {
   if (S0.status !== 0) return null;
   const S = cloneState(S0);
-  let noiseT = -1, noiseR = 0;
+  nzT = -1; nzR = 0; cap = 4;
+  const hp = effH(L, S, S.p);
 
   if (a < 4) {
     const q = L.nb[S.p * 4 + a];
@@ -510,58 +652,58 @@ export function step(L, S0, a, goalAll, ev) {
     const gi = activeGuardAt(S, q);
     const di = L.doorAt[q];
     const li = L.lampObjAt[q];
-    const ci = S.cr.length ? crateAt(S, q) : -1;
     const lo = L.lootAt[q];
     if (gi >= 0) {
-      if (S.ko > 0) {
+      if (hp >= 2) plonge(L, S, gi, q, a, -1, hp, ev);
+      else if (S.ko > 0) {
         // endormir (il faut une fiole)
         S.ko--;
-        const o = gi * GS;
-        S.g[o + G_M] = M_KO; S.g[o + G_C] = 0; S.g[o + G_TG] = 0;
-        let gotKey = false;
-        if (L.guards[gi].key && !((S.gk >> gi) & 1)) { S.gk |= 1 << gi; S.k++; gotKey = true; }
-        noiseT = q; noiseR = RULES.THUD_R;
-        if (ev) ev.push({ type: 'ko', gi, at: q, dir: a, key: gotKey });
+        const key = knock(L, S, gi);
+        nzT = q; nzR = RULES.THUD_R;
+        if (ev) ev.push({ type: 'ko', gi, at: q, dir: a, key });
       } else if (!steal(L, S, gi, a, ev)) { if (ev) ev.push({ type: 'nope', why: 'guard', at: q, dir: a }); return null; }
-    } else if (di >= 0 && S.doors[di] !== 1) {
+    } else if (di >= 0 && !isOpen(S.doors[di])) {
+      if (hp !== 0) return null;
       if (S.doors[di] === 2) {
         if (S.k <= 0) { if (ev) ev.push({ type: 'nope', why: 'locked', at: q, dir: a }); return null; }
         S.k--;
         if (ev) ev.push({ type: 'unlock', di, at: q, dir: a });
       }
-      S.doors[di] = 1;
+      // une porte ouverte par le voleur n'est pas dans son état normal
+      S.doors[di] = L.doors[di].init === 1 ? 1 : 3;
       if (ev) ev.push({ type: 'door', di, open: true, by: 'p', dir: a });
-    } else if (li >= 0 && (!L.lamps[li].wall || L.lamps[li].src === S.p)) {
+    } else if (li >= 0 && hp <= 1 && (!L.lamps[li].wall || L.lamps[li].src === S.p)) {
       S.lamps ^= 1 << li;
       if (ev) ev.push({ type: 'lamp', li, on: !!((S.lamps >> li) & 1), by: 'p', dir: a });
-    } else if (ci >= 0) {
+    } else if (hp === 0 && S.cr.length > 0 && crateAt(S, q) >= 0) {
+      const ci = crateAt(S, q);
       const dst = L.nb[q * 4 + a];
-      if (dst < 0 || L.solid[dst] || crateAt(S, dst) >= 0 || anyGuardAt(S, dst)) { if (ev) ev.push({ type: 'nope', why: 'stuck', at: q, dir: a }); return null; }
-      const dd = L.doorAt[dst];
-      if (dd >= 0 && S.doors[dd] !== 1) { if (ev) ev.push({ type: 'nope', why: 'stuck', at: q, dir: a }); return null; }
-      S.cr[ci] = dst;
-      const from = S.p;
-      S.p = q;
-      noiseT = dst; noiseR = RULES.CRATE_R;
-      if (ev) ev.push({ type: 'push', ci, from: q, to: dst, dir: a }, { type: 'move', from, to: q, dir: a });
-      pickup(L, S, ev);
+      if (dst >= 0 && L.stand[dst] && L.H[dst] === 0 && !closedDoorAt(L, S, dst) && crateAt(S, dst) < 0 && !anyGuardAt(S, dst)) {
+        S.cr[ci] = dst;
+        const from = S.p;
+        S.p = q; cap = a;
+        nzT = dst; nzR = RULES.CRATE_R;
+        if (ev) ev.push({ type: 'push', ci, from: q, to: dst, dir: a }, { type: 'move', from, to: q, dir: a, kind: 'walk', via: -1, h0: 0, h1: 0 });
+        pickup(L, S, ev);
+      } else bouge(L, S, q, a, 'climb', -1, hp, ev); // coincée : on monte dessus
     } else if (lo >= 0 && L.loot[lo].solid) {
-      if ((S.loot >> lo) & 1) return null;
+      if (hp > 1 || ((S.loot >> lo) & 1)) return null;
       S.loot |= 1 << lo;
       if (ev) ev.push({ type: 'loot', lo, main: L.loot[lo].main, at: q, dir: a });
-    } else if (walkableForPlayer(L, S, q)) {
-      // un garde endormi se pousse devant soi (sinon on l'enjambe)
-      const bi = koGuardAt(S, q);
-      if (bi >= 0) {
-        const dst = L.nb[q * 4 + a];
-        if (freeForBody(L, S, dst)) { S.g[bi * GS + G_P] = dst; if (ev) ev.push({ type: 'body', gi: bi, from: q, to: dst }); }
-      }
-      const from = S.p;
-      S.p = q;
-      if (ev) ev.push({ type: 'move', from, to: q, dir: a });
-      pickup(L, S, ev);
     } else {
-      return null;
+      if (!L.stand[q] || (di >= 0 && !isOpen(S.doors[di]))) return null;
+      const hq = effH(L, S, q);
+      const up = hq - hp;
+      if (up > 2 || (up === 2 && !S.gr)) return null;
+      if (hp === 0 && hq === 0) {
+        // un garde endormi se pousse devant soi (sinon on l'enjambe)
+        const bi = koGuardAt(S, q);
+        if (bi >= 0) {
+          const dst = L.nb[q * 4 + a];
+          if (freeForBody(L, S, dst)) { S.g[bi * GS + G_P] = dst; if (ev) ev.push({ type: 'body', gi: bi, from: q, to: dst }); }
+        }
+      }
+      bouge(L, S, q, a, up === 2 ? 'hook' : up === 1 ? 'climb' : up < 0 ? 'drop' : 'walk', -1, hp, ev);
     }
   } else if (a === A_WAIT) {
     if (ev) ev.push({ type: 'wait' });
@@ -569,50 +711,73 @@ export function step(L, S0, a, goalAll, ev) {
     const d = a - A_ACT;
     const q = L.nb[S.p * 4 + d];
     if (q < 0) return null;
-    const di = L.doorAt[q];
     const gi = activeGuardAt(S, q);
-    const ci = crateAt(S, q);
-    const bi = koGuardAt(S, q);
-    if (gi >= 0) {
+    if (gi >= 0 && hp <= 1) {
       if (!steal(L, S, gi, d, ev)) return null;
-    } else if (ci >= 0 || bi >= 0) {
-      // tirer vers soi une caisse ou un garde endormi, en reculant d'une case
-      const back = L.nb[S.p * 4 + ((d + 2) & 3)];
-      if (back < 0 || !walkableForPlayer(L, S, back) || activeGuardAt(S, back) >= 0) return null;
-      const from = S.p;
-      S.p = back;
-      if (ci >= 0) { S.cr[ci] = from; noiseT = from; noiseR = RULES.CRATE_R; if (ev) ev.push({ type: 'push', ci, from: q, to: from, dir: (d + 2) & 3 }); } else { S.g[bi * GS + G_P] = from; if (ev) ev.push({ type: 'body', gi: bi, from: q, to: from }); }
-      if (ev) ev.push({ type: 'move', from, to: back, dir: d, back: true });
-      pickup(L, S, ev);
-    } else if (di >= 0 && S.doors[di] === 1 && !anyGuardAt(S, q)) {
-      S.doors[di] = 0;
-      if (ev) ev.push({ type: 'door', di, open: false, by: 'p', dir: d });
-    } else return null;
+    } else if (hp === 0) {
+      const di = L.doorAt[q];
+      const bi = koGuardAt(S, q);
+      if (S.cr.length > 0 && crateAt(S, q) >= 0) {
+        bouge(L, S, q, d, 'climb', -1, hp, ev);
+      } else if (bi >= 0) {
+        // tirer vers soi un garde endormi, en reculant d'une case
+        const back = L.nb[S.p * 4 + ((d + 2) & 3)];
+        if (back < 0 || !L.stand[back] || effH(L, S, back) !== 0 || closedDoorAt(L, S, back) || activeGuardAt(S, back) >= 0) return null;
+        const from = S.p;
+        S.p = back; cap = (d + 2) & 3;
+        S.g[bi * GS + G_P] = from;
+        if (ev) ev.push({ type: 'body', gi: bi, from: q, to: from, pull: true }, { type: 'move', from, to: back, dir: d, kind: 'walk', via: -1, h0: 0, h1: 0, back: true });
+        pickup(L, S, ev);
+      } else if (di >= 0 && isOpen(S.doors[di]) && !anyGuardAt(S, q)) {
+        S.doors[di] = 0;
+        if (ev) ev.push({ type: 'door', di, open: false, by: 'p', dir: d });
+      } else return null;
+    } else {
+      // saut : franchir une case plus basse pour retomber deux cases plus loin
+      if (gi >= 0 || effH(L, S, q) >= hp) return null;
+      if (hp < 2 && closedDoorAt(L, S, q)) return null;
+      const r = L.nb[q * 4 + d];
+      if (r < 0 || !L.stand[r] || closedDoorAt(L, S, r) || effH(L, S, r) > hp) return null;
+      const gr = activeGuardAt(S, r);
+      if (gr >= 0) {
+        if (hp < 2) return null;
+        plonge(L, S, gr, r, d, q, hp, ev);
+      } else bouge(L, S, r, d, 'leap', q, hp, ev);
+    }
   } else {
-    const d = a - A_THROW;
-    if (S.st <= 0) return null;
+    const smoke = a >= A_SMOKE;
+    const d = a - (smoke ? A_SMOKE : A_THROW);
+    if (smoke ? S.sb <= 0 : S.st <= 0) return null;
     let cur = S.p, hit = -1;
     for (let i = 0; i < RULES.THROW_RANGE; i++) {
       const nx = L.nb[cur * 4 + d];
       if (nx < 0) break;
-      if (!walkableForPlayer(L, S, nx) || anyGuardAt(S, nx)) { hit = nx; break; }
+      // le projectile passe au-dessus de tout ce qui ne dépasse pas le lanceur d'au moins deux niveaux
+      if (!L.stand[nx] || L.H[nx] >= hp + 2 || (hp === 0 && closedDoorAt(L, S, nx)) || (hp <= 1 && anyGuardAt(S, nx))) { hit = nx; break; }
       cur = nx;
     }
-    S.st--;
-    addStone(S, cur); // le caillou reste par terre : on peut le reprendre
-    noiseT = cur; noiseR = RULES.STONE_R;
-    if (ev) ev.push({ type: 'throw', from: S.p, to: cur, dir: d });
-    // un caillou qui frappe une lampe allumée l'éteint
-    if (hit >= 0) {
-      const li = L.lampObjAt[hit];
-      if (li >= 0 && ((S.lamps >> li) & 1) && (!L.lamps[li].wall || L.lamps[li].src === cur)) {
-        S.lamps &= ~(1 << li);
-        if (ev) ev.push({ type: 'lamp', li, on: false, by: 'p', far: true });
+    if (smoke) {
+      S.sb--;
+      S.sm.push(cur, RULES.SMOKE_T);
+      if (ev) ev.push({ type: 'throw', kind: 'smoke', from: S.p, to: cur, dir: d }, { type: 'smoke', at: cur });
+    } else {
+      S.st--;
+      addStone(S, cur); // le caillou reste là où il tombe : on peut le reprendre
+      nzT = cur; nzR = RULES.STONE_R;
+      if (ev) ev.push({ type: 'throw', kind: 'stone', from: S.p, to: cur, dir: d });
+      // un caillou qui frappe une lampe allumée l'éteint
+      if (hit >= 0) {
+        const li = L.lampObjAt[hit];
+        if (li >= 0 && ((S.lamps >> li) & 1) && (!L.lamps[li].wall || L.lamps[li].src === cur)) {
+          S.lamps &= ~(1 << li);
+          if (ev) ev.push({ type: 'lamp', li, on: false, by: 'p', far: true });
+        }
       }
     }
   }
 
   S.t++;
+  const noiseT = nzT, noiseR = nzR, hd = cap;
 
   // Sortie ?
   if (L.isExit[S.p] && (S.loot & L.mainMask) === L.mainMask && L.mainMask && (!goalAll || S.loot === L.allMask)) {
@@ -622,7 +787,7 @@ export function step(L, S0, a, goalAll, ev) {
   }
 
   // Les gardes voient-ils le voleur après son action ?
-  const vu = spot(L, S, ev);
+  const vu = spot(L, S, ev, hd);
 
   // Bruit
   const g = S.g;
@@ -663,7 +828,14 @@ export function step(L, S0, a, goalAll, ev) {
     if (S.status === 1) return S;
   }
 
-  spot(L, S, ev);
+  spot(L, S, ev, hd);
+
+  // La fumée se dissipe
+  if (S.sm.length) {
+    const sm = [];
+    for (let i = 0; i < S.sm.length; i += 2) if (S.sm[i + 1] > 1) sm.push(S.sm[i], S.sm[i + 1] - 1); else if (ev) ev.push({ type: 'clear', at: S.sm[i] });
+    S.sm = sm;
+  }
   return S;
 }
 
@@ -683,8 +855,8 @@ function pickup(L, S, ev) {
   if (it >= 0 && !((S.items >> it) & 1)) {
     S.items |= 1 << it;
     const kind = L.items[it].kind;
-    if (kind === 'key') S.k++; else S.ko++;
-    if (ev) ev.push({ type: 'item', it, kind: L.items[it].kind, at: S.p });
+    if (kind === 'key') S.k++; else if (kind === 'potion') S.ko++; else if (kind === 'smoke') S.sb++; else S.gr = 1;
+    if (ev) ev.push({ type: 'item', it, kind, at: S.p });
   }
 }
 
@@ -692,26 +864,59 @@ function pickup(L, S, ev) {
 function perceive(L, S, sig, gi, ev) {
   const g = S.g, o = gi * GS, gp = g[o + G_P];
   const ng = g.length / GS;
+  // un collègue endormi, s'il est éclairé
   for (let j = 0; j < ng; j++) {
     const oj = j * GS;
     if (j === gi || g[oj + G_M] !== M_KO) continue;
     const bp = g[oj + G_P];
-    if (!guardSees(L, S, o, bp) || !isLit(L, S, bp)) continue;
-    const f = distField(L, S, sig, 2000 + bp, neighborsOf(L, bp));
+    if (!guardSees(L, S, o, bp, 0) || !litAt(L, S, bp, 0)) continue;
+    const f = distField(L, S, sig, 2 * L.n + bp, neighborsOf(L, bp));
     if (f[gp] === INF) continue;
     g[o + G_M] = M_WAKE; g[o + G_TG] = j; g[o + G_C] = 0;
     if (ev) ev.push({ type: 'notice', gi, what: 'body', at: bp });
     return;
   }
+  // une lampe qui n'est plus dans son état normal
   for (let li = 0; li < L.lamps.length; li++) {
     const lamp = L.lamps[li];
-    if (((S.lamps >> li) & 1) === lamp.init) continue;
-    if (!guardSees(L, S, o, lamp.src)) continue;
-    const f = distField(L, S, sig, 1000 + li, lampActionTiles(L, lamp));
+    if (lamp.fixed || ((S.lamps >> li) & 1) === lamp.init) continue;
+    if (!guardSees(L, S, o, lamp.src, 1)) continue;
+    const f = distField(L, S, sig, L.n + li, lampActionTiles(L, lamp));
     if (f[gp] === INF) continue;
     g[o + G_M] = M_FIX; g[o + G_TG] = li; g[o + G_C] = 0;
     if (ev) ev.push({ type: 'notice', gi, what: 'lamp', at: lamp.at });
     return;
+  }
+  // une porte que le voleur a laissée ouverte
+  for (let di = 0; di < S.doors.length; di++) {
+    if (S.doors[di] !== 3) continue;
+    const dt = L.doors[di].i;
+    if (dt === gp || dt === S.p || !guardSees(L, S, o, dt, 1)) continue;
+    if (crateAt(S, dt) >= 0 || anyGuardAt(S, dt)) continue;
+    const f = distField(L, S, sig, 3 * L.n + di, neighborsOf(L, dt));
+    if (f[gp] === INF) continue;
+    g[o + G_M] = M_SHUT; g[o + G_TG] = di; g[o + G_C] = 0;
+    if (ev) ev.push({ type: 'notice', gi, what: 'door', at: dt });
+    return;
+  }
+  // le butin principal a disparu : alarme générale
+  if (!S.alarm && (S.loot & L.mainMask)) {
+    for (let k = 0; k < L.loot.length; k++) {
+      const lt = L.loot[k];
+      if (!lt.main || !((S.loot >> k) & 1)) continue;
+      const hb = lt.solid ? 1 : 0;
+      if (!guardSees(L, S, o, lt.i, hb) || !litAt(L, S, lt.i, hb)) continue;
+      S.alarm = 1;
+      const heard = [];
+      for (let j = 0; j < ng; j++) {
+        const oj = j * GS;
+        if (g[oj + G_M] === M_KO || g[oj + G_M] === M_CHASE) continue;
+        g[oj + G_M] = M_INV; g[oj + G_TG] = lt.i; g[oj + G_C] = 0;
+        heard.push(j);
+      }
+      if (ev) ev.push({ type: 'alarm', gi, at: lt.i, heard });
+      return;
+    }
   }
 }
 
@@ -728,7 +933,7 @@ function moveToward(L, S, gi, f, ev) {
   if (dir < 0) return false;
   const q = L.nb[gp * 4 + dir];
   g[o + G_D] = dir;
-  if (!guardPassable(L, S, q)) return false; // la cible elle-même est encombrée : on est arrivé
+  if (!guardPassable(L, S, q)) return false; // la cible elle-même est inaccessible : on est arrivé
   const di = L.doorAt[q];
   if (di >= 0 && S.doors[di] === 0) {
     S.doors[di] = 1;
@@ -766,18 +971,36 @@ function patrolAct(L, S, sig, gi, ev) {
   }
 }
 
-// Poursuite : le garde fonce vers le dernier endroit où il a vu le voleur.
+// Poursuite : le garde fonce vers le dernier endroit où il a vu le voleur,
+// puis continue dans la direction où celui-ci filait, puis cherche du regard.
 function chaseAct(L, S, sig, gi, ev) {
   const g = S.g, o = gi * GS, gp = g[o + G_P];
-  // le voleur est à portée de main : il l'attrape
-  for (let d = 0; d < 4; d++) {
-    if (L.nb[gp * 4 + d] === S.p) { g[o + G_D] = d; S.status = 1; S.by = gi; if (ev) ev.push({ type: 'caught', gi }); return; }
+  // le voleur est à portée de main (pas plus haut qu'un meuble bas) : il l'attrape
+  if (effH(L, S, S.p) <= 1) {
+    for (let d = 0; d < 4; d++) {
+      if (L.nb[gp * 4 + d] === S.p) { g[o + G_D] = d; S.status = 1; S.by = gi; if (ev) ev.push({ type: 'caught', gi }); return; }
+    }
   }
   const tg = g[o + G_TG];
   if (gp !== tg && moveToward(L, S, gi, distField(L, S, sig, tg, [tg]), ev)) return;
+  if (g[o + G_C] === 0 && g[o + G_W] < 4) {
+    const hd = g[o + G_W];
+    g[o + G_W] = 4;
+    let c = tg, best = -1;
+    for (let k = 0; k < RULES.SEARCH; k++) {
+      c = L.nb[c * 4 + hd];
+      if (c < 0 || L.H[c] === 9) break;
+      if (guardPassable(L, S, c)) best = c;
+    }
+    if (best >= 0 && best !== gp) {
+      g[o + G_TG] = best;
+      if (ev) ev.push({ type: 'search', gi, to: best });
+      if (moveToward(L, S, gi, distField(L, S, sig, best, [best]), ev)) return;
+    }
+  }
   // arrivé (ou bloqué) : il cherche du regard, puis abandonne
   g[o + G_C]++;
-  if (g[o + G_C] > RULES.SCAN) { toPatrol(L, S, gi); return; }
+  if (g[o + G_C] > RULES.SCAN) { toPatrol(L, S, gi); if (ev) ev.push({ type: 'lost', gi }); return; }
   g[o + G_D] = (g[o + G_D] + 1) & 3;
 }
 
@@ -790,14 +1013,14 @@ function act(L, S, sig, gi, ev) {
     const tg = g[o + G_TG];
     if (g[o + G_P] !== tg && moveToward(L, S, gi, distField(L, S, sig, tg, [tg]), ev)) return 0;
     g[o + G_C]++;
-    if (g[o + G_C] >= RULES.LOOK) toPatrol(L, S, gi);
+    if (g[o + G_C] >= RULES.LOOK) toPatrol(L, S, gi); else g[o + G_D] = (g[o + G_D] + 1) & 3;
     return 0;
   }
   if (mode === M_FIX) {
     const li = g[o + G_TG];
     const lamp = L.lamps[li];
     if (((S.lamps >> li) & 1) === lamp.init) { toPatrol(L, S, gi); patrolAct(L, S, sig, gi, ev); return 0; }
-    const f = distField(L, S, sig, 1000 + li, lampActionTiles(L, lamp));
+    const f = distField(L, S, sig, L.n + li, lampActionTiles(L, lamp));
     if (f[g[o + G_P]] === 0) {
       const d = dirTo(L, g[o + G_P], lamp.at);
       if (d >= 0) g[o + G_D] = d;
@@ -809,11 +1032,28 @@ function act(L, S, sig, gi, ev) {
     if (!moveToward(L, S, gi, f, ev)) toPatrol(L, S, gi);
     return 0;
   }
+  if (mode === M_SHUT) {
+    const di = g[o + G_TG];
+    const dt = L.doors[di].i;
+    if (S.doors[di] !== 3 || crateAt(S, dt) >= 0 || koGuardAt(S, dt) >= 0) { toPatrol(L, S, gi); patrolAct(L, S, sig, gi, ev); return 0; }
+    const f = distField(L, S, sig, 3 * L.n + di, neighborsOf(L, dt));
+    if (f[g[o + G_P]] === 0) {
+      const d = dirTo(L, g[o + G_P], dt);
+      if (d >= 0) g[o + G_D] = d;
+      if (dt === S.p || anyGuardAt(S, dt)) return 0; // quelqu'un dans l'embrasure : il attend
+      S.doors[di] = 0;
+      if (ev) ev.push({ type: 'door', di, open: false, by: gi });
+      toPatrol(L, S, gi);
+      return 0;
+    }
+    if (!moveToward(L, S, gi, f, ev)) toPatrol(L, S, gi);
+    return 0;
+  }
   if (mode === M_WAKE) {
     const j = g[o + G_TG], oj = j * GS;
     if (g[oj + G_M] !== M_KO) { toPatrol(L, S, gi); patrolAct(L, S, sig, gi, ev); return 0; }
     const bp = g[oj + G_P];
-    const f = distField(L, S, sig, 2000 + bp, neighborsOf(L, bp));
+    const f = distField(L, S, sig, 2 * L.n + bp, neighborsOf(L, bp));
     if (f[g[o + G_P]] === 0) {
       const d = dirTo(L, g[o + G_P], bp);
       if (d >= 0) g[o + G_D] = d;
@@ -832,6 +1072,29 @@ function act(L, S, sig, gi, ev) {
 // Utilitaires
 // ---------------------------------------------------------------------------
 
+// Nature d'une action, d'après les événements qu'elle a produits (solveur, statistiques).
+export function kindOf(ev) {
+  let mv = null, r = null;
+  const rang = { takedown: 9, ko: 9, steal: 8, unlock: 7, push: 6, body: 5, take: 4, open: 3, close: 3, lamp: 3, throw: 3, smoke: 3 };
+  const pose = (k) => { if (!r || rang[k] > rang[r]) r = k; };
+  for (const e of ev) {
+    switch (e.type) {
+      case 'ko': pose(e.above ? 'takedown' : 'ko'); break;
+      case 'steal': pose('steal'); break;
+      case 'unlock': pose('unlock'); break;
+      case 'push': pose('push'); break;
+      case 'body': pose('body'); break;
+      case 'loot': if (e.dir !== undefined) pose('take'); break;
+      case 'door': if (e.by === 'p') pose(e.open ? 'open' : 'close'); break;
+      case 'lamp': if (e.by === 'p' && !e.far) pose('lamp'); break;
+      case 'throw': pose(e.kind === 'smoke' ? 'smoke' : 'throw'); break;
+      case 'move': if (!mv) mv = e.kind === 'walk' ? 'move' : e.kind; break;
+      default:
+    }
+  }
+  return r || mv || 'wait';
+}
+
 export function parseActions(str) {
   const out = [];
   for (const c of str) { const a = ACTION_CODES.indexOf(c); if (a >= 0) out.push(a); }
@@ -843,8 +1106,8 @@ export function formatActions(arr) {
 }
 
 // Rejoue une suite d'actions ; renvoie l'état final (ou lève une erreur si une action est impossible).
-export function replay(L, actions, goalAll) {
-  let S = initState(L);
+export function replay(L, actions, goalAll, kit = 0) {
+  let S = initState(L, kit);
   for (let i = 0; i < actions.length; i++) {
     const N = step(L, S, actions[i], goalAll, null);
     if (!N) throw new Error(`Action ${i} (${ACTION_CODES[actions[i]]}) impossible`);
@@ -863,17 +1126,16 @@ export function render(L, S) {
     for (let x = 0; x < L.w; x++) {
       const t = y * L.w + x;
       let c = L.ch[t];
-      if (c >= '1' && c <= '9') c = '.';
+      if (c >= '1' && c <= '9') c = L.ext[t] ? ',' : '.';
       if (c === 'S' || c === 'X') c = 'x';
-      if (c === 'C') c = '.';
-      if (c === 'o') c = '.';
-      if (c === 'k' || c === 'p') c = (S.items >> L.itemAt[t]) & 1 ? '.' : c;
+      if (c === 'C' || c === 'o' || c === 'l') c = L.ext[t] ? ',' : '.';
+      if (L.itemAt[t] >= 0) c = (S.items >> L.itemAt[t]) & 1 ? '.' : c;
       if (S.sf.indexOf(t) >= 0) c = 'o';
-      if (c === 'l') c = '.';
-      if (L.lootAt[t] >= 0 && ((S.loot >> L.lootAt[t]) & 1)) c = L.loot[L.lootAt[t]].solid ? '_' : '.';
-      if (L.doorAt[t] >= 0) c = '+/L'[S.doors[L.doorAt[t]]];
+      if (L.lootAt[t] >= 0 && ((S.loot >> L.lootAt[t]) & 1)) c = L.loot[L.lootAt[t]].solid ? '_' : L.loot[L.lootAt[t]].perche ? 'B' : '.';
+      if (L.doorAt[t] >= 0) c = '+/L/'[S.doors[L.doorAt[t]]];
       if (L.lampObjAt[t] >= 0) { const li = L.lampObjAt[t]; const on = (S.lamps >> li) & 1; c = L.lamps[li].wall ? (on ? 't' : 'u') : (on ? '!' : 'i'); }
-      if (c === '.' && !light[t]) c = ':';
+      if ((c === '.' || c === ',') && !light[t]) c = c === '.' ? ':' : ';';
+      if (inSmoke(L, S, t) && L.H[t] < 2) c = '~';
       if (crateAt(S, t) >= 0) c = 'C';
       for (let o = 0, gi = 0; o < S.g.length; o += GS, gi++) if (S.g[o + G_P] === t) c = S.g[o + G_M] === M_KO ? 'z' : S.g[o + G_M] === M_CHASE ? 'AEVW'[S.g[o + G_D]] : '^>v<'[S.g[o + G_D]];
       if (S.p === t) c = '@';

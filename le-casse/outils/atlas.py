@@ -68,13 +68,30 @@ for name, (c0, r0) in {'tapisR': (10, 13), 'tapisV': (10, 16), 'tapisB': (10, 22
     for j in range(3):
         for i in range(3):
             F[f'{name}{j * 3 + i}'] = tile('R', c0 + i, r0 + j)
-cap = Image.new('RGBA', (16, 16), (54, 52, 70, 255))
+# dessus des murs : une dalle sombre, lisible comme un chemin de ronde
+cap = Image.new('RGBA', (16, 16), (92, 88, 112, 255))
 for (x, y) in [(2, 3), (9, 1), (12, 7), (5, 10), (13, 13), (7, 14), (1, 12), (10, 4), (4, 6)]:
-    cap.putpixel((x, y), (64, 62, 82, 255))
+    cap.putpixel((x, y), (104, 100, 126, 255))
 for k in range(16):
-    for (x, y) in [(k, 0), (0, k)]: cap.putpixel((x, y), (70, 68, 90, 255))
-    for (x, y) in [(k, 15), (15, k)]: cap.putpixel((x, y), (40, 38, 54, 255))
+    for (x, y) in [(k, 0), (0, k)]: cap.putpixel((x, y), (122, 118, 146, 255))
+    for (x, y) in [(k, 15), (15, k)]: cap.putpixel((x, y), (62, 58, 80, 255))
 F['m_cap'] = cap
+
+# --- dehors ------------------------------------------------------------------
+for name, (c, r) in {
+    'herbe': (5, 0), 'herbe2': (5, 1), 'terre': (6, 0), 'terre2': (6, 1), 'pave': (7, 0), 'pave2': (7, 1),
+    'arbre_h': (13, 10), 'arbre_b': (13, 11), 'sapin_h': (16, 10), 'sapin_b': (16, 11), 'arbre2_h': (15, 10), 'arbre2_b': (15, 11),
+    'buisson': (19, 9), 'haie': (20, 10), 'tonneau': (23, 0), 'fenetre': (42, 1),
+}.items():
+    F[name] = tile('R', c, r)
+# feuillage plein pour les faces des haies (la tuile d'origine a des bords transparents)
+feuil = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+src = F['haie']
+for y in range(16):
+    for x in range(16):
+        px = src.getpixel((x, 4 + (y % 8)))
+        feuil.putpixel((x, y), px if px[3] > 200 else src.getpixel((8, 8)))
+F['feuillage'] = feuil
 
 # --- objets ----------------------------------------------------------------
 for name, (s, c, r) in {
@@ -100,6 +117,40 @@ F['cle'] = art([
     '.oDDDo..oDoDo...',
     '..ooo....o.o....',
 ], {'o': GOLD_O, 'Y': GOLD, 'D': GOLD_D})
+
+K, K2, KH, MECHE, FEU = (38, 36, 48, 255), (62, 60, 78, 255), (120, 118, 140, 255), (176, 140, 96, 255), (255, 170, 60, 255)
+F['bombe'] = art([
+    '', '', '',
+    '.........F......',
+    '........m.......',
+    '.......m........',
+    '.....oooo.......',
+    '....okkkko......',
+    '...okhhkkko.....',
+    '...okhkkkko.....',
+    '...okkkkkko.....',
+    '...okkkkkko.....',
+    '....okkkko......',
+    '.....oooo.......',
+], {'o': K, 'k': K2, 'h': KH, 'm': MECHE, 'F': FEU})
+ROPE, ROPE_D, IRON, IRON_D = (196, 160, 108, 255), (150, 116, 72, 255), (200, 204, 214, 255), (120, 124, 140, 255)
+F['grappin'] = art([
+    '',
+    '....i.....i.....',
+    '...iI.....Ii....',
+    '...iI.....Ii....',
+    '...iII...IIi....',
+    '....iIIIIIi.....',
+    '.....iiIii......',
+    '.......I........',
+    '.......r........',
+    '......rR........',
+    '.....rR..rr.....',
+    '.....rR.rRRr....',
+    '......rrR..Rr...',
+    '.......rRRRr....',
+    '........rrr.....',
+], {'i': IRON_D, 'I': IRON, 'r': ROPE_D, 'R': ROPE})
 
 # --- personnages -------------------------------------------------------------
 HAIR, HAIR_D, SKIN, EYE = (92, 92, 92), (73, 73, 73), (229, 196, 157), (161, 125, 82)
@@ -180,7 +231,7 @@ if len(sys.argv) > 1:
 SFX = {
     'pas1': 'footstep02', 'pas2': 'footstep05', 'pas3': 'footstep08', 'porte_o': 'doorOpen_1', 'porte_g': 'doorOpen_2', 'porte_f': 'doorClose_4',
     'verrou': 'metalLatch', 'lampe': 'metalClick', 'butin': 'handleCoins', 'butin2': 'handleCoins2', 'objet': 'handleSmallLeather',
-    'lancer': 'cloth1', 'caillou': 'bookPlace1', 'chute': 'dropLeather', 'coup': 'chop', 'caisse': 'creak2', 'alerte': 'metalPot1', 'refus': 'beltHandle1',
+    'lancer': 'cloth1', 'caillou': 'bookPlace1', 'chute': 'dropLeather', 'saut': 'bookFlip2', 'porte_f2': 'doorClose_1', 'coup': 'chop', 'caisse': 'creak2', 'alerte': 'metalPot1', 'refus': 'beltHandle1',
 }
 os.makedirs(os.path.join(ROOT, 'assets', 'sfx'), exist_ok=True)
 for name, src in SFX.items():
