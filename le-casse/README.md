@@ -1,6 +1,6 @@
 # Le Casse
 
-Jeu d'infiltration au tour par tour, en « 2D HD » (sprites pixel art dans un décor 3D éclairé).
+Jeu d'infiltration en musique, en « 2D HD » (sprites pixel art dans un décor 3D éclairé).
 
 ## Jouer
 
@@ -12,7 +12,7 @@ Les touches sont rappelées en bas de l'écran. Les scores sont enregistrés dan
 
 | Élément | Rôle |
 |---|---|
-| `index.html`, `game.js` | le jeu (script unique, images et sons inclus) |
+| `index.html`, `game.js` | le jeu (script unique, images, sons et musique générée inclus) |
 | `src/` | sources du jeu (moteur de règles, affichage Three.js, interface) |
 | `assets/` | images et sons (sources CC0 et fichiers dérivés) — voir `CREDITS.md` |
 | `solveur/` | solveur indépendant et ses résultats (**divulgâche tout**) |

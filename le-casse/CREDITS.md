@@ -18,8 +18,9 @@ Les fichiers d'origine utilisés et le fichier de licence de chaque pack sont co
 - `assets/atlas.png` : atlas des tuiles 16×16 retenues dans les trois planches ci-dessus, plus quelques images dessinées
   pour ce jeu dans la même palette : la clé, le grappin, le fumigène, les vues de dos et de profil des personnages
   (retouche de quelques pixels des sprites Kenney), les signes `?` `!` `Z`, le chevron, le dessus des murs et le feuillage des haies.
+- Dessinés pour ce jeu (même palette, `outils/atlas.py`) : le vieux parquet sombre (`grince`, `grince2`), le gravier clair (`gravier`, `gravier2`) et la note de musique (`note`).
 - `assets/sfx/*.mp3` : les sons Kenney convertis d'OGG en MP3 (mono), sans autre modification (dont `saut.mp3` ← `bookFlip2.ogg` et `porte_f2.mp3` ← `doorClose_1.ogg`).
-- Les jingles (réussite, alerte, petits bips) et le souffle du fumigène sont synthétisés en direct par le jeu (WebAudio) : aucun fichier.
+- Les jingles (réussite, alerte, petits bips), le souffle du fumigène et toute la musique (contrebasse, batterie aux balais, piano, cordes, générés note à note pour chaque casse) sont synthétisés en direct par le jeu (WebAudio) : aucun fichier, aucun échantillon.
 
 Aucune police ni aucun autre média externe n'est embarqué : l'interface utilise les polices du système.
 

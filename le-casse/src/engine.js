@@ -11,14 +11,17 @@ export const A_WAIT = 4;
 export const A_ACT = 5; // 5..8   : agir / sauter vers N,E,S,W
 export const A_THROW = 9; // 9..12  : lancer un caillou
 export const A_SMOKE = 13; // 13..16 : lancer un fumigène
-export const N_ACTIONS = 17;
-export const ACTION_CODES = 'NESW.nesw^>v<1234';
+export const A_HOOK = 17; // 17..20 : lancer le grappin
+export const N_ACTIONS = 21;
+export const ACTION_CODES = 'NESW.nesw^>v<12345678';
+// Longueur du motif rythmique (en temps) ; un tour = un temps.
+export const MESURE = 16;
 
 // Équipement choisi avant le casse
 export const KITS = [
   { nom: 'Mains nues', st: 0, gr: 0, sb: 0, ko: 0 },
   { nom: 'Cailloux', st: 2, gr: 0, sb: 0, ko: 0 },
-  { nom: 'Grappin', st: 0, gr: 1, sb: 0, ko: 0 },
+  { nom: 'Grappin', st: 0, gr: 1, sb: 0, ko: 0 }, // grimper de deux niveaux à volonté ; RULES.HOOK_N lancers
   { nom: 'Fumigènes', st: 0, gr: 0, sb: 2, ko: 0 },
   { nom: 'Fiole', st: 0, gr: 0, sb: 0, ko: 1 },
 ];
@@ -49,6 +52,12 @@ export const RULES = {
   CHASE_SPEED: 2, // pas par tour d'un garde qui poursuit
   SEARCH: 3, // cases fouillées dans la direction de fuite
   SMOKE_T: 5, // durée d'un nuage de fumée
+  STEP_R: 2, // portée du bruit d'un pas sur un sol bruyant (parquet qui grince, gravier)
+  MASK: 3, // sur un coup de la musique, les bruits du voleur portent d'autant moins loin
+  SILENCE: 2, // dans un silence de la musique, ils portent d'autant plus loin (même un pas ordinaire)
+  HOOK_R: 5, // portée du grappin
+  HOOK_N: 3, // lancers de grappin par casse (grimper de deux niveaux ne s'use pas)
+  PULL_R: 3, // bruit du grappin qui mord (sur un mur, ou un butin arraché de son socle)
 };
 
 const INF = 32767;
@@ -89,6 +98,7 @@ export function compileLevel(def) {
     stand: new Uint8Array(n), // le voleur peut s'y tenir
     gsolid: new Uint8Array(n), // un garde ne peut pas y entrer
     oh: new Uint8Array(n), // hauteur d'obstacle pour la vue (dixièmes)
+    noisy: new Uint8Array(n), // sol bruyant
     doors: [], doorAt: new Int16Array(n).fill(-1),
     lamps: [], lampObjAt: new Int16Array(n).fill(-1),
     loot: [], lootAt: new Int16Array(n).fill(-1),
@@ -126,6 +136,8 @@ export function compileLevel(def) {
         case 'W': bloc(i, 1, 1, 10); break; // fenêtre
         case '.': sol(i); break;
         case ',': sol(i); L.ext[i] = 1; break;
+        case ';': sol(i); L.noisy[i] = 1; break; // parquet qui grince
+        case ':': sol(i); L.ext[i] = 1; L.noisy[i] = 1; break; // gravier
         case '+': case '/': case 'L':
           sol(i);
           L.doorAt[i] = L.doors.length;
@@ -197,7 +209,17 @@ export function compileLevel(def) {
   for (const lamp of L.lamps) {
     const o = def.lamps && def.lamps[`${L.X[lamp.at]},${L.Y[lamp.at]}`];
     if (o && o.r2) lamp.r2 = o.r2;
+    // lumière qui bat la mesure : allumée seulement sur les temps marqués « 1 »
+    const pu = def.pulses && def.pulses[`${L.X[lamp.at]},${L.Y[lamp.at]}`];
+    if (pu) {
+      if (pu.length !== MESURE || /[^01]/.test(pu)) throw new Error(`Motif de lumière invalide : ${pu}`);
+      lamp.pulse = Uint8Array.from(pu, (c) => (c === '1' ? 1 : 0));
+    }
   }
+  // Motif rythmique : « X » coup (les bruits du voleur sont couverts), « . » temps ordinaire, « _ » silence.
+  L.motif = def.rythme || 'X...X...X...X...';
+  if (L.motif.length !== MESURE || /[^X._]/.test(L.motif)) throw new Error(`Motif rythmique invalide : ${L.motif}`);
+  L.tempo = def.tempo || 96;
   L.lamps.sort((a, b) => a.at - b.at);
   if (L.lamps.length > 30) throw new Error('Trop de lampes');
   L.lamps.forEach((lamp, li) => { if (!lamp.fixed) L.lampObjAt[lamp.at] = li; });
@@ -231,7 +253,7 @@ export function initState(L, kit = 0) {
   return {
     t: 0, p: L.start,
     st: (def.stones || 0) + K.st, k: def.keys || 0, ko: (def.potions || 0) + K.ko,
-    gr: def.hook || K.gr ? 1 : 0, sb: (def.smoke || 0) + K.sb,
+    gr: def.hook || K.gr ? 1 : 0, gz: def.hook || K.gr ? RULES.HOOK_N : 0, sb: (def.smoke || 0) + K.sb,
     loot: 0, items: 0, gk: 0, sf: L.stones0.slice(), sm: [], al: 0, alarm: 0,
     doors: L.doors.map((d) => d.init), lamps, cr: L.crates.slice(), g,
     status: 0, // 0 en cours, 1 attrapé, 2 réussi
@@ -241,18 +263,18 @@ export function initState(L, kit = 0) {
 
 export function cloneState(S) {
   return {
-    t: S.t, p: S.p, st: S.st, k: S.k, ko: S.ko, gr: S.gr, sb: S.sb,
+    t: S.t, p: S.p, st: S.st, k: S.k, ko: S.ko, gr: S.gr, gz: S.gz, sb: S.sb,
     loot: S.loot, items: S.items, gk: S.gk, sf: S.sf.slice(), sm: S.sm.slice(), al: S.al, alarm: S.alarm,
     doors: S.doors.slice(), lamps: S.lamps, cr: S.cr.slice(), g: S.g.slice(),
     status: S.status, by: S.by,
   };
 }
 
-// Clé compacte de l'état (hors compteur de tours et d'alertes) — sert au solveur.
+// Clé compacte de l'état (hors compteur d'alertes ; du compteur de tours, seule la place dans la mesure compte) — sert au solveur.
 export function stateKey(S) {
   let s = String.fromCharCode(
-    S.p + 1, S.st + 1, S.k + 1, S.ko + 1, S.loot + 1, S.items + 1, S.gk + 1,
-    (S.lamps & 0x7fff) + 1, (S.lamps >>> 15) + 1, S.gr * 2 + S.alarm + 1, S.sb + 1,
+    (S.t % MESURE) + 1, S.p + 1, S.st + 1, S.k + 1, S.ko + 1, S.loot + 1, S.items + 1, S.gk + 1,
+    (S.lamps & 0x7fff) + 1, (S.lamps >>> 15) + 1, S.gr * 2 + S.alarm + 1, S.sb + 1, S.gz + 1,
   );
   for (let i = 0; i < S.doors.length; i++) s += String.fromCharCode(S.doors[i] + 1);
   if (S.cr.length) {
@@ -287,6 +309,16 @@ export function effH(L, S, t) {
 }
 
 const isOpen = (v) => (v & 1) === 1;
+
+// Nature du temps n° b de la musique (le tour joué au temps b est celui qui part de S.t = b).
+export function temps(L, b) { return L.motif[((b % MESURE) + MESURE) % MESURE]; }
+
+// Une lampe éclaire-t-elle dans l'état S ? (les lumières qui battent la mesure suivent le dernier temps joué)
+export function lampeOn(L, S, li) {
+  if (!((S.lamps >> li) & 1)) return false;
+  const pu = L.lamps[li].pulse;
+  return !pu || pu[(S.t + MESURE - 1) % MESURE] === 1;
+}
 
 export function inSmoke(L, S, t) {
   const sm = S.sm;
@@ -370,7 +402,7 @@ export function los(L, S, a, zi, b, hb, fumee) {
 function litAt(L, S, t, hb) {
   const tx = L.X[t], ty = L.Y[t];
   for (let li = 0; li < L.lamps.length; li++) {
-    if (!((S.lamps >> li) & 1)) continue;
+    if (!lampeOn(L, S, li)) continue;
     const lamp = L.lamps[li];
     const dx = L.X[lamp.src] - tx, dy = L.Y[lamp.src] - ty;
     if (dx * dx + dy * dy <= lamp.r2 && los(L, S, lamp.src, lamp.z, t, hb, false)) return true;
@@ -645,6 +677,7 @@ export function step(L, S0, a, goalAll, ev) {
   const S = cloneState(S0);
   nzT = -1; nzR = 0; cap = 4;
   const hp = effH(L, S, S.p);
+  const p0 = S.p;
 
   if (a < 4) {
     const q = L.nb[S.p * 4 + a];
@@ -744,6 +777,32 @@ export function step(L, S0, a, goalAll, ev) {
         plonge(L, S, gr, r, d, q, hp, ev);
       } else bouge(L, S, r, d, 'leap', q, hp, ev);
     }
+  } else if (a >= A_HOOK) {
+    // grappin : il s'accroche à la première case haute de la ligne (mur, meuble haut) et y hisse le voleur,
+    // ou arrache au passage un butin posé sur un socle
+    const d = a - A_HOOK;
+    if (!S.gr || S.gz <= 0) return null;
+    let cur = S.p, fait = false;
+    for (let i = 1; i <= RULES.HOOK_R && !fait; i++) {
+      const nx = L.nb[cur * 4 + d];
+      if (nx < 0) return null;
+      const lo = L.lootAt[nx];
+      if (i >= 2 && lo >= 0 && L.loot[lo].solid && !((S.loot >> lo) & 1)) {
+        S.loot |= 1 << lo;
+        nzT = nx; nzR = RULES.PULL_R;
+        if (ev) ev.push({ type: 'grapple', from: S.p, to: nx, dir: d, grab: true }, { type: 'loot', lo, main: L.loot[lo].main, at: nx, dir: d, far: true });
+        fait = true;
+      } else if (L.H[nx] >= 2 || closedDoorAt(L, S, nx)) {
+        if (i < 2 || L.H[nx] !== 2 || !L.stand[nx]) return null;
+        if (ev) ev.push({ type: 'grapple', from: S.p, to: nx, dir: d });
+        bouge(L, S, nx, d, 'zip', -1, hp, ev);
+        nzT = nx; nzR = RULES.PULL_R;
+        fait = true;
+      }
+      cur = nx;
+    }
+    if (!fait) return null;
+    S.gz--;
   } else {
     const smoke = a >= A_SMOKE;
     const d = a - (smoke ? A_SMOKE : A_THROW);
@@ -776,8 +835,17 @@ export function step(L, S0, a, goalAll, ev) {
     }
   }
 
+  // La musique : un pas (et tout bruit du voleur) porte moins loin sur un coup, plus loin dans un silence.
+  const b = S.t, tps = temps(L, b);
+  const mod = tps === 'X' ? -RULES.MASK : tps === '_' ? RULES.SILENCE : 0;
+  const bruits = [];
+  if (S.p !== p0) {
+    const base = L.noisy[S.p] ? RULES.STEP_R : 0;
+    if (base + mod > 0 || base > 0) bruits.push({ at: S.p, base, pas: true });
+  }
+  if (nzT >= 0) bruits.push({ at: nzT, base: nzR, pas: false });
   S.t++;
-  const noiseT = nzT, noiseR = nzR, hd = cap;
+  const hd = cap;
 
   // Sortie ?
   if (L.isExit[S.p] && (S.loot & L.mainMask) === L.mainMask && L.mainMask && (!goalAll || S.loot === L.allMask)) {
@@ -789,19 +857,21 @@ export function step(L, S0, a, goalAll, ev) {
   // Les gardes voient-ils le voleur après son action ?
   const vu = spot(L, S, ev, hd);
 
-  // Bruit
+  // Bruit (le pas d'abord, puis le bruit de l'action : un garde qui entend les deux va vers le second)
   const g = S.g;
   const ng = g.length / GS;
-  if (noiseT >= 0) {
-    const f = soundReach(L, S, noiseT, noiseR);
+  for (const z of bruits) {
+    const r = z.base + mod;
+    if (r <= 0) { if (ev) ev.push({ type: 'noise', at: z.at, r: 0, base: z.base, tps, pas: z.pas, heard: [] }); continue; }
+    const f = soundReach(L, S, z.at, r);
     const heard = [];
     for (let gi = 0; gi < ng; gi++) {
       const o = gi * GS;
       if (g[o + G_M] === M_KO) continue;
       if (g[o + G_M] === M_CHASE && ((vu >> gi) & 1)) continue; // il a le voleur sous les yeux
-      if (f[g[o + G_P]] <= noiseR) { g[o + G_M] = M_INV; g[o + G_TG] = noiseT; g[o + G_C] = 0; heard.push(gi); }
+      if (f[g[o + G_P]] <= r) { g[o + G_M] = M_INV; g[o + G_TG] = z.at; g[o + G_C] = 0; heard.push(gi); }
     }
-    if (ev) ev.push({ type: 'noise', at: noiseT, r: noiseR, heard });
+    if (ev) ev.push({ type: 'noise', at: z.at, r, base: z.base, tps, pas: z.pas, heard });
   }
 
   // Tour des gardes
@@ -822,7 +892,8 @@ export function step(L, S0, a, goalAll, ev) {
       }
     } else {
       if (g[o + G_M] === M_PATROL || g[o + G_M] === M_INV) perceive(L, S, sig, gi, ev);
-      woken |= act(L, S, sig, gi, ev);
+      // dans un silence, un garde en ronde s'arrête et tend l'oreille
+      if (!(tps === '_' && g[o + G_M] === M_PATROL)) woken |= act(L, S, sig, gi, ev);
     }
     if (ev && (g[o + G_P] !== from || g[o + G_D] !== fromD)) ev.push({ type: 'gmove', gi, from, to: g[o + G_P], d: g[o + G_D], via });
     if (S.status === 1) return S;
@@ -855,7 +926,7 @@ function pickup(L, S, ev) {
   if (it >= 0 && !((S.items >> it) & 1)) {
     S.items |= 1 << it;
     const kind = L.items[it].kind;
-    if (kind === 'key') S.k++; else if (kind === 'potion') S.ko++; else if (kind === 'smoke') S.sb++; else S.gr = 1;
+    if (kind === 'key') S.k++; else if (kind === 'potion') S.ko++; else if (kind === 'smoke') S.sb++; else { S.gr = 1; S.gz += RULES.HOOK_N; }
     if (ev) ev.push({ type: 'item', it, kind, at: S.p });
   }
 }
@@ -1075,7 +1146,7 @@ function act(L, S, sig, gi, ev) {
 // Nature d'une action, d'après les événements qu'elle a produits (solveur, statistiques).
 export function kindOf(ev) {
   let mv = null, r = null;
-  const rang = { takedown: 9, ko: 9, steal: 8, unlock: 7, push: 6, body: 5, take: 4, open: 3, close: 3, lamp: 3, throw: 3, smoke: 3 };
+  const rang = { takedown: 9, ko: 9, steal: 8, unlock: 7, grab: 7, push: 6, body: 5, take: 4, open: 3, close: 3, lamp: 3, throw: 3, smoke: 3 };
   const pose = (k) => { if (!r || rang[k] > rang[r]) r = k; };
   for (const e of ev) {
     switch (e.type) {
@@ -1084,7 +1155,7 @@ export function kindOf(ev) {
       case 'unlock': pose('unlock'); break;
       case 'push': pose('push'); break;
       case 'body': pose('body'); break;
-      case 'loot': if (e.dir !== undefined) pose('take'); break;
+      case 'loot': if (e.dir !== undefined) pose(e.far ? 'grab' : 'take'); break;
       case 'door': if (e.by === 'p') pose(e.open ? 'open' : 'close'); break;
       case 'lamp': if (e.by === 'p' && !e.far) pose('lamp'); break;
       case 'throw': pose(e.kind === 'smoke' ? 'smoke' : 'throw'); break;
@@ -1129,6 +1200,7 @@ export function render(L, S) {
       if (c >= '1' && c <= '9') c = L.ext[t] ? ',' : '.';
       if (c === 'S' || c === 'X') c = 'x';
       if (c === 'C' || c === 'o' || c === 'l') c = L.ext[t] ? ',' : '.';
+      if (c === ';' || c === ':') c = L.ext[t] ? ',' : '.';
       if (L.itemAt[t] >= 0) c = (S.items >> L.itemAt[t]) & 1 ? '.' : c;
       if (S.sf.indexOf(t) >= 0) c = 'o';
       if (L.lootAt[t] >= 0 && ((S.loot >> L.lootAt[t]) & 1)) c = L.loot[L.lootAt[t]].solid ? '_' : L.loot[L.lootAt[t]].perche ? 'B' : '.';

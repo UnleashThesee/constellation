@@ -188,6 +188,85 @@ for y in range(3, 11):
 F['chevron'] = chev
 F['blanc'] = Image.new('RGBA', (16, 16), (255, 255, 255, 255))
 
+# --- sols bruyants (dessinés pour ce jeu) -----------------------------------------
+import random
+def grince(seed):
+    """Vieux parquet sombre : lames étroites, joints larges et disjoints, une lame qui bâille."""
+    rnd = random.Random(seed)
+    t = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+    tons = [(92, 60, 40), (84, 54, 36), (100, 66, 44), (78, 50, 34)]
+    GAP, GAP_D, HI, CLOU = (34, 22, 18), (20, 13, 11), (122, 84, 56), (150, 140, 120)
+    y = 0
+    k = 0
+    while y < 16:
+        h = 3
+        base = tons[(k + seed) % len(tons)]
+        joint = (rnd.randrange(3, 13) + 8 * k) % 16  # bout de lame décalé d'une rangée à l'autre
+        for yy in range(y, min(16, y + h)):
+            for x in range(16):
+                c = base
+                if yy == y: c = tuple(min(255, v + 10) for v in base)
+                if (x * 7 + yy * 3 + seed) % 11 == 0: c = tuple(max(0, v - 8) for v in base)
+                if x == joint or x == (joint + 1) % 16 and k % 2 == 0: c = GAP_D
+                t.putpixel((x, yy), c + (255,))
+        # clous aux bouts de lame
+        if y + 1 < 16:
+            t.putpixel(((joint + 2) % 16, y + 1), CLOU + (255,))
+            t.putpixel(((joint - 1) % 16, y + 1), CLOU + (255,))
+        y += h
+        if y < 16:
+            for x in range(16):
+                t.putpixel((x, y), GAP + (255,))
+            # joint disjoint : par endroits il s'ouvre sur deux pixels
+            for x in range(rnd.randrange(0, 8), 16, rnd.randrange(5, 9)):
+                if y + 1 < 16:
+                    t.putpixel((x, y + 1), GAP_D + (255,))
+                    if x + 1 < 16: t.putpixel((x + 1, y + 1), GAP_D + (255,))
+            y += 1
+        k += 1
+    # une lame soulevée : un liseré clair qui accroche la lumière
+    yl = 4 * (seed % 3) + 1
+    for x in range(2 + seed % 4, 10 + seed % 4):
+        t.putpixel((x % 16, yl), HI + (255,))
+    return t
+
+def gravier(seed):
+    """Gravier clair : un lit de petits cailloux de tons variés, avec leurs ombres."""
+    rnd = random.Random(100 + seed)
+    t = Image.new('RGBA', (16, 16), (178, 170, 150, 255))
+    for y in range(16):
+        for x in range(16):
+            if rnd.random() < 0.35:
+                t.putpixel((x, y), (164, 156, 136, 255))
+    tons = [(226, 220, 202), (208, 200, 180), (196, 186, 166), (232, 226, 214), (190, 178, 152)]
+    for _ in range(30):
+        x, y = rnd.randrange(16), rnd.randrange(16)
+        c = rnd.choice(tons)
+        t.putpixel((x, y), c + (255,))
+        if rnd.random() < 0.55: t.putpixel(((x + 1) % 16, y), c + (255,))
+        t.putpixel((x, (y + 1) % 16), (122, 114, 98, 255))  # ombre sous le caillou
+    return t
+F['grince'], F['grince2'] = grince(1), grince(2)
+F['gravier'], F['gravier2'] = gravier(1), gravier(2)
+# une note de musique (bruit couvert par la musique)
+F['note'] = art([
+    '',
+    '.......oooo.....',
+    '.......oWWoo....',
+    '.......oWoWWo...',
+    '.......oWooWWo..',
+    '.......oWo.oWo..',
+    '.......oWo..oo..',
+    '.......oWo......',
+    '.......oWo......',
+    '...ooooWWo......',
+    '..oWWWWWWo......',
+    '.oWWWWWWWo......',
+    '.oWWWWWWo.......',
+    '..oWWWWo........',
+    '...oooo.........',
+], {'o': (40, 34, 52, 255), 'W': (250, 244, 226, 255)})
+
 # --- assemblage ----------------------------------------------------------------
 CELL, COLS = 18, 16
 names = list(F.keys())

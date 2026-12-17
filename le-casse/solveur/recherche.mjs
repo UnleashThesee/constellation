@@ -3,7 +3,7 @@
 // supposant tous les appuis disponibles) est admissible : la première solution trouvée est donc
 // optimale pour les contraintes données.
 
-import { step, initState, stateKey, kindOf, effH, N_ACTIONS, ACTION_CODES, KITS } from '../src/engine.js';
+import { step, initState, stateKey, kindOf, effH, N_ACTIONS, ACTION_CODES, KITS, RULES } from '../src/engine.js';
 
 const INF = 1e9;
 
@@ -48,6 +48,15 @@ function graphe(L, hook, maxH = 9, interdit = null, sansCaisses = false) {
         const r = L.nb[q * 4 + d];
         if (r >= 0 && ok(r) && L.H[r] <= haut) rev[r].push(p);
       }
+      // grappin : jusqu'à la première case haute de la ligne (portes supposées ouvertes)
+      if (hook) {
+        let c = p;
+        for (let i = 1; i <= RULES.HOOK_R; i++) {
+          c = L.nb[c * 4 + d];
+          if (c < 0) break;
+          if (L.H[c] >= 2) { if (i >= 2 && L.H[c] === 2 && ok(c)) rev[c].push(p); break; }
+        }
+      }
     }
   }
   return rev;
@@ -76,6 +85,18 @@ function makeHeuristic(L, goalAll, exits, hook, maxH = 9, interdit = null, sansC
     if (!lt.solid) return { tiles: [lt.i], extra: 0 };
     const tiles = [];
     for (let d = 0; d < 4; d++) { const q = L.nb[lt.i * 4 + d]; if (q >= 0 && L.stand[q] && L.H[q] <= Math.min(1, maxH) && !(interdit && interdit.has(q))) tiles.push(q); }
+    // au grappin, on l'arrache de loin, depuis toute case alignée (rien de haut entre les deux)
+    if (hook) {
+      for (let d = 0; d < 4; d++) {
+        let c = lt.i;
+        for (let i = 1; i <= RULES.HOOK_R; i++) {
+          c = L.nb[c * 4 + d];
+          if (c < 0) break;
+          if (i >= 2 && L.stand[c] && L.H[c] <= maxH && !(interdit && interdit.has(c)) && !tiles.includes(c)) tiles.push(c);
+          if (L.H[c] >= 2) break;
+        }
+      }
+    }
     return { tiles, extra: 1 };
   });
   const dists = access.map((ac) => ac.tiles.map((t) => distVers(L, rev, t)));
@@ -123,8 +144,8 @@ function makeHeuristic(L, goalAll, exits, hook, maxH = 9, interdit = null, sansC
 // opts :
 //   goalAll      : true = 100 %, false = any%
 //   kit          : équipement de départ (indice dans KITS ; 0 = mains nues)
-//   forbid       : natures d'action interdites (voir kindOf dans le moteur : 'move','climb','drop','hook','leap',
-//                  'takedown','ko','steal','unlock','push','body','take','open','close','lamp','throw','smoke','wait')
+//   forbid       : natures d'action interdites (voir kindOf dans le moteur : 'move','climb','drop','hook','leap','zip',
+//                  'takedown','ko','steal','unlock','push','body','take','grab','open','close','lamp','throw','smoke','wait')
 //   require      : natures d'action à utiliser au moins une fois
 //   maxH         : hauteur maximale à laquelle le voleur a le droit de se tenir
 //   forbidTiles  : Set de cases où le voleur n'a pas le droit de se tenir

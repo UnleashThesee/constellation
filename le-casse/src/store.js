@@ -1,13 +1,13 @@
 // Sauvegarde locale : records, historique des essais, niveaux débloqués.
-const CLE = 'le-casse.v3';
-const vide = () => ({ v: 3, debloque: 1, cat: 'any', dernier: 0, contrat: 1, kit: 0, muet: false, niveaux: {} });
+const CLE = 'le-casse.v4';
+const vide = () => ({ v: 4, debloque: 1, cat: 'any', dernier: 0, contrat: 1, kit: 0, muet: false, tempo: 0, niveaux: {} });
 
 export class Store {
   constructor() {
     this.d = vide();
     try {
       const raw = window.localStorage.getItem(CLE);
-      if (raw) { const o = JSON.parse(raw); if (o && o.v === 3) this.d = Object.assign(vide(), o); }
+      if (raw) { const o = JSON.parse(raw); if (o && o.v === 4) this.d = Object.assign(vide(), o); }
     } catch (e) { /* stockage indisponible : on joue sans sauvegarde */ }
   }
   save() { try { window.localStorage.setItem(CLE, JSON.stringify(this.d)); } catch (e) { /* ignoré */ } }

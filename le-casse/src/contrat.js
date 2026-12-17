@@ -5,12 +5,12 @@ import { compileLevel } from './engine.js';
 
 // Les six gabarits : chacun ajoute une mécanique au précédent (comme les six casses).
 export const PROFILS = {
-  1: { cols: 3, rows: 2, w: [3, 5], h: [3, 4], formes: ['L', 'plein', 'escalier'], gardes: 2, dehors: 0, bonus: 1, perche: 1, sorties: 2, eclaire: 0.6, boucles: 0.5, lampes: 1, fenetres: 2, portes: 0, meubles: 3, marches: 1, lampadaires: 1 },
-  2: { cols: 3, rows: 3, w: [3, 5], h: [2, 4], formes: ['U', 'L', 'T'], gardes: 2, dehors: 1, bonus: 2, perche: 1, sorties: 2, eclaire: 0.65, boucles: 0.5, lampes: 1, fenetres: 3, portes: 1, meubles: 4, marches: 1, lampadaires: 2, cailloux: 2 },
-  3: { cols: 4, rows: 2, w: [3, 5], h: [3, 5], formes: ['deux', 'escalier', 'L'], gardes: 3, dehors: 1, bonus: 2, perche: 1, sorties: 3, eclaire: 0.6, boucles: 0.5, lampes: 1, fenetres: 3, portes: 1, meubles: 3, marches: 0, lampadaires: 2, cailloux: 1, caisses: 3 },
-  4: { cols: 3, rows: 3, w: [3, 5], h: [3, 4], formes: ['cour', 'U'], gardes: 3, dehors: 1, bonus: 2, perche: 2, sorties: 3, eclaire: 0.65, boucles: 0.5, lampes: 1, fenetres: 3, portes: 1, meubles: 3, marches: 0, lampadaires: 2, cailloux: 1, caisses: 1, grappins: 1 },
-  5: { cols: 4, rows: 3, w: [3, 4], h: [2, 4], formes: ['T', 'croix', 'escalier', 'U'], gardes: 4, dehors: 1, bonus: 2, perche: 2, sorties: 3, eclaire: 0.65, boucles: 0.5, lampes: 1, fenetres: 4, portes: 1, meubles: 4, marches: 1, lampadaires: 2, cailloux: 1, caisses: 1, fumigenes: 2 },
-  6: { cols: 4, rows: 3, w: [3, 5], h: [3, 4], formes: ['cour', 'deux', 'croix'], gardes: 4, dehors: 2, bonus: 3, perche: 2, sorties: 3, eclaire: 0.7, boucles: 0.5, lampes: 1, fenetres: 4, portes: 2, meubles: 5, marches: 1, lampadaires: 2, cailloux: 2, caisses: 2, fumigenes: 1, fioles: 1, cles: 1 },
+  1: { cols: 3, rows: 2, w: [3, 5], h: [3, 4], formes: ['L', 'plein', 'escalier'], gardes: 2, dehors: 0, bonus: 1, perche: 1, sorties: 2, eclaire: 0.6, boucles: 0.5, lampes: 1, fenetres: 2, portes: 0, meubles: 3, marches: 1, lampadaires: 1, silences: 2, gravier: 1 },
+  2: { cols: 3, rows: 3, w: [3, 5], h: [2, 4], formes: ['U', 'L', 'T'], gardes: 2, dehors: 1, bonus: 2, perche: 1, sorties: 2, eclaire: 0.65, boucles: 0.5, lampes: 1, fenetres: 3, portes: 1, meubles: 4, marches: 1, lampadaires: 2, cailloux: 2, silences: 2, gravier: 1, grince: 0.25 },
+  3: { cols: 4, rows: 2, w: [3, 5], h: [3, 5], formes: ['deux', 'escalier', 'L'], gardes: 3, dehors: 1, bonus: 2, perche: 1, sorties: 3, eclaire: 0.6, boucles: 0.5, lampes: 1, fenetres: 3, portes: 1, meubles: 3, marches: 0, lampadaires: 2, cailloux: 1, caisses: 3, silences: 3, gravier: 1, grince: 0.35 },
+  4: { cols: 3, rows: 3, w: [3, 5], h: [3, 4], formes: ['cour', 'U'], gardes: 3, dehors: 1, bonus: 2, perche: 2, sorties: 3, eclaire: 0.65, boucles: 0.5, lampes: 1, fenetres: 3, portes: 1, meubles: 3, marches: 0, lampadaires: 2, cailloux: 1, caisses: 1, grappins: 1, silences: 3, gravier: 1, grince: 0.3, pulses: 2 },
+  5: { cols: 4, rows: 3, w: [3, 4], h: [2, 4], formes: ['T', 'croix', 'escalier', 'U'], gardes: 4, dehors: 1, bonus: 2, perche: 2, sorties: 3, eclaire: 0.65, boucles: 0.5, lampes: 1, fenetres: 4, portes: 1, meubles: 4, marches: 1, lampadaires: 2, cailloux: 1, caisses: 1, fumigenes: 2, silences: 4, gravier: 1, grince: 0.3, pulses: 2 },
+  6: { cols: 4, rows: 3, w: [3, 5], h: [3, 4], formes: ['cour', 'deux', 'croix'], gardes: 4, dehors: 2, bonus: 3, perche: 2, sorties: 3, eclaire: 0.7, boucles: 0.5, lampes: 1, fenetres: 4, portes: 2, meubles: 5, marches: 1, lampadaires: 2, cailloux: 2, caisses: 2, fumigenes: 1, fioles: 1, cles: 1, silences: 4, gravier: 1, grince: 0.35, pulses: 3 },
 };
 
 export const NB_GABARITS = 6;

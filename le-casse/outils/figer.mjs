@@ -18,7 +18,7 @@ CHOIX.forEach((c, i) => {
   const deco = { ...def.deco, ...(c.deco || {}) };
   out += `  {\n    id: ${i + 1},\n    nom: ${q(c.nom)}, lieu: ${q(c.lieu)},\n    deco: ${q(deco)},\n    butin: ${q(c.butin)},\n    map: [\n`;
   for (const r of def.map) out += `      ${q(r)},\n`;
-  out += `    ],\n    lamps: ${q(def.lamps)},\n    torch: ${q(def.torch)},\n    guards: {\n`;
+  out += `    ],\n    rythme: ${q(def.rythme)}, tempo: ${def.tempo},\n    pulses: ${q(def.pulses)},\n    lamps: ${q(def.lamps)},\n    torch: ${q(def.torch)},\n    guards: {\n`;
   // un garde sans chiffre sur le plan n'existe pas (deux rondes tirées sur la même case) : on ne le recopie pas
   for (const [k, g] of Object.entries(def.guards)) if (def.map.some((r) => r.includes(k))) out += `      ${k}: ${q(g)},\n`;
   out += '    },\n  },\n';

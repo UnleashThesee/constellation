@@ -1,6 +1,8 @@
 // Vérification de bout en bout dans un vrai navigateur, ouvert en file:// (comme un double-clic) :
 //  - la page se charge sans erreur ;
-//  - les solutions du solveur (any%, 100 %, par équipement, routes) sont rejouées AU CLAVIER dans le jeu ;
+//  - les solutions du solveur (any%, 100 %, par équipement, routes) sont rejouées AU CLAVIER dans le jeu, EN RYTHME
+//    (un tour par temps de musique ; chaque touche est enfoncée dès que le tour précédent est joué, à un tempo rapide) ;
+//  - sans rien toucher, les tours avancent seuls au tempo ; la pause les fige ;
 //  - la caméra tournée d'un quart de tour, les mêmes solutions passent avec les flèches décalées ;
 //  - les niveaux se débloquent un à un, les records sont enregistrés dans localStorage ;
 //  - les contrats générés dans le navigateur sont identiques à ceux du solveur, et ses solutions y passent.
@@ -17,7 +19,7 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
 
 (async () => {
   const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await nav.newPage({ viewport: captures ? { width: 1280, height: 720 } : { width: 800, height: 450 } });
+  const page = await nav.newPage({ viewport: captures ? { width: 1280, height: 720 } : { width: 600, height: 360 } });
   const erreurs = [];
   page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
   page.on('pageerror', (e) => erreurs.push('exception : ' + e.message));
@@ -29,20 +31,30 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
   let ko = 0;
   const verifie = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if (!cond) ko++; };
 
-  // rot : quart(s) de tour de la caméra — la flèche « haut » vise alors la direction n° rot
+  // rot : quart(s) de tour de la caméra — la flèche « haut » vise alors la direction n° rot.
+  // Les rejeux en masse se font en mode d'essai (chaque appui joue aussitôt son tour : le navigateur de test, sans carte
+  // graphique, est trop lent pour tenir un tempo rapide) ; le jeu en rythme est vérifié à part, au clavier et en temps réel.
+  const TEMPO = 240;
   async function jouer(code, rot = 0) {
     const fl = (d) => FLECHE['NESW'[(d - rot + 4) & 3]];
+    let n = (await etat()).tours;
+    if (n === 0) await page.evaluate((b) => window.LeCasse.tempo(b), TEMPO);
     for (const c of code) {
       if (c === '.') await page.keyboard.press('Space');
       else if ('NESW'.includes(c)) await page.keyboard.press(fl('NESW'.indexOf(c)));
       else if ('nesw'.includes(c)) await page.keyboard.press('Shift+' + fl('nesw'.indexOf(c)));
       else if ('^>v<'.includes(c)) { await page.keyboard.press('KeyF'); await page.keyboard.press(fl('^>v<'.indexOf(c))); }
-      else { await page.keyboard.press('KeyG'); await page.keyboard.press(fl('1234'.indexOf(c))); }
+      else if ('1234'.includes(c)) { await page.keyboard.press('KeyG'); await page.keyboard.press(fl('1234'.indexOf(c))); }
+      else { await page.keyboard.press('KeyH'); await page.keyboard.press(fl('5678'.indexOf(c))); }
+      n++;
+      await page.waitForFunction((m) => { const x = window.LeCasse.etat(); return x.tours >= m || x.statut !== 0; }, n, { timeout: 8000, polling: 5 });
+      const x = await etat();
+      if (x.statut !== 0 || x.tours !== n) break;
     }
     return etat();
   }
   // recommence le niveau avec l'équipement voulu (touche 1 à 5, avant le premier tour)
-  async function equiper(k) { await page.keyboard.press('KeyR'); await page.keyboard.press('Digit' + (k + 1)); return (await etat()).kit === k; }
+  async function equiper(k) { await page.keyboard.press('KeyR'); await page.keyboard.press('Digit' + (k + 1)); await page.evaluate((b) => window.LeCasse.tempo(b), TEMPO); return (await etat()).kit === k; }
   async function categorie(cat) { if ((await etat()).cat !== cat) await page.keyboard.press('Tab'); }
 
   let e = await etat();
@@ -52,6 +64,9 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
   await page.waitForTimeout(600);
   if (captures) await page.screenshot({ path: path.join(captures, 'menu.png') });
   await page.keyboard.press('Enter');
+  await page.evaluate((b) => window.LeCasse.tempo(b), TEMPO);
+
+  await page.evaluate(() => window.LeCasse.test(true));
 
   const SEUIL = [1, 2, 4, 5, 6];
   const meilleurs = {};
@@ -83,6 +98,53 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
     verifie(e.debloque === Math.max(r.id + 1, e.debloque), `casse ${r.id + 1 <= res.length ? r.id + 1 : '—'} débloqué`);
     if (captures && r.id === 1) { await page.waitForTimeout(900); await page.screenshot({ path: path.join(captures, 'victoire.png') }); }
     if (r.id < res.length) await page.keyboard.press('Enter');
+  }
+  // le temps passe tout seul : après un premier pas, sans rien toucher, les tours avancent ; la pause les fige
+  console.log('Rythme');
+  await page.evaluate(() => { window.LeCasse.test(false); window.LeCasse.ouvrir(1); });
+  await page.evaluate((b) => window.LeCasse.tempo(b), TEMPO);
+  {
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(1600);
+    let x = await etat();
+    verifie(x.enCours && x.tours >= 4, `sans rien toucher, les tours avancent au tempo (${x.tours} tours en 1,6 s à ${x.bpm} bpm)`);
+    await page.keyboard.press('KeyP');
+    const t1 = (await etat()).tours;
+    await page.waitForTimeout(1200);
+    x = await etat();
+    verifie(x.pause && x.tours === t1, 'la pause fige les tours');
+    await page.keyboard.press('KeyP');
+    await page.waitForTimeout(600);
+    verifie((await etat()).tours > t1, 'la reprise relance les tours');
+    await page.evaluate(() => window.LeCasse.tempo(null));
+    const b0 = (await etat()).bpm;
+    await page.keyboard.press('KeyR');
+    await page.keyboard.press('NumpadSubtract');
+    const b1 = (await etat()).bpm;
+    await page.keyboard.press('NumpadAdd');
+    verifie(b1 < b0 && (await etat()).bpm === b0, `− / + changent le tempo (${b0} → ${b1} → ${b0} bpm)`);
+    await page.keyboard.press('KeyR');
+    // une partie entière en temps réel, au clavier, au rythme de la musique (tempo lent : le navigateur de test est lent)
+    const r1 = res[0];
+    await page.evaluate(() => window.LeCasse.tempo(72));
+    {
+      const D = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' };
+      let n = 0;
+      for (const c of r1.any.actions) {
+        if (c === '.') { n++; await page.waitForFunction((m) => window.LeCasse.etat().tours >= m, n, { timeout: 5000, polling: 10 }); continue; } // on laisse passer le temps
+        if ('NESW'.includes(c)) await page.keyboard.press(D[c]);
+        else if ('nesw'.includes(c)) await page.keyboard.press('Shift+' + D[c.toUpperCase()]);
+        else break;
+        n++;
+        await page.waitForFunction((m) => { const x = window.LeCasse.etat(); return x.tours >= m || x.statut !== 0; }, n, { timeout: 5000, polling: 10 });
+      }
+      await page.waitForTimeout(300);
+      const x = await etat();
+      verifie(x.statut === 2 && x.tours === r1.any.tours, `casse 1 joué en temps réel à 72 bpm (attentes comprises : on laisse passer les temps) : ${x.tours} tours`);
+    }
+    await page.keyboard.press('KeyR');
+    await page.evaluate(() => window.LeCasse.test(true));
+    await page.evaluate((b) => window.LeCasse.tempo(b), TEMPO);
   }
   // 2e passage : tout est débloqué — routes et équipements
   for (const r of res) {
@@ -117,7 +179,7 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
   }
 
   console.log('Sauvegarde');
-  let sauve = await page.evaluate(() => JSON.parse(window.localStorage.getItem('le-casse.v3')));
+  let sauve = await page.evaluate(() => JSON.parse(window.localStorage.getItem('le-casse.v4')));
   for (const r of res) {
     const n = sauve.niveaux[r.id];
     verifie(n && n.any.best === r.anyToutKit.tours && n.cent.best <= r.centToutKit.tours, `casse ${r.id} : records any% ${n && n.any.best} / 100 % ${n && n.cent.best} enregistrés (solveur : ${r.anyToutKit.tours} / ${r.centToutKit.tours})`);
@@ -150,7 +212,7 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
     e = await jouer(c.any.actions);
     verifie(e.statut === 2 && e.tours === c.any.tours, `contrat n° ${c.n} — any% : ${e.tours} tours`);
   }
-  sauve = await page.evaluate(() => JSON.parse(window.localStorage.getItem('le-casse.v3')));
+  sauve = await page.evaluate(() => JSON.parse(window.localStorage.getItem('le-casse.v4')));
   verifie(tout.contrats.every((c) => sauve.niveaux['c' + c.n] && sauve.niveaux['c' + c.n].any.best === c.any.tours), 'records des contrats enregistrés à part');
   verifie(res.every((r) => sauve.niveaux[r.id].any.best === r.anyToutKit.tours), 'les contrats ne touchent pas aux records des six casses');
   // un échec : on se fait attraper exprès, puis R

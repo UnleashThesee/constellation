@@ -3,19 +3,19 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { RULES, KITS, compileLevel } from '../src/engine.js';
+import { RULES, KITS, MESURE, compileLevel } from '../src/engine.js';
 import { LEVELS } from '../src/levels.js';
 import { PROFILS } from '../src/contrat.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const res = JSON.parse(fs.readFileSync(path.join(here, '../solveur/resultats.json'), 'utf8'));
 const q = (r) => (r.tours > 0 ? `**${r.tours}**${r.prouve ? '' : ' ≤'}` : '—');
-const FR = { takedown: 'garde assommé en lui tombant dessus', ko: 'fiole', steal: 'vol de clé', unlock: 'porte déverrouillée', push: 'caisse poussée', body: 'dormeur déplacé', take: 'butin pris sur un socle', close: 'porte refermée', lamp: 'lampe', throw: 'lancer de caillou', smoke: 'fumigène', climb: 'escalade', drop: 'descente', hook: 'grappin', leap: 'saut' };
+const FR = { zip: 'grappin (tyrolienne)', grab: 'butin arraché au grappin', takedown: 'garde assommé en lui tombant dessus', ko: 'fiole', steal: 'vol de clé', unlock: 'porte déverrouillée', push: 'caisse poussée', body: 'dormeur déplacé', take: 'butin pris sur un socle', close: 'porte refermée', lamp: 'lampe', throw: 'lancer de caillou', smoke: 'fumigène', climb: 'escalade', drop: 'descente', hook: 'grappin', leap: 'saut' };
 const AJOUT = {
-  1: 'Trois mécaniques de départ : ① gardes à routines fixes, ② lumière et ombre, ③ relief (grimper, sauter, se laisser tomber).',
+  1: 'Trois mécaniques de départ : ① gardes à routines fixes, ② lumière et ombre, ③ relief (grimper, sauter, se laisser tomber) — le tout sur la pulsation ⓪ (coups, silences, gravier).',
   2: '④ Cailloux et bruit.',
-  3: '⑤ Caisses qu\'on pousse et sur lesquelles on monte.',
-  4: '⑥ Grappin.',
+  3: '⑤ Caisses qu\'on pousse et sur lesquelles on monte (et le parquet qui grince).',
+  4: '⑥ Grappin (et les lumières qui battent la mesure).',
   5: '⑦ Fumigènes.',
   6: '⑧ Fiole de sommeil.',
 };
@@ -29,9 +29,23 @@ let md = `# Dossier du meneur de jeu — « Le Casse »
 Ce dossier est fabriqué par \`node outils/dossier.mjs\` à partir du moteur de règles (\`src/engine.js\`),
 des plans (\`src/levels.js\`) et des résultats du solveur (\`solveur/resultats.json\`).
 
-## 1. Ce qui a changé (troisième version)
+## 1. Ce qui a changé
 
-Les deux premières versions se jouaient à plat. Celle-ci a une troisième dimension et un monde autour des bâtiments :
+### Quatrième version : le rythme
+
+- **Un tour = un temps de musique.** Le jeu ne vous attend plus : à chaque temps, si vous n'avez rien fait, le voleur attend (et le tour compte).
+  Le premier pas lance la musique ; P met en pause ; − / + changent le tempo (le tempo ne change **rien** aux règles ni aux scores, seulement la vitesse).
+- **La musique est générée** pour chaque casse (graine du plan) : polar feutré, contrebasse, balais, mélodie tirée au sort, couches qui montent avec
+  la tension (soupçon, poursuite). Son motif de 16 temps fait partie des règles : **coups**, **temps ordinaires**, **silences** (voir ⓪).
+- **Les pas s'entendent** sur le gravier et le parquet qui grince ; **tout** s'entend dans les silences.
+- **Des lumières battent la mesure.**
+- **Le grappin a été repensé** : tyrolienne jusqu'à un mur ou une étagère à ${RULES.HOOK_R} cases, ou butin arraché de loin (${RULES.HOOK_N} lancers par casse).
+- **Retours visuels** : le jeu montre où tombera un caillou, un fumigène, le grappin, un saut ; il montre l'onde de chaque bruit (et une note ♪ quand la musique l'a couvert).
+- Les scores sont remis à zéro (nouvelle clé de stockage) : les règles ont changé.
+
+### Troisième version
+
+Les deux premières versions se jouaient à plat. La troisième a une troisième dimension et un monde autour des bâtiments :
 
 - **Du relief.** Chaque case a une hauteur : sol (0), meuble bas (1), mur ou meuble haut (2). On grimpe, on marche **sur les murs**, on saute de l'un à l'autre, on se laisse tomber — y compris sur un garde.
 - **Un dehors.** Le casse commence dans la rue. Le bâtiment a une forme (en L, en U, deux pavillons, en gradins, en croix, à cour intérieure), plusieurs portes, des fenêtres qu'on enjambe, des tonneaux contre les façades, des rondes extérieures.
@@ -44,9 +58,23 @@ Ce qui n'a pas changé : tour par tour, déterministe, être repéré n'arrête 
 
 ## 2. Les règles exactes
 
-Tour par tour : **le voleur agit, puis chaque garde agit** (dans l'ordre de leur numéro). Une action impossible ne coûte pas de tour. Tourner ou zoomer la vue ne coûte rien.
+Un tour par temps de musique : **le voleur agit, puis chaque garde agit** (dans l'ordre de leur numéro). Une action impossible ne coûte pas de tour (on peut réessayer dans le même temps). Ne rien faire pendant un temps = attendre. Tourner ou zoomer la vue ne coûte rien.
 
-Ordre d'un tour : action du voleur → victoire ? → les gardes voient-ils le voleur ? → bruit éventuel → chaque garde agit → les gardes voient-ils le voleur ? → la fumée perd un tour.
+Ordre d'un tour : action du voleur → victoire ? → les gardes voient-ils le voleur ? → bruits éventuels (le pas, puis le bruit de l'action) → chaque garde agit → les gardes voient-ils le voleur ? → la fumée perd un tour.
+
+### ⓪ La pulsation
+- Le tour joué quand le compteur vaut \`b\` (0 au départ) est joué sur le **temps n° b** du motif de ${MESURE} temps du casse (il boucle). Chaque temps est :
+  - un **coup** \`X\` (grosse caisse) : **tous** les bruits que fait le voleur pendant ce tour portent **${RULES.MASK} pas de moins** (un bruit réduit à 0 ou moins n'existe pas) ;
+  - un **temps ordinaire** \`.\` ;
+  - un **silence** \`_\` (la musique se tait) : tous les bruits du voleur portent **${RULES.SILENCE} pas de plus** — et même un pas sur un sol ordinaire s'entend alors à ${RULES.SILENCE} pas ;
+    **les gardes en ronde s'immobilisent** pendant ce temps (ils voient et remarquent toujours ; ceux qui enquêtent, réparent, ferment ou poursuivent continuent).
+- **Les pas** : chaque action qui déplace le voleur (marcher, grimper, descendre, sauter, pousser, tirer, se hisser) fait un bruit de pas à l'arrivée :
+  ${RULES.STEP_R} pas sur un sol bruyant (gravier \`:\` dehors, parquet qui grince \`;\` dedans), 0 ailleurs — puis le temps s'applique (coup −${RULES.MASK}, silence +${RULES.SILENCE}).
+  Un pas bruyant sur un coup ne s'entend donc pas ; un pas ordinaire dans un silence, si.
+- Les bruits obéissent aux règles de ④ (portée en pas, murs et portes fermées l'arrêtent ; un garde qui entend va voir). Un garde qui entend le pas **et** le bruit de l'action va vers le second.
+- **Lumières qui battent la mesure** : certains plafonniers suivent un motif de ${MESURE} temps (allumé/éteint) ; dans l'état après le tour joué sur le temps b, ils ont l'état du temps b. Ils ne s'éteignent pas autrement (plafonniers hors de portée).
+- Le tempo (bpm) ne change rien aux règles : la suite d'actions décide de tout, le jeu reste déterministe (mêmes actions, même résultat).
+- La qualité du timing (« parfait », « juste », « tôt », « tard ») est purement cosmétique.
 La victoire (être sur une case de sortie avec l'objet principal — et tous les bonus en 100 %) est testée **avant** la vue : sortir sous le nez d'un garde est légal.
 
 ### ① Gardes à routines fixes
@@ -97,7 +125,12 @@ La victoire (être sur une case de sortie avec l'objet principal — et tous les
 - Elle arrête la vue comme un meuble bas, et **les gardes ne savent ni la pousser ni l'enjamber** : ils font le tour ; s'il n'y a pas d'autre chemin, un rondier reste planté là, un garde en enquête ou en poursuite renonce.
 
 ### ⑥ Grappin (casse 4)
-- Avec le grappin, une flèche monte **de deux niveaux d'un coup** : du sol sur un mur ou une étagère, sans marche. Il ne s'use pas.
+- Avec le grappin, une flèche monte **de deux niveaux d'un coup** : du sol sur un mur ou une étagère, sans marche. Ça ne s'use pas.
+- **H puis direction** (${RULES.HOOK_N} lancers par casse ; un grappin ramassé sur place en donne ${RULES.HOOK_N} de plus) : il part en ligne droite jusqu'à ${RULES.HOOK_R} cases et passe au-dessus de tout ce qui est plus bas qu'un mur (meubles bas, socles, gardes, portes ouvertes, caisses).
+  - S'il rencontre d'abord un **butin sur socle** (à 2 cases ou plus), il l'**arrache** : le butin est pris, le voleur ne bouge pas, bruit de ${RULES.PULL_R} pas au socle.
+  - Sinon, à la première case haute : si c'est un mur ou un meuble haut (à 2 cases ou plus), le voleur **s'y hisse** (tyrolienne — depuis le sol, un meuble ou un autre mur) ; bruit de ${RULES.PULL_R} pas là où le grappin mord.
+  - Un arbre, une porte fermée, le bord du monde, ou rien dans la portée : impossible (le tour n'est pas joué).
+- Le bruit du grappin suit la pulsation : sur un coup, il est couvert.
 
 ### ⑦ Fumigènes (casse 5)
 - **G puis direction** lance un fumigène (même trajectoire qu'un caillou, sans bruit). Il fait un nuage de 3 × 3 cases pendant ${R.SMOKE_T} tours.
@@ -139,14 +172,18 @@ Rien de ce qui suit n'est interdit ni corrigé : tout ce que le jeu permet est l
 - **Le pickpocket** ne dépend que de la direction du regard, pas de la lumière.
 - **Rallumer** une lampe avant que le garde n'arrive annule son déplacement ; l'éteindre au bon moment le fait revenir.
 - Un essai any% qui ramasse tout compte aussi comme essai 100 %.
+- **Jouer avec la musique** : pousser une caisse, sauter d'un mur, assommer, marcher sur le gravier — sur un coup, personne n'entend. À l'inverse, un caillou lancé sur un coup ne porte que ${RULES.STONE_R - RULES.MASK} pas : pour attirer, on le lance hors des coups, et dans un silence il porte ${RULES.STONE_R + RULES.SILENCE} pas.
+- **Les silences** figent les rondes : c'est le moment de passer devant une sentinelle qui allait se retourner… à condition de ne pas faire un pas qui s'entende.
+- **Les lumières qui battent** : traverser leur zone sur les temps éteints.
+- **Le grappin-tyrolienne** franchit cours, ruelles et salles d'un seul temps ; le **pêcheur** arrache le butin principal sans mettre un pied dans la salle (mais le socle vide déclenche toujours l'alarme quand un garde le voit).
 
 ## 4. Les six casses
 
 Légende des plans : \`#\` mur · \`.\` sol · \`,\` dehors · \`+\` porte fermée · \`/\` porte ouverte · \`L\` porte verrouillée · \`W\` fenêtre · \`S\` départ (et sortie) · \`X\` autre sortie ·
 \`*\` \`M\` objet principal (au sol / sur socle) · \`$\` \`%\` bonus (au sol / sur socle) · \`&\` bonus perché sur un meuble haut · \`l\` plafonnier · \`!\` lampe sur pied · \`t\` torche murale ·
-\`T\` meuble bas ou tonneau · \`=\` muret ou haie · \`B\` meuble haut · \`A\` arbre · \`C\` caisse · \`o\` caillou · \`g\` grappin · \`f\` fumigène · \`p\` fiole · \`k\` clé · \`1\`–\`9\` gardes.
+\`;\` parquet qui grince · \`:\` gravier · \`T\` meuble bas ou tonneau · \`=\` muret ou haie · \`B\` meuble haut · \`A\` arbre · \`C\` caisse · \`o\` caillou · \`g\` grappin · \`f\` fumigène · \`p\` fiole · \`k\` clé · \`1\`–\`9\` gardes.
 
-Codes d'actions : \`NESW\` se déplacer (marcher, grimper, descendre, pousser, ouvrir, prendre), \`.\` attendre, \`nesw\` agir ou sauter (Maj + direction), \`^>v<\` lancer un caillou, \`1234\` lancer un fumigène (nord, est, sud, ouest). Directions de la carte : dans le jeu, vue non tournée, le nord est en haut.
+Codes d'actions : \`NESW\` se déplacer (marcher, grimper, descendre, pousser, ouvrir, prendre), \`.\` attendre, \`nesw\` agir ou sauter (Maj + direction), \`^>v<\` lancer un caillou, \`1234\` lancer un fumigène, \`5678\` lancer le grappin (nord, est, sud, ouest). Le n-ième caractère est joué sur le temps n−1 du motif. Directions de la carte : dans le jeu, vue non tournée, le nord est en haut.
 
 « ≤ » : meilleure solution trouvée par le solveur, non prouvée optimale. Sans marque : **optimal prouvé** (A* exact).
 
@@ -167,6 +204,10 @@ for (const r of res.casses) {
   const L = compileLevel(def);
   md += `\n### ${r.id}. ${def.nom} — ${def.lieu} (${r.taille})\n\n`;
   md += `Ajout : ${AJOUT[r.id]}\n\n\`\`\`\n${def.map.join('\n')}\n\`\`\`\n\n`;
+  const nb = (c) => L.ch.filter((x) => x === c).length;
+  md += `Musique : motif \`${L.motif}\` (X coup, . temps, _ silence), ${L.tempo} bpm conseillés. Sols bruyants : ${nb(':')} cases de gravier, ${nb(';')} de parquet qui grince.`;
+  const pu = Object.entries(def.pulses || {});
+  md += pu.length ? ` Lumières qui battent la mesure : ${pu.map(([k, v]) => `${k} \`${v}\``).join(', ')}.\n\n` : '\n\n';
   md += 'Gardes : ' + L.guards.map((g) => `n° ${g.name}${g.key ? ' (porte une clé)' : ''} — routine \`${def.guards[g.name].route}\``).join(' ; ') + '.\n\n';
   md += '| équipement | any% | 100 % |\n|---|---|---|\n';
   for (const k of r.kits) md += `| ${k.nom} | ${q(k.any)} | ${q(k.cent)} |\n`;

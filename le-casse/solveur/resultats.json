@@ -23,8 +23,8 @@
        "leap",
        "take"
       ],
-      "etats": 128,
-      "ms": 12,
+      "etats": 129,
+      "ms": 9,
       "valide": true
      },
      "cent": {
@@ -32,7 +32,7 @@
       "actions": "WWWWSSSEsSnWNssEwNNWnWWWSWwWSSSS",
       "kit": 0,
       "prouve": true,
-      "alertes": 1,
+      "alertes": 2,
       "sortie": "0,11",
       "hauteur": 2,
       "outils": [
@@ -42,8 +42,8 @@
        "leap",
        "take"
       ],
-      "etats": 174,
-      "ms": 6,
+      "etats": 176,
+      "ms": 3,
       "valide": true
      }
     },
@@ -65,8 +65,8 @@
        "leap",
        "take"
       ],
-      "etats": 220,
-      "ms": 8,
+      "etats": 221,
+      "ms": 3,
       "valide": true
      },
      "cent": {
@@ -74,7 +74,7 @@
       "actions": "WWWWSSSEsSnWNssEwNNWnWWWSWwWSSSS",
       "kit": 1,
       "prouve": true,
-      "alertes": 1,
+      "alertes": 2,
       "sortie": "0,11",
       "hauteur": 2,
       "outils": [
@@ -84,8 +84,8 @@
        "leap",
        "take"
       ],
-      "etats": 298,
-      "ms": 7,
+      "etats": 301,
+      "ms": 5,
       "valide": true
      }
     },
@@ -93,39 +93,37 @@
      "kit": 2,
      "nom": "Grappin",
      "any": {
-      "tours": 20,
-      "actions": "SSSSSsSwSWSENeNnNNnN",
+      "tours": 13,
+      "actions": "W7W7sWENN5nEN",
       "kit": 2,
       "prouve": true,
-      "alertes": 2,
+      "alertes": 1,
       "sortie": "14,0",
       "hauteur": 2,
       "outils": [
-       "hook",
+       "zip",
        "leap",
-       "drop",
        "take"
       ],
-      "etats": 182,
-      "ms": 2,
+      "etats": 876,
+      "ms": 13,
       "valide": true
      },
      "cent": {
-      "tours": 26,
-      "actions": "SSSSSsSwWSSWNnwWWWWWswWSSS",
+      "tours": 20,
+      "actions": "7Ws8wWS6ssEwwWWWWWWS",
       "kit": 2,
       "prouve": true,
-      "alertes": 2,
+      "alertes": 1,
       "sortie": "0,11",
       "hauteur": 2,
       "outils": [
-       "hook",
+       "zip",
        "leap",
-       "drop",
        "take"
       ],
-      "etats": 167,
-      "ms": 2,
+      "etats": 381504,
+      "ms": 3406,
       "valide": true
      }
     },
@@ -147,8 +145,8 @@
        "leap",
        "take"
       ],
-      "etats": 220,
-      "ms": 2,
+      "etats": 221,
+      "ms": 10,
       "valide": true
      },
      "cent": {
@@ -156,7 +154,7 @@
       "actions": "WWWWSSSEsSnWNssEwNNWnWWWSWwWSSSS",
       "kit": 3,
       "prouve": true,
-      "alertes": 1,
+      "alertes": 2,
       "sortie": "0,11",
       "hauteur": 2,
       "outils": [
@@ -166,8 +164,8 @@
        "leap",
        "take"
       ],
-      "etats": 298,
-      "ms": 5,
+      "etats": 301,
+      "ms": 3,
       "valide": true
      }
     },
@@ -189,7 +187,7 @@
        "leap",
        "take"
       ],
-      "etats": 131,
+      "etats": 132,
       "ms": 2,
       "valide": true
      },
@@ -198,7 +196,7 @@
       "actions": "WWWWSSSEsSnWNssEwNNWnWWWSWwWSSSS",
       "kit": 4,
       "prouve": true,
-      "alertes": 1,
+      "alertes": 2,
       "sortie": "0,11",
       "hauteur": 2,
       "outils": [
@@ -208,7 +206,7 @@
        "leap",
        "take"
       ],
-      "etats": 177,
+      "etats": 178,
       "ms": 2,
       "valide": true
      }
@@ -218,29 +216,29 @@
     {
      "cle": "portes",
      "nom": "Par les portes — sans jamais quitter le sol",
-     "tours": 42,
-     "actions": "SSEESSSSSWwWSESWNWWWSSSWWSEENNNEEENNNNWWNN",
+     "tours": 41,
+     "actions": "SSEESSSSSSSSNsWNWWSSSWWSEENNNEEENNNNNWWNN",
      "kit": 0,
      "prouve": true,
-     "alertes": 0,
+     "alertes": 1,
      "sortie": "14,0",
      "hauteur": 0,
      "outils": [
       "close",
       "take"
      ],
-     "etats": 4710,
-     "ms": 89,
+     "etats": 2863,
+     "ms": 37,
      "valide": true
     },
     {
      "cle": "fenetres",
      "nom": "Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut",
-     "tours": 37,
-     "actions": "SSEESSSSSSS...sWNWWeSSSWWWSEwwWWWWWWS",
+     "tours": 35,
+     "actions": "SSEESSSSSSSSNsWNWWSSSWWWSEwwWWWWWWS",
      "kit": 0,
      "prouve": true,
-     "alertes": 0,
+     "alertes": 1,
      "sortie": "0,11",
      "hauteur": 1,
      "outils": [
@@ -249,8 +247,8 @@
       "take",
       "leap"
      ],
-     "etats": 30910,
-     "ms": 230,
+     "etats": 11928,
+     "ms": 161,
      "valide": true
     },
     {
@@ -270,15 +268,15 @@
       "leap",
       "take"
      ],
-     "etats": 128,
-     "ms": 2,
+     "etats": 129,
+     "ms": 1,
      "valide": true
     },
     {
      "cle": "fantome",
      "nom": "Fantôme — sans jamais être repéré",
      "tours": 30,
-     "actions": "WWWWSSSN..SEEsSSWWSsEwwWWWWWWS",
+     "actions": "WWWWSSSN..SsWSSESSWSEwwWWWWWWS",
      "kit": 0,
      "prouve": true,
      "alertes": 0,
@@ -288,10 +286,11 @@
       "climb",
       "drop",
       "leap",
+      "lamp",
       "take"
      ],
-     "etats": 1376,
-     "ms": 8,
+     "etats": 1147,
+     "ms": 20,
      "valide": true
     },
     {
@@ -311,8 +310,8 @@
       "leap",
       "take"
      ],
-     "etats": 128,
-     "ms": 4,
+     "etats": 129,
+     "ms": 2,
      "valide": true
     },
     {
@@ -332,8 +331,8 @@
       "leap",
       "take"
      ],
-     "etats": 128,
-     "ms": 1,
+     "etats": 129,
+     "ms": 2,
      "valide": true
     },
     {
@@ -353,8 +352,8 @@
       "take",
       "throw"
      ],
-     "etats": 2078,
-     "ms": 19,
+     "etats": 2059,
+     "ms": 45,
      "valide": true
     },
     {
@@ -369,43 +368,81 @@
     },
     {
      "cle": "grappin",
-     "nom": "Monte-en-l'air — au grappin",
-     "tours": 20,
-     "actions": "SSSSSsSwSWSENeNnNNnN",
+     "nom": "Monte-en-l'air — grimper d'un coup au grappin",
+     "tours": 13,
+     "actions": "W7W7sWNN5nEEN",
      "kit": 2,
      "prouve": true,
-     "alertes": 2,
+     "alertes": 1,
+     "sortie": "14,0",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "take",
+      "hook"
+     ],
+     "etats": 954,
+     "ms": 5,
+     "valide": true
+    },
+    {
+     "cle": "tyrolienne",
+     "nom": "Tyrolienne — se hisser de loin au grappin",
+     "tours": 13,
+     "actions": "W7W7sWENN5nEN",
+     "kit": 2,
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "14,0",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "take"
+     ],
+     "etats": 876,
+     "ms": 6,
+     "valide": true
+    },
+    {
+     "cle": "arrache",
+     "nom": "Pêcheur — arracher le butin de loin au grappin",
+     "tours": 14,
+     "actions": "SSSWW7W75nEEEN",
+     "kit": 2,
+     "prouve": true,
+     "alertes": 1,
      "sortie": "14,0",
      "hauteur": 2,
      "outils": [
       "hook",
-      "leap",
-      "drop",
-      "take"
+      "zip",
+      "grab",
+      "leap"
      ],
-     "etats": 182,
-     "ms": 1,
+     "etats": 2455,
+     "ms": 18,
      "valide": true
     },
     {
      "cle": "fumee",
      "nom": "Écran de fumée — un fumigène",
      "tours": 25,
-     "actions": "WWWWSSSEsSSWSsEwS4wWWWWWW",
+     "actions": "WWWSS3WSsWSSESsEwwWWWWWWS",
      "kit": 3,
      "prouve": true,
-     "alertes": 1,
+     "alertes": 0,
      "sortie": "0,11",
      "hauteur": 2,
      "outils": [
+      "smoke",
       "climb",
-      "takedown",
       "leap",
-      "take",
-      "smoke"
+      "take"
      ],
-     "etats": 1767,
-     "ms": 20,
+     "etats": 1603,
+     "ms": 13,
      "valide": true
     },
     {
@@ -425,7 +462,7 @@
       "take",
       "ko"
      ],
-     "etats": 355,
+     "etats": 375,
      "ms": 2,
      "valide": true
     },
@@ -447,7 +484,7 @@
       "take"
      ],
      "etats": 164,
-     "ms": 3,
+     "ms": 1,
      "valide": true
     }
    ],
@@ -466,8 +503,8 @@
      "leap",
      "take"
     ],
-    "etats": 128,
-    "ms": 12,
+    "etats": 129,
+    "ms": 9,
     "valide": true
    },
    "cent": {
@@ -475,7 +512,7 @@
     "actions": "WWWWSSSEsSnWNssEwNNWnWWWSWwWSSSS",
     "kit": 0,
     "prouve": true,
-    "alertes": 1,
+    "alertes": 2,
     "sortie": "0,11",
     "hauteur": 2,
     "outils": [
@@ -485,47 +522,45 @@
      "leap",
      "take"
     ],
-    "etats": 174,
-    "ms": 6,
+    "etats": 176,
+    "ms": 3,
     "valide": true
    },
    "anyToutKit": {
-    "tours": 20,
-    "actions": "SSSSSsSwSWSENeNnNNnN",
+    "tours": 13,
+    "actions": "W7W7sWENN5nEN",
     "kit": 2,
     "prouve": true,
-    "alertes": 2,
+    "alertes": 1,
     "sortie": "14,0",
     "hauteur": 2,
     "outils": [
-     "hook",
+     "zip",
      "leap",
-     "drop",
      "take"
     ],
-    "etats": 182,
-    "ms": 2,
+    "etats": 876,
+    "ms": 13,
     "valide": true
    },
    "centToutKit": {
-    "tours": 26,
-    "actions": "SSSSSsSwWSSWNnwWWWWWswWSSS",
+    "tours": 20,
+    "actions": "7Ws8wWS6ssEwwWWWWWWS",
     "kit": 2,
     "prouve": true,
-    "alertes": 2,
+    "alertes": 1,
     "sortie": "0,11",
     "hauteur": 2,
     "outils": [
-     "hook",
+     "zip",
      "leap",
-     "drop",
      "take"
     ],
-    "etats": 167,
-    "ms": 2,
+    "etats": 381504,
+    "ms": 3406,
     "valide": true
    },
-   "routesDistinctes": 9
+   "routesDistinctes": 11
   },
   {
    "id": 2,
@@ -536,8 +571,8 @@
      "kit": 0,
      "nom": "Mains nues",
      "any": {
-      "tours": 29,
-      "actions": "WWWWWWWWWWSSSEWSNnEEEEEEEEEEN",
+      "tours": 30,
+      "actions": "WWWWWWWWWWSSSEW.SNnEEEEEEEEEEN",
       "kit": 0,
       "prouve": true,
       "alertes": 1,
@@ -548,25 +583,27 @@
        "drop",
        "leap"
       ],
-      "etats": 374,
-      "ms": 31,
+      "etats": 422,
+      "ms": 27,
       "valide": true
      },
      "cent": {
-      "tours": 44,
-      "actions": "WWWWWWWWWWSSSEWSNEEESSSEEseeNWNNEEWWNNNNEENN",
+      "tours": 45,
+      "actions": "WWWSSWWWWWWWSSESWNEEESSSSSeeeNWNNEEWWNNNNEENN",
       "kit": 0,
       "prouve": true,
       "alertes": 1,
       "sortie": "15,0",
       "hauteur": 2,
       "outils": [
+       "lamp",
        "climb",
-       "drop",
-       "leap"
+       "takedown",
+       "leap",
+       "drop"
       ],
-      "etats": 569,
-      "ms": 44,
+      "etats": 2007,
+      "ms": 39,
       "valide": true
      }
     },
@@ -575,7 +612,7 @@
      "nom": "Cailloux",
      "any": {
       "tours": 28,
-      "actions": "WWWWSS<WWWWWWSSNnEEEEEEEEEEN",
+      "actions": "WWWWS<WWWWWWSSSNnEEEEEEEEEEN",
       "kit": 1,
       "prouve": true,
       "alertes": 1,
@@ -587,16 +624,16 @@
        "drop",
        "leap"
       ],
-      "etats": 2072,
-      "ms": 53,
+      "etats": 2299,
+      "ms": 25,
       "valide": true
      },
      "cent": {
       "tours": 43,
-      "actions": "vWWWWWWWWWWvSSSSNEEESSSSSeeeNWNNEEWWNNNEENN",
+      "actions": "WWWWW<WWWWSWSSSNEEESSSSSeeeNWNNEEWWNNNNEENN",
       "kit": 1,
       "prouve": true,
-      "alertes": 2,
+      "alertes": 0,
       "sortie": "15,0",
       "hauteur": 2,
       "outils": [
@@ -605,8 +642,8 @@
        "drop",
        "leap"
       ],
-      "etats": 14606,
-      "ms": 156,
+      "etats": 67987,
+      "ms": 615,
       "valide": true
      }
     },
@@ -614,36 +651,39 @@
      "kit": 2,
      "nom": "Grappin",
      "any": {
-      "tours": 22,
-      "actions": "WSSSwwWWSwWEEEeEEeENnN",
+      "tours": 16,
+      "actions": "7WwwWWSwW66eENnN",
       "kit": 2,
       "prouve": true,
       "alertes": 1,
       "sortie": "15,0",
       "hauteur": 2,
       "outils": [
-       "hook",
-       "leap"
+       "zip",
+       "leap",
+       "hook"
       ],
-      "etats": 117,
-      "ms": 3,
+      "etats": 2494,
+      "ms": 25,
       "valide": true
      },
      "cent": {
-      "tours": 28,
-      "actions": "WSSSwwWWSwWSSsEEEeeeNENNNNnN",
+      "tours": 23,
+      "actions": "SSSsWSSSWWwww5Wn66eENnN",
       "kit": 2,
       "prouve": true,
-      "alertes": 1,
+      "alertes": 2,
       "sortie": "15,0",
       "hauteur": 2,
       "outils": [
        "hook",
        "leap",
-       "drop"
+       "drop",
+       "climb",
+       "zip"
       ],
-      "etats": 158,
-      "ms": 2,
+      "etats": 20358,
+      "ms": 209,
       "valide": true
      }
     },
@@ -664,16 +704,16 @@
        "drop",
        "leap"
       ],
-      "etats": 2729,
-      "ms": 54,
+      "etats": 2726,
+      "ms": 52,
       "valide": true
      },
      "cent": {
       "tours": 43,
-      "actions": "WWWWWWW4WWW3SSSSNEEESSSSSeeeNWNNEEWWNNNEENN",
+      "actions": "WWWWWWWWWWSS3SSNEEESSSSSeeeNWNNEEWWNNNNEENN",
       "kit": 3,
       "prouve": true,
-      "alertes": 2,
+      "alertes": 1,
       "sortie": "15,0",
       "hauteur": 2,
       "outils": [
@@ -682,8 +722,8 @@
        "drop",
        "leap"
       ],
-      "etats": 11167,
-      "ms": 118,
+      "etats": 14360,
+      "ms": 136,
       "valide": true
      }
     },
@@ -705,24 +745,26 @@
        "leap"
       ],
       "etats": 294,
-      "ms": 3,
+      "ms": 11,
       "valide": true
      },
      "cent": {
       "tours": 44,
-      "actions": "WWWWWWWWWWSSSEWSNEEESSSEEseeNWNNEEWWNNNNEENN",
+      "actions": "WWWSSWWWWWWWSSSSNEEESSSSSeeeNWNNEEWWNNNNEENN",
       "kit": 4,
       "prouve": true,
       "alertes": 1,
       "sortie": "15,0",
       "hauteur": 2,
       "outils": [
+       "lamp",
        "climb",
+       "ko",
        "drop",
        "leap"
       ],
-      "etats": 1016,
-      "ms": 12,
+      "etats": 1847,
+      "ms": 14,
       "valide": true
      }
     }
@@ -731,45 +773,46 @@
     {
      "cle": "portes",
      "nom": "Par les portes — sans jamais quitter le sol",
-     "tours": 55,
-     "actions": "WWWWWWWWWWWWSvSWSSSSSSW<SSEEENNN.N.NENWSSSSSSWWWWSSSSSS",
+     "tours": 56,
+     "actions": "WWWWWWWWWWWWSWWSSSSSSSSSEEEENNNENWNNN>EWSSSSSSWWWWSSSSSS",
      "kit": 0,
      "prouve": true,
-     "alertes": 2,
+     "alertes": 1,
      "sortie": "0,16",
      "hauteur": 0,
      "outils": [
+      "lamp",
       "throw"
      ],
-     "etats": 35111,
-     "ms": 308,
+     "etats": 93917,
+     "ms": 1017,
      "valide": true
     },
     {
      "cle": "fenetres",
      "nom": "Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut",
-     "tours": 32,
-     "actions": "WWWWWWWWWWSWWEE^SSSNnEEEEEEEEEEN",
+     "tours": 31,
+     "actions": "WWWSSWWWWWWWSWE.SSNnEEEEEEEEEEN",
      "kit": 0,
      "prouve": true,
      "alertes": 0,
      "sortie": "15,0",
      "hauteur": 1,
      "outils": [
-      "throw",
+      "lamp",
       "climb",
       "drop",
       "leap"
      ],
-     "etats": 897,
-     "ms": 8,
+     "etats": 581,
+     "ms": 9,
      "valide": true
     },
     {
      "cle": "toits",
      "nom": "Par les hauteurs — en passant sur un mur ou un meuble haut",
-     "tours": 29,
-     "actions": "WWWWWWWWWWSSSEWSNnEEEEEEEEEEN",
+     "tours": 30,
+     "actions": "WWWWWWWWWWSSSEW.SNnEEEEEEEEEEN",
      "kit": 0,
      "prouve": true,
      "alertes": 1,
@@ -780,35 +823,35 @@
       "drop",
       "leap"
      ],
-     "etats": 374,
-     "ms": 6,
+     "etats": 422,
+     "ms": 10,
      "valide": true
     },
     {
      "cle": "fantome",
      "nom": "Fantôme — sans jamais être repéré",
-     "tours": 32,
-     "actions": "WWWWWWWWWWSWWEE^SSSNnEEEEEEEEEEN",
+     "tours": 31,
+     "actions": "WWWSSWWWWWWWSWE.SSNnEEEEEEEEEEN",
      "kit": 0,
      "prouve": true,
      "alertes": 0,
      "sortie": "15,0",
      "hauteur": 1,
      "outils": [
-      "throw",
+      "lamp",
       "climb",
       "drop",
       "leap"
      ],
-     "etats": 820,
-     "ms": 7,
+     "etats": 515,
+     "ms": 5,
      "valide": true
     },
     {
      "cle": "culot",
      "nom": "Culot — se faire voir et semer les gardes",
-     "tours": 29,
-     "actions": "WWWWWWWWWWSSSEWSNnEEEEEEEEEEN",
+     "tours": 30,
+     "actions": "WWWWWWWWWWSSSEW.SNnEEEEEEEEEEN",
      "kit": 0,
      "prouve": true,
      "alertes": 1,
@@ -819,8 +862,8 @@
       "drop",
       "leap"
      ],
-     "etats": 374,
-     "ms": 2,
+     "etats": 422,
+     "ms": 3,
      "valide": true
     },
     {
@@ -838,15 +881,15 @@
       "takedown",
       "leap"
      ],
-     "etats": 720,
-     "ms": 7,
+     "etats": 583,
+     "ms": 5,
      "valide": true
     },
     {
      "cle": "cailloux",
      "nom": "Diversion — un caillou bien lancé",
      "tours": 28,
-     "actions": "WWWWSS<WWWWWWSSNnEEEEEEEEEEN",
+     "actions": "WWWWS<WWWWWWSSSNnEEEEEEEEEEN",
      "kit": 1,
      "prouve": true,
      "alertes": 1,
@@ -858,8 +901,8 @@
       "drop",
       "leap"
      ],
-     "etats": 2175,
-     "ms": 12,
+     "etats": 2404,
+     "ms": 28,
      "valide": true
     },
     {
@@ -874,21 +917,51 @@
     },
     {
      "cle": "grappin",
-     "nom": "Monte-en-l'air — au grappin",
-     "tours": 22,
-     "actions": "WSSSwwWWSwWEEEeEEeENnN",
+     "nom": "Monte-en-l'air — grimper d'un coup au grappin",
+     "tours": 16,
+     "actions": "7WwwWWSwW66eENnN",
      "kit": 2,
      "prouve": true,
      "alertes": 1,
      "sortie": "15,0",
      "hauteur": 2,
      "outils": [
-      "hook",
-      "leap"
+      "zip",
+      "leap",
+      "hook"
      ],
-     "etats": 117,
-     "ms": 1,
+     "etats": 3291,
+     "ms": 26,
      "valide": true
+    },
+    {
+     "cle": "tyrolienne",
+     "nom": "Tyrolienne — se hisser de loin au grappin",
+     "tours": 16,
+     "actions": "7WwwWWSwW66eENnN",
+     "kit": 2,
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "15,0",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "hook"
+     ],
+     "etats": 2494,
+     "ms": 22,
+     "valide": true
+    },
+    {
+     "cle": "arrache",
+     "nom": "Pêcheur — arracher le butin de loin au grappin",
+     "tours": -1,
+     "actions": null,
+     "kit": 2,
+     "prouve": true,
+     "etats": 0,
+     "ms": 0
     },
     {
      "cle": "fumee",
@@ -906,8 +979,8 @@
       "drop",
       "leap"
      ],
-     "etats": 2729,
-     "ms": 16,
+     "etats": 2726,
+     "ms": 18,
      "valide": true
     },
     {
@@ -933,8 +1006,8 @@
     {
      "cle": "sortie",
      "nom": "Autre issue — ressortir ailleurs",
-     "tours": 33,
-     "actions": "WWWWWWWWWWSSSEWSWSSSSSSWWWWSSSSSS",
+     "tours": 34,
+     "actions": "WWWWWWWWWWSSSEW.SWSSSSSSWWWWSSSSSS",
      "kit": 0,
      "prouve": true,
      "alertes": 1,
@@ -944,14 +1017,14 @@
       "climb",
       "drop"
      ],
-     "etats": 382,
-     "ms": 5,
+     "etats": 433,
+     "ms": 4,
      "valide": true
     }
    ],
    "any": {
-    "tours": 29,
-    "actions": "WWWWWWWWWWSSSEWSNnEEEEEEEEEEN",
+    "tours": 30,
+    "actions": "WWWWWWWWWWSSSEW.SNnEEEEEEEEEEN",
     "kit": 0,
     "prouve": true,
     "alertes": 1,
@@ -962,58 +1035,63 @@
      "drop",
      "leap"
     ],
-    "etats": 374,
-    "ms": 31,
+    "etats": 422,
+    "ms": 27,
     "valide": true
    },
    "cent": {
-    "tours": 44,
-    "actions": "WWWWWWWWWWSSSEWSNEEESSSEEseeNWNNEEWWNNNNEENN",
+    "tours": 45,
+    "actions": "WWWSSWWWWWWWSSESWNEEESSSSSeeeNWNNEEWWNNNNEENN",
     "kit": 0,
     "prouve": true,
     "alertes": 1,
     "sortie": "15,0",
     "hauteur": 2,
     "outils": [
+     "lamp",
      "climb",
-     "drop",
-     "leap"
+     "takedown",
+     "leap",
+     "drop"
     ],
-    "etats": 569,
-    "ms": 44,
+    "etats": 2007,
+    "ms": 39,
     "valide": true
    },
    "anyToutKit": {
-    "tours": 22,
-    "actions": "WSSSwwWWSwWEEEeEEeENnN",
+    "tours": 16,
+    "actions": "7WwwWWSwW66eENnN",
     "kit": 2,
     "prouve": true,
     "alertes": 1,
     "sortie": "15,0",
     "hauteur": 2,
     "outils": [
-     "hook",
-     "leap"
+     "zip",
+     "leap",
+     "hook"
     ],
-    "etats": 117,
-    "ms": 3,
+    "etats": 2494,
+    "ms": 25,
     "valide": true
    },
    "centToutKit": {
-    "tours": 28,
-    "actions": "WSSSwwWWSwWSSsEEEeeeNENNNNnN",
+    "tours": 23,
+    "actions": "SSSsWSSSWWwww5Wn66eENnN",
     "kit": 2,
     "prouve": true,
-    "alertes": 1,
+    "alertes": 2,
     "sortie": "15,0",
     "hauteur": 2,
     "outils": [
      "hook",
      "leap",
-     "drop"
+     "drop",
+     "climb",
+     "zip"
     ],
-    "etats": 158,
-    "ms": 2,
+    "etats": 20358,
+    "ms": 209,
     "valide": true
    },
    "routesDistinctes": 9
@@ -1028,41 +1106,39 @@
      "nom": "Mains nues",
      "any": {
       "tours": 36,
-      "actions": "SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE",
+      "actions": "SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE",
       "kit": 0,
       "prouve": true,
-      "alertes": 2,
+      "alertes": 1,
       "sortie": "23,17",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
-       "takedown",
-       "take",
-       "body",
-       "push"
+       "drop",
+       "push",
+       "take"
       ],
-      "etats": 202235,
-      "ms": 3161,
+      "etats": 225595,
+      "ms": 3926,
       "valide": true
      },
      "cent": {
-      "tours": 45,
-      "actions": "SSSSSSEEEWNNNeEEEEEEEEEseSSEEEEEsSWSNNNnEEeSE",
+      "tours": 44,
+      "actions": "SSSSSSEEEWNNNeEEEEEEEEseESSEEEESSSSSNNnEEeSE",
       "kit": 0,
       "prouve": false,
-      "alertes": 4,
+      "alertes": 3,
       "sortie": "25,8",
       "hauteur": 2,
       "outils": [
        "climb",
        "drop",
        "take",
-       "leap",
-       "takedown"
+       "leap"
       ],
-      "etats": 2391227,
-      "ms": 54076,
+      "etats": 2346909,
+      "ms": 62331,
       "valide": true
      }
     },
@@ -1071,41 +1147,38 @@
      "nom": "Cailloux",
      "any": {
       "tours": 36,
-      "actions": "SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE",
+      "actions": "SSSSSSESSSEEeEEEeEEEEEESEESNNNnEEeSE",
       "kit": 1,
       "prouve": false,
-      "alertes": 2,
-      "sortie": "23,17",
+      "alertes": 1,
+      "sortie": "25,8",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
        "takedown",
-       "take",
-       "body",
-       "push"
+       "take"
       ],
-      "etats": 207499,
-      "ms": 3111,
+      "etats": 1732183,
+      "ms": 34575,
       "valide": true
      },
      "cent": {
-      "tours": 45,
-      "actions": "SSSSSSEEEWNNNeEEEEEEEEEseSSEEEEEsSWSNNNnEEeSE",
+      "tours": 44,
+      "actions": "SSSSSSEEEWNNNeEEEEEEEEseESSEEEESSSSSNNnEEeSE",
       "kit": 1,
       "prouve": false,
-      "alertes": 4,
+      "alertes": 3,
       "sortie": "25,8",
       "hauteur": 2,
       "outils": [
        "climb",
        "drop",
        "take",
-       "leap",
-       "takedown"
+       "leap"
       ],
-      "etats": 1594148,
-      "ms": 21834,
+      "etats": 1855527,
+      "ms": 34594,
       "valide": true
      }
     },
@@ -1113,41 +1186,44 @@
      "kit": 2,
      "nom": "Grappin",
      "any": {
-      "tours": 30,
-      "actions": "SSSSESsSSSeeEEeEEeEEEEESEEeENN",
+      "tours": 21,
+      "actions": "E7eSEEsE6eEwEseS7EEeE",
       "kit": 2,
-      "prouve": true,
-      "alertes": 1,
+      "prouve": false,
+      "alertes": 0,
       "sortie": "25,8",
       "hauteur": 2,
       "outils": [
-       "hook",
+       "zip",
        "leap",
+       "drop",
+       "hook",
        "takedown",
-       "take"
+       "body",
+       "grab"
       ],
-      "etats": 178436,
-      "ms": 2320,
+      "etats": 2637814,
+      "ms": 45119,
       "valide": true
      },
      "cent": {
-      "tours": 36,
-      "actions": "SSSE.esSNEEeENEEEsEeEESsSSEESwNnSEeE",
+      "tours": 24,
+      "actions": "E7esSEEE6eESS6sSSWNNNEeE",
       "kit": 2,
       "prouve": true,
-      "alertes": 4,
+      "alertes": 2,
       "sortie": "25,8",
       "hauteur": 2,
       "outils": [
-       "hook",
+       "zip",
        "leap",
        "take",
-       "drop",
        "takedown",
-       "body"
+       "hook",
+       "drop"
       ],
-      "etats": 709466,
-      "ms": 8150,
+      "etats": 543083,
+      "ms": 11428,
       "valide": true
      }
     },
@@ -1156,41 +1232,38 @@
      "nom": "Fumigènes",
      "any": {
       "tours": 36,
-      "actions": "SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE",
-      "kit": 3,
-      "prouve": false,
-      "alertes": 2,
-      "sortie": "23,17",
-      "hauteur": 2,
-      "outils": [
-       "climb",
-       "leap",
-       "takedown",
-       "take",
-       "body",
-       "push"
-      ],
-      "etats": 207499,
-      "ms": 3111,
-      "valide": true
-     },
-     "cent": {
-      "tours": 44,
-      "actions": "SEESSSSE3SSE2EEEEEENEESeSSEEEEEsSWSNNNnEEeSE",
+      "actions": "SSSSSSESSSEEeEEEeEEEEEESEESNNNnEEeSE",
       "kit": 3,
       "prouve": false,
       "alertes": 1,
       "sortie": "25,8",
       "hauteur": 2,
       "outils": [
-       "smoke",
-       "take",
        "climb",
        "leap",
-       "takedown"
+       "takedown",
+       "take"
       ],
-      "etats": 1537121,
-      "ms": 26641,
+      "etats": 1587374,
+      "ms": 40537,
+      "valide": true
+     },
+     "cent": {
+      "tours": 44,
+      "actions": "SSSSSSEEEWNNNeEEEEEEEEseESSEEEESSSSSNNnEEeSE",
+      "kit": 3,
+      "prouve": false,
+      "alertes": 3,
+      "sortie": "25,8",
+      "hauteur": 2,
+      "outils": [
+       "climb",
+       "drop",
+       "take",
+       "leap"
+      ],
+      "etats": 1595828,
+      "ms": 34963,
       "valide": true
      }
     },
@@ -1199,41 +1272,39 @@
      "nom": "Fiole",
      "any": {
       "tours": 36,
-      "actions": "SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE",
+      "actions": "SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE",
       "kit": 4,
       "prouve": true,
-      "alertes": 2,
+      "alertes": 1,
       "sortie": "23,17",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
-       "takedown",
-       "take",
-       "body",
-       "push"
+       "drop",
+       "push",
+       "take"
       ],
-      "etats": 247654,
-      "ms": 2625,
+      "etats": 269738,
+      "ms": 3841,
       "valide": true
      },
      "cent": {
-      "tours": 45,
-      "actions": "SSSSSSEEEWNNNeEEEEEEEEEseSSEEEEEsSWSNNNnEEeSE",
+      "tours": 44,
+      "actions": "SSSSSSEEEWNNNeEEEEEEEEseESSEEEESSSSSNNnEEeSE",
       "kit": 4,
       "prouve": false,
-      "alertes": 4,
+      "alertes": 3,
       "sortie": "25,8",
       "hauteur": 2,
       "outils": [
        "climb",
        "drop",
        "take",
-       "leap",
-       "takedown"
+       "leap"
       ],
-      "etats": 1381760,
-      "ms": 18819,
+      "etats": 1352710,
+      "ms": 21576,
       "valide": true
      }
     }
@@ -1242,118 +1313,113 @@
     {
      "cle": "portes",
      "nom": "Par les portes — sans jamais quitter le sol",
-     "tours": 53,
-     "actions": "SEESSSSnEE..SE..SEEEEENNEEESESSEEESESSSSNNNNNEEESSSEE",
+     "tours": 59,
+     "actions": "SEESSSSESN.ESESEENEEENEEESESSEEESENNNSSS..SSSSNNNNNEEESSSEE",
      "kit": 0,
-     "prouve": true,
-     "alertes": 1,
+     "prouve": false,
+     "alertes": 2,
      "sortie": "25,8",
      "hauteur": 0,
      "outils": [
-      "close",
-      "take",
-      "push"
+      "push",
+      "take"
      ],
-     "etats": 20637,
-     "ms": 229,
+     "etats": 746377,
+     "ms": 11128,
      "valide": true
     },
     {
      "cle": "fenetres",
      "nom": "Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut",
-     "tours": 52,
-     "actions": "SEESSSSSSWEESEEENNENEEEEEESsEEEEEwSESSSSNNNNneESSSEE",
+     "tours": 47,
+     "actions": "EEEEEEEEEEEEEEEEEEE.EWSSSsWSsS.SSSSNNNNneEEESSS",
      "kit": 0,
      "prouve": false,
-     "alertes": 2,
+     "alertes": 1,
      "sortie": "25,8",
      "hauteur": 1,
      "outils": [
       "climb",
+      "leap",
       "drop",
       "take",
-      "leap",
-      "close",
       "push"
      ],
-     "etats": 863688,
-     "ms": 14079,
+     "etats": 710288,
+     "ms": 14672,
      "valide": true
     },
     {
      "cle": "toits",
      "nom": "Par les hauteurs — en passant sur un mur ou un meuble haut",
      "tours": 36,
-     "actions": "SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE",
+     "actions": "SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE",
      "kit": 0,
      "prouve": true,
-     "alertes": 2,
+     "alertes": 1,
      "sortie": "23,17",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "takedown",
-      "take",
-      "body",
-      "push"
+      "drop",
+      "push",
+      "take"
      ],
-     "etats": 207499,
-     "ms": 3111,
+     "etats": 231065,
+     "ms": 4106,
      "valide": true
     },
     {
      "cle": "fantome",
      "nom": "Fantôme — sans jamais être repéré",
-     "tours": 48,
-     "actions": "SSESSSSENNNeEEEEW.EEEEEEssSEEEEEwE.SSSSSNNnEEeSE",
+     "tours": 41,
+     "actions": "EEEEEEEEEEEEEEEEEESSESsSSWNSSWESSSSNNEEeE",
      "kit": 0,
-     "prouve": false,
+     "prouve": true,
      "alertes": 0,
      "sortie": "25,8",
      "hauteur": 2,
      "outils": [
-      "lamp",
       "climb",
       "leap",
-      "close",
       "drop",
+      "push",
       "take"
      ],
-     "etats": 835999,
-     "ms": 19130,
+     "etats": 42004,
+     "ms": 977,
      "valide": true
     },
     {
      "cle": "culot",
      "nom": "Culot — se faire voir et semer les gardes",
      "tours": 36,
-     "actions": "SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE",
+     "actions": "SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE",
      "kit": 0,
      "prouve": true,
-     "alertes": 2,
+     "alertes": 1,
      "sortie": "23,17",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "takedown",
-      "take",
-      "body",
-      "push"
+      "drop",
+      "push",
+      "take"
      ],
-     "etats": 202269,
-     "ms": 4094,
+     "etats": 225751,
+     "ms": 4049,
      "valide": true
     },
     {
      "cle": "chute",
      "nom": "Chute libre — assommer un garde en lui tombant dessus",
      "tours": 36,
-     "actions": "SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE",
+     "actions": "SSSSSSESSSEEeEEEeEEEEEESESEnEEESSsSE",
      "kit": 0,
      "prouve": true,
-     "alertes": 2,
+     "alertes": 1,
      "sortie": "23,17",
      "hauteur": 2,
      "outils": [
@@ -1364,92 +1430,138 @@
       "body",
       "push"
      ],
-     "etats": 202235,
-     "ms": 4202,
+     "etats": 225839,
+     "ms": 3911,
      "valide": true
     },
     {
      "cle": "cailloux",
      "nom": "Diversion — un caillou bien lancé",
      "tours": 37,
-     "actions": "SSSSSSESSSEEeEEEeEEEEEES^EESNNNnEEeSE",
+     "actions": "SSSSSSESSSEEeEEEeEEEEEESEESNNNnEES<eE",
      "kit": 1,
      "prouve": false,
-     "alertes": 2,
+     "alertes": 1,
      "sortie": "25,8",
-     "hauteur": 2,
-     "outils": [
-      "climb",
-      "leap",
-      "throw",
-      "takedown",
-      "take"
-     ],
-     "etats": 1017396,
-     "ms": 16773,
-     "valide": true
-    },
-    {
-     "cle": "caisse",
-     "nom": "Déménageur — en poussant une caisse",
-     "tours": 36,
-     "actions": "SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE",
-     "kit": 0,
-     "prouve": true,
-     "alertes": 2,
-     "sortie": "23,17",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
       "takedown",
       "take",
-      "body",
-      "push"
+      "throw"
      ],
-     "etats": 202238,
-     "ms": 2953,
+     "etats": 1011564,
+     "ms": 21143,
+     "valide": true
+    },
+    {
+     "cle": "caisse",
+     "nom": "Déménageur — en poussant une caisse",
+     "tours": 36,
+     "actions": "SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE",
+     "kit": 0,
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "23,17",
+     "hauteur": 2,
+     "outils": [
+      "climb",
+      "leap",
+      "drop",
+      "push",
+      "take"
+     ],
+     "etats": 225597,
+     "ms": 3726,
      "valide": true
     },
     {
      "cle": "grappin",
-     "nom": "Monte-en-l'air — au grappin",
-     "tours": 30,
-     "actions": "SSSSESsSSSeeEEeEEeEEEEESEEeENN",
+     "nom": "Monte-en-l'air — grimper d'un coup au grappin",
+     "tours": 23,
+     "actions": "E7es7seEEeEE6NEESwEeENN",
      "kit": 2,
-     "prouve": true,
+     "prouve": false,
      "alertes": 1,
      "sortie": "25,8",
      "hauteur": 2,
      "outils": [
-      "hook",
+      "zip",
       "leap",
+      "hook",
       "takedown",
-      "take"
+      "take",
+      "body"
      ],
-     "etats": 180488,
-     "ms": 2240,
+     "etats": 1625128,
+     "ms": 28651,
+     "valide": true
+    },
+    {
+     "cle": "tyrolienne",
+     "nom": "Tyrolienne — se hisser de loin au grappin",
+     "tours": 23,
+     "actions": "E7es7seEEeEE6NEESwEeENN",
+     "kit": 2,
+     "prouve": false,
+     "alertes": 1,
+     "sortie": "25,8",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "hook",
+      "takedown",
+      "take",
+      "body"
+     ],
+     "etats": 1623794,
+     "ms": 28457,
+     "valide": true
+    },
+    {
+     "cle": "arrache",
+     "nom": "Pêcheur — arracher le butin de loin au grappin",
+     "tours": 24,
+     "actions": "E7S6eEEESEeSEEEesSS7EEeE",
+     "kit": 2,
+     "prouve": false,
+     "alertes": 0,
+     "sortie": "25,8",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "hook",
+      "takedown",
+      "climb",
+      "drop",
+      "grab"
+     ],
+     "etats": 1827857,
+     "ms": 34058,
      "valide": true
     },
     {
      "cle": "fumee",
      "nom": "Écran de fumée — un fumigène",
      "tours": 37,
-     "actions": "SSSSSSESSSEEeEEEeEEEEEE4SEESNNNnEEeSE",
+     "actions": "SSSSSSESSSEEeEEEeEEEEEESEESNNNnEES4eE",
      "kit": 3,
      "prouve": false,
-     "alertes": 2,
+     "alertes": 1,
      "sortie": "25,8",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "smoke",
       "takedown",
-      "take"
+      "take",
+      "smoke"
      ],
-     "etats": 1014287,
-     "ms": 24646,
+     "etats": 1023641,
+     "ms": 31663,
      "valide": true
     },
     {
@@ -1459,7 +1571,7 @@
      "actions": "SSSSSSESSSEEeEEEeEEEEEESSENEnEEESSsSE",
      "kit": 4,
      "prouve": true,
-     "alertes": 3,
+     "alertes": 2,
      "sortie": "23,17",
      "hauteur": 2,
      "outils": [
@@ -1471,110 +1583,110 @@
       "body",
       "push"
      ],
-     "etats": 622556,
-     "ms": 12060,
+     "etats": 673419,
+     "ms": 12639,
      "valide": true
     },
     {
      "cle": "sortie",
      "nom": "Autre issue — ressortir ailleurs",
-     "tours": 37,
-     "actions": "SSSSSSESSSEEeEEEeEEEEEEESSESEEENNNNeE",
+     "tours": 36,
+     "actions": "SSSSSSESSSEEeEEEeEEEEEESEESNNNnEEeSE",
      "kit": 0,
      "prouve": true,
-     "alertes": 2,
+     "alertes": 1,
      "sortie": "25,8",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
       "takedown",
-      "take",
-      "push"
+      "take"
      ],
-     "etats": 472523,
-     "ms": 7575,
+     "etats": 305703,
+     "ms": 5129,
      "valide": true
     }
    ],
    "any": {
     "tours": 36,
-    "actions": "SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE",
+    "actions": "SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE",
     "kit": 0,
     "prouve": true,
-    "alertes": 2,
+    "alertes": 1,
     "sortie": "23,17",
     "hauteur": 2,
     "outils": [
      "climb",
      "leap",
-     "takedown",
-     "take",
-     "body",
-     "push"
+     "drop",
+     "push",
+     "take"
     ],
-    "etats": 202235,
-    "ms": 3161,
+    "etats": 225595,
+    "ms": 3926,
     "valide": true
    },
    "cent": {
-    "tours": 45,
-    "actions": "SSSSSSEEEWNNNeEEEEEEEEEseSSEEEEEsSWSNNNnEEeSE",
+    "tours": 44,
+    "actions": "SSSSSSEEEWNNNeEEEEEEEEseESSEEEESSSSSNNnEEeSE",
     "kit": 0,
     "prouve": false,
-    "alertes": 4,
+    "alertes": 3,
     "sortie": "25,8",
     "hauteur": 2,
     "outils": [
      "climb",
      "drop",
      "take",
-     "leap",
-     "takedown"
+     "leap"
     ],
-    "etats": 2391227,
-    "ms": 54076,
+    "etats": 2346909,
+    "ms": 62331,
     "valide": true
    },
    "anyToutKit": {
-    "tours": 30,
-    "actions": "SSSSESsSSSeeEEeEEeEEEEESEEeENN",
+    "tours": 21,
+    "actions": "E7eSEEsE6eEwEseS7EEeE",
     "kit": 2,
-    "prouve": true,
-    "alertes": 1,
+    "prouve": false,
+    "alertes": 0,
     "sortie": "25,8",
     "hauteur": 2,
     "outils": [
-     "hook",
+     "zip",
      "leap",
+     "drop",
+     "hook",
      "takedown",
-     "take"
+     "body",
+     "grab"
     ],
-    "etats": 178436,
-    "ms": 2320,
+    "etats": 2637814,
+    "ms": 45119,
     "valide": true
    },
    "centToutKit": {
-    "tours": 36,
-    "actions": "SSSE.esSNEEeENEEEsEeEESsSSEESwNnSEeE",
+    "tours": 24,
+    "actions": "E7esSEEE6eESS6sSSWNNNEeE",
     "kit": 2,
     "prouve": true,
-    "alertes": 4,
+    "alertes": 2,
     "sortie": "25,8",
     "hauteur": 2,
     "outils": [
-     "hook",
+     "zip",
      "leap",
      "take",
-     "drop",
      "takedown",
-     "body"
+     "hook",
+     "drop"
     ],
-    "etats": 709466,
-    "ms": 8150,
+    "etats": 543083,
+    "ms": 11428,
     "valide": true
    },
-   "routesDistinctes": 9
+   "routesDistinctes": 11
   },
   {
    "id": 4,
@@ -1585,45 +1697,44 @@
      "kit": 0,
      "nom": "Mains nues",
      "any": {
-      "tours": 35,
-      "actions": "EESSSEEEESEEEennENnENEnEnNEsEEEeENN",
+      "tours": 30,
+      "actions": "SSEESEEEESEEEennENN6e5nNE5EeEN",
       "kit": 0,
       "prouve": true,
-      "alertes": 0,
+      "alertes": 3,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
        "hook",
+       "drop",
+       "zip",
        "takedown",
-       "take",
-       "body"
+       "take"
       ],
-      "etats": 115952,
-      "ms": 1396,
+      "etats": 60158,
+      "ms": 777,
       "valide": true
      },
      "cent": {
-      "tours": 47,
-      "actions": "EESSSSEEEwENNNESEEENEEENNEenNNWnNEWwNENEEEEEeEN",
+      "tours": 39,
+      "actions": "SSESEEEENNENSEEENEEEENNE65nNWNWwNe6eENN",
       "kit": 0,
       "prouve": false,
-      "alertes": 2,
+      "alertes": 7,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
-       "lamp",
-       "close",
        "hook",
        "drop",
-       "leap",
+       "zip",
        "takedown",
        "take",
-       "climb"
+       "leap"
       ],
-      "etats": 2204233,
-      "ms": 44327,
+      "etats": 2513493,
+      "ms": 50538,
       "valide": true
      }
     },
@@ -1631,45 +1742,44 @@
      "kit": 1,
      "nom": "Cailloux",
      "any": {
-      "tours": 35,
-      "actions": "EESSSEEEESEEEennENnENEnEnNEsEEEeENN",
+      "tours": 30,
+      "actions": "SSEESEEEESEEEennENN6e5nNE5EeEN",
       "kit": 1,
       "prouve": false,
-      "alertes": 0,
+      "alertes": 3,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
        "hook",
+       "drop",
+       "zip",
        "takedown",
-       "take",
-       "body"
+       "take"
       ],
-      "etats": 121956,
-      "ms": 1893,
+      "etats": 65259,
+      "ms": 968,
       "valide": true
      },
      "cent": {
-      "tours": 47,
-      "actions": "EESSSSEEEwENNNESEEENEEENNEenNNWnNEWwNENEEEEEeEN",
+      "tours": 39,
+      "actions": "SSESEEEENNENSEEENEEEENNE65nNWNWwNe6eENN",
       "kit": 1,
       "prouve": false,
-      "alertes": 2,
+      "alertes": 7,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
-       "lamp",
-       "close",
        "hook",
        "drop",
-       "leap",
+       "zip",
        "takedown",
        "take",
-       "climb"
+       "leap"
       ],
-      "etats": 2204233,
-      "ms": 44327,
+      "etats": 2513493,
+      "ms": 50538,
       "valide": true
      }
     },
@@ -1677,43 +1787,43 @@
      "kit": 2,
      "nom": "Grappin",
      "any": {
-      "tours": 27,
-      "actions": "EEEeNEEEEeEnNEnEnNEsEENEeEN",
+      "tours": 18,
+      "actions": "66E6wNN6e5nN5EEeEN",
       "kit": 2,
       "prouve": true,
-      "alertes": 3,
+      "alertes": 5,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
-       "hook",
+       "zip",
+       "drop",
        "leap",
+       "hook",
        "takedown",
-       "take",
-       "body"
+       "take"
       ],
-      "etats": 353271,
-      "ms": 3292,
+      "etats": 666766,
+      "ms": 9477,
       "valide": true
      },
      "cent": {
-      "tours": 34,
-      "actions": "EEEeNENEeEwwEenNNWnNEWwNENEEEEEeEN",
+      "tours": 25,
+      "actions": "6e6e6wENNEe5nWNENW8e6eENN",
       "kit": 2,
-      "prouve": true,
+      "prouve": false,
       "alertes": 3,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
-       "hook",
+       "zip",
        "leap",
+       "hook",
        "drop",
        "takedown",
-       "body",
-       "take",
-       "climb"
+       "take"
       ],
-      "etats": 370301,
-      "ms": 3836,
+      "etats": 1946624,
+      "ms": 30460,
       "valide": true
      }
     },
@@ -1721,45 +1831,44 @@
      "kit": 3,
      "nom": "Fumigènes",
      "any": {
-      "tours": 35,
-      "actions": "EESSSEEEESEEEennENnENEnEnENwEeENNNN",
+      "tours": 30,
+      "actions": "SSEESEEEESEEEennENN6e5nNE5EeEN",
       "kit": 3,
       "prouve": false,
-      "alertes": 0,
+      "alertes": 3,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
        "hook",
+       "drop",
+       "zip",
        "takedown",
-       "take",
-       "body"
+       "take"
       ],
-      "etats": 3027037,
-      "ms": 42294,
+      "etats": 65259,
+      "ms": 968,
       "valide": true
      },
      "cent": {
-      "tours": 47,
-      "actions": "EESSSSEEEwENNNESEEENEEENNEenNNWnNEWwNENEEEEEeEN",
+      "tours": 39,
+      "actions": "SSESEEEENNENSEEENEEEENNE65nNWNWwNe6eENN",
       "kit": 3,
       "prouve": false,
-      "alertes": 2,
+      "alertes": 7,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
-       "lamp",
-       "close",
        "hook",
        "drop",
-       "leap",
+       "zip",
        "takedown",
        "take",
-       "climb"
+       "leap"
       ],
-      "etats": 1732247,
-      "ms": 24322,
+      "etats": 2513493,
+      "ms": 50538,
       "valide": true
      }
     },
@@ -1767,45 +1876,44 @@
      "kit": 4,
      "nom": "Fiole",
      "any": {
-      "tours": 35,
-      "actions": "EESSSEEEESEEEennENnENEnEnNEsEEEeENN",
+      "tours": 30,
+      "actions": "SSEESEEEESEEEennENN6e5nNE5EeEN",
       "kit": 4,
       "prouve": true,
-      "alertes": 0,
+      "alertes": 3,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
        "hook",
+       "drop",
+       "zip",
        "takedown",
-       "take",
-       "body"
+       "take"
       ],
-      "etats": 152930,
-      "ms": 1595,
+      "etats": 64968,
+      "ms": 651,
       "valide": true
      },
      "cent": {
-      "tours": 47,
-      "actions": "EESSSSEEEwENNNESEEENEEENNEenNNWnNEWwNENEEEEEeEN",
+      "tours": 39,
+      "actions": "SSESEEEENNENSEEENEEEENNE65nNWNWwNe6eENN",
       "kit": 4,
       "prouve": false,
-      "alertes": 2,
+      "alertes": 7,
       "sortie": "20,2",
       "hauteur": 2,
       "outils": [
-       "lamp",
-       "close",
        "hook",
        "drop",
-       "leap",
+       "zip",
        "takedown",
        "take",
-       "climb"
+       "leap"
       ],
-      "etats": 1137564,
-      "ms": 11922,
+      "etats": 1850236,
+      "ms": 21434,
       "valide": true
      }
     }
@@ -1814,28 +1922,30 @@
     {
      "cle": "portes",
      "nom": "Par les portes — sans jamais quitter le sol",
-     "tours": 81,
-     "actions": "SSSEEEEEEENNEENEENNEE.....NWE.NN.EEEENN.WNNSESSWWWWSSWWEWWSW.EESSWWSWWWWSSWWWWNNN",
+     "tours": 84,
+     "actions": "SSSEESEEEEENNEEEEENWNNsSNNNES.E.WNEEEEENNNSW5ESS..WWWWSSWNSSWSSnWWSWWWNWS..SSWWWWNNN",
      "kit": 0,
      "prouve": false,
-     "alertes": 2,
+     "alertes": 6,
      "sortie": "0,14",
      "hauteur": 0,
      "outils": [
-      "take"
+      "lamp",
+      "close",
+      "grab"
      ],
-     "etats": 766351,
-     "ms": 10724,
+     "etats": 1220359,
+     "ms": 25069,
      "valide": true
     },
     {
      "cle": "fenetres",
      "nom": "Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut",
-     "tours": 53,
-     "actions": "SSSEEEEEEENNEENEENNNNNWEESS.E.NNEEEENNEWWNNSEEeENNNNN",
+     "tours": 51,
+     "actions": "SSSEEEEEEENNEEEE..NNNEENNNEESES.ENNNNNN.WSSEeENNNNN",
      "kit": 0,
      "prouve": false,
-     "alertes": 2,
+     "alertes": 4,
      "sortie": "20,2",
      "hauteur": 1,
      "outils": [
@@ -1844,37 +1954,38 @@
       "take",
       "leap"
      ],
-     "etats": 1037763,
-     "ms": 19792,
+     "etats": 1037735,
+     "ms": 20899,
      "valide": true
     },
     {
      "cle": "toits",
      "nom": "Par les hauteurs — en passant sur un mur ou un meuble haut",
-     "tours": 35,
-     "actions": "EESSSEEEESEEEennENnENEnEnNEsEEEeENN",
+     "tours": 30,
+     "actions": "SSEESEEEESEEEennENN6e5nNE5EeEN",
      "kit": 0,
      "prouve": true,
-     "alertes": 0,
+     "alertes": 3,
      "sortie": "20,2",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
       "hook",
+      "drop",
+      "zip",
       "takedown",
-      "take",
-      "body"
+      "take"
      ],
-     "etats": 121956,
-     "ms": 1893,
+     "etats": 65259,
+     "ms": 968,
      "valide": true
     },
     {
      "cle": "fantome",
      "nom": "Fantôme — sans jamais être repéré",
-     "tours": 35,
-     "actions": "EESSSEEEESEEEennENnENEnEnNEsEEEeENN",
+     "tours": 32,
+     "actions": "SSEESEEEESEEEennE6EN5EWnENw5EeEN",
      "kit": 0,
      "prouve": true,
      "alertes": 0,
@@ -1883,79 +1994,72 @@
      "outils": [
       "climb",
       "leap",
+      "zip",
+      "drop",
       "hook",
       "takedown",
       "take",
       "body"
      ],
-     "etats": 14067,
-     "ms": 398,
+     "etats": 43886,
+     "ms": 788,
      "valide": true
     },
     {
      "cle": "culot",
      "nom": "Culot — se faire voir et semer les gardes",
-     "tours": 36,
-     "actions": "EESSSEEEESEEEennnENnENEnEnNEsEEEeENN",
+     "tours": 30,
+     "actions": "SSEESEEEESEEEennENN6e5nNE5EeEN",
      "kit": 0,
      "prouve": true,
-     "alertes": 1,
+     "alertes": 3,
      "sortie": "20,2",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "close",
       "hook",
+      "drop",
+      "zip",
       "takedown",
-      "take",
-      "body"
+      "take"
      ],
-     "etats": 261676,
-     "ms": 3886,
+     "etats": 60166,
+     "ms": 646,
      "valide": true
     },
     {
      "cle": "chute",
      "nom": "Chute libre — assommer un garde en lui tombant dessus",
-     "tours": 35,
-     "actions": "EESSSEEEESEEEennENnENEnEnNEsEEEeENN",
+     "tours": 30,
+     "actions": "SSEESEEEESEEEennENN6e5nNE5EeEN",
      "kit": 0,
      "prouve": true,
-     "alertes": 0,
+     "alertes": 3,
      "sortie": "20,2",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
       "hook",
+      "drop",
+      "zip",
       "takedown",
-      "take",
-      "body"
+      "take"
      ],
-     "etats": 115952,
-     "ms": 1649,
+     "etats": 60158,
+     "ms": 811,
      "valide": true
     },
     {
      "cle": "cailloux",
      "nom": "Diversion — un caillou bien lancé",
-     "tours": 40,
-     "actions": "NNNEENNNNEESEEEeEEENNNNNE>sSeNESEeENNNNN",
+     "tours": -1,
+     "actions": null,
      "kit": 1,
      "prouve": false,
-     "alertes": 2,
-     "sortie": "20,2",
-     "hauteur": 2,
-     "outils": [
-      "climb",
-      "leap",
-      "throw",
-      "take"
-     ],
-     "etats": 1884673,
-     "ms": 24437,
-     "valide": true
+     "etats": 1900015,
+     "ms": 35134
     },
     {
      "cle": "caisse",
@@ -1964,176 +2068,209 @@
      "actions": null,
      "kit": 0,
      "prouve": false,
-     "etats": 1900011,
-     "ms": 27426
+     "etats": 1900014,
+     "ms": 34278
     },
     {
      "cle": "grappin",
-     "nom": "Monte-en-l'air — au grappin",
-     "tours": 27,
-     "actions": "EEEeNEEEEeEnNEnEnNEsEENEeEN",
+     "nom": "Monte-en-l'air — grimper d'un coup au grappin",
+     "tours": 18,
+     "actions": "66E6w6eNN5nN5EEeEN",
      "kit": 2,
-     "prouve": true,
+     "prouve": false,
      "alertes": 3,
      "sortie": "20,2",
      "hauteur": 2,
      "outils": [
-      "hook",
+      "zip",
+      "drop",
       "leap",
+      "hook",
       "takedown",
-      "take",
-      "body"
+      "take"
      ],
-     "etats": 353513,
-     "ms": 4504,
+     "etats": 815572,
+     "ms": 13420,
      "valide": true
     },
     {
-     "cle": "fumee",
-     "nom": "Écran de fumée — un fumigène",
-     "tours": 36,
-     "actions": "EESSSEEEESEEEennENnENEnEnENEENN4eENN",
-     "kit": 3,
-     "prouve": false,
-     "alertes": 0,
+     "cle": "tyrolienne",
+     "nom": "Tyrolienne — se hisser de loin au grappin",
+     "tours": 18,
+     "actions": "66E6wNN6e5nN5EEeEN",
+     "kit": 2,
+     "prouve": true,
+     "alertes": 5,
      "sortie": "20,2",
      "hauteur": 2,
      "outils": [
-      "climb",
+      "zip",
+      "drop",
       "leap",
       "hook",
       "takedown",
-      "take",
-      "smoke"
+      "take"
      ],
-     "etats": 1653023,
-     "ms": 31110,
+     "etats": 666766,
+     "ms": 11285,
      "valide": true
     },
     {
-     "cle": "fiole",
-     "nom": "Marchand de sable — la fiole",
-     "tours": 36,
-     "actions": "EESSSEEEESEEEennENnENEeNENnNEENNeENN",
-     "kit": 4,
+     "cle": "arrache",
+     "nom": "Pêcheur — arracher le butin de loin au grappin",
+     "tours": 18,
+     "actions": "66E6wNEnEe555EEeEN",
+     "kit": 2,
      "prouve": true,
      "alertes": 4,
      "sortie": "20,2",
      "hauteur": 2,
      "outils": [
-      "climb",
+      "zip",
+      "drop",
       "leap",
       "hook",
-      "drop",
+      "grab"
+     ],
+     "etats": 677405,
+     "ms": 10053,
+     "valide": true
+    },
+    {
+     "cle": "fumee",
+     "nom": "Écran de fumée — un fumigène",
+     "tours": -1,
+     "actions": null,
+     "kit": 3,
+     "prouve": false,
+     "etats": 1900016,
+     "ms": 44143
+    },
+    {
+     "cle": "fiole",
+     "nom": "Marchand de sable — la fiole",
+     "tours": 31,
+     "actions": "SSEESEEEESEEEennE6eNN5nENE5EeEN",
+     "kit": 4,
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "20,2",
+     "hauteur": 2,
+     "outils": [
+      "climb",
+      "leap",
+      "zip",
+      "hook",
+      "takedown",
       "ko",
       "take"
      ],
-     "etats": 483108,
-     "ms": 6689,
+     "etats": 468255,
+     "ms": 5338,
      "valide": true
     },
     {
      "cle": "sortie",
      "nom": "Autre issue — ressortir ailleurs",
-     "tours": 43,
-     "actions": "EESSSEEEESEEEennENnENEnEnENSSsSSeSsSSSSSEEE",
+     "tours": 37,
+     "actions": "SSEESEEEESEEEennE6EN5E5sSSeSsSSSSSEEE",
      "kit": 0,
      "prouve": false,
-     "alertes": 0,
+     "alertes": 2,
      "sortie": "20,20",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
+      "zip",
+      "drop",
       "hook",
-      "takedown",
-      "take"
+      "grab"
      ],
-     "etats": 706532,
-     "ms": 10140,
+     "etats": 789318,
+     "ms": 9309,
      "valide": true
     }
    ],
    "any": {
-    "tours": 35,
-    "actions": "EESSSEEEESEEEennENnENEnEnNEsEEEeENN",
+    "tours": 30,
+    "actions": "SSEESEEEESEEEennENN6e5nNE5EeEN",
     "kit": 0,
     "prouve": true,
-    "alertes": 0,
+    "alertes": 3,
     "sortie": "20,2",
     "hauteur": 2,
     "outils": [
      "climb",
      "leap",
      "hook",
+     "drop",
+     "zip",
      "takedown",
-     "take",
-     "body"
+     "take"
     ],
-    "etats": 115952,
-    "ms": 1396,
+    "etats": 60158,
+    "ms": 777,
     "valide": true
    },
    "cent": {
-    "tours": 47,
-    "actions": "EESSSSEEEwENNNESEEENEEENNEenNNWnNEWwNENEEEEEeEN",
+    "tours": 39,
+    "actions": "SSESEEEENNENSEEENEEEENNE65nNWNWwNe6eENN",
     "kit": 0,
     "prouve": false,
-    "alertes": 2,
+    "alertes": 7,
     "sortie": "20,2",
     "hauteur": 2,
     "outils": [
-     "lamp",
-     "close",
      "hook",
      "drop",
-     "leap",
+     "zip",
      "takedown",
      "take",
-     "climb"
+     "leap"
     ],
-    "etats": 2204233,
-    "ms": 44327,
+    "etats": 2513493,
+    "ms": 50538,
     "valide": true
    },
    "anyToutKit": {
-    "tours": 27,
-    "actions": "EEEeNEEEEeEnNEnEnNEsEENEeEN",
+    "tours": 18,
+    "actions": "66E6wNN6e5nN5EEeEN",
     "kit": 2,
     "prouve": true,
-    "alertes": 3,
+    "alertes": 5,
     "sortie": "20,2",
     "hauteur": 2,
     "outils": [
-     "hook",
+     "zip",
+     "drop",
      "leap",
+     "hook",
      "takedown",
-     "take",
-     "body"
+     "take"
     ],
-    "etats": 353271,
-    "ms": 3292,
+    "etats": 666766,
+    "ms": 9477,
     "valide": true
    },
    "centToutKit": {
-    "tours": 34,
-    "actions": "EEEeNENEeEwwEenNNWnNEWwNENEEEEEeEN",
+    "tours": 25,
+    "actions": "6e6e6wENNEe5nWNENW8e6eENN",
     "kit": 2,
-    "prouve": true,
+    "prouve": false,
     "alertes": 3,
     "sortie": "20,2",
     "hauteur": 2,
     "outils": [
-     "hook",
+     "zip",
      "leap",
+     "hook",
      "drop",
      "takedown",
-     "body",
-     "take",
-     "climb"
+     "take"
     ],
-    "etats": 370301,
-    "ms": 3836,
+    "etats": 1946624,
+    "ms": 30460,
     "valide": true
    },
    "routesDistinctes": 9
@@ -2148,30 +2285,11 @@
      "nom": "Mains nues",
      "any": {
       "tours": 41,
-      "actions": "WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN",
+      "actions": "WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN",
       "kit": 0,
       "prouve": false,
-      "alertes": 6,
+      "alertes": 2,
       "sortie": "0,2",
-      "hauteur": 2,
-      "outils": [
-       "climb",
-       "leap",
-       "takedown",
-       "take",
-       "push"
-      ],
-      "etats": 1567951,
-      "ms": 22632,
-      "valide": true
-     },
-     "cent": {
-      "tours": 57,
-      "actions": "WWSSSWNNWwWWnWWWSSWWws.wNNEE.sSSeSSSNNNeEEENEESEWnNEeEeEN",
-      "kit": 0,
-      "prouve": false,
-      "alertes": 9,
-      "sortie": "23,6",
       "hauteur": 2,
       "outils": [
        "climb",
@@ -2179,8 +2297,28 @@
        "take",
        "drop"
       ],
-      "etats": 2744929,
-      "ms": 57805,
+      "etats": 2619329,
+      "ms": 69248,
+      "valide": true
+     },
+     "cent": {
+      "tours": 57,
+      "actions": "SSSWWWSswNWNEWwEWnWNNNENWWS..SsSWWS3SSSNNNWWwNNNnNWWWWwNN",
+      "kit": 0,
+      "prouve": false,
+      "alertes": 10,
+      "sortie": "0,2",
+      "hauteur": 2,
+      "outils": [
+       "climb",
+       "leap",
+       "drop",
+       "take",
+       "push",
+       "smoke"
+      ],
+      "etats": 2355561,
+      "ms": 67786,
       "valide": true
      }
     },
@@ -2189,30 +2327,11 @@
      "nom": "Cailloux",
      "any": {
       "tours": 41,
-      "actions": "WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN",
+      "actions": "WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN",
       "kit": 1,
       "prouve": false,
-      "alertes": 6,
+      "alertes": 2,
       "sortie": "0,2",
-      "hauteur": 2,
-      "outils": [
-       "climb",
-       "leap",
-       "takedown",
-       "take",
-       "push"
-      ],
-      "etats": 1567951,
-      "ms": 22632,
-      "valide": true
-     },
-     "cent": {
-      "tours": 57,
-      "actions": "WWSSSWNNWwWWnWWWSSWWws.wNNEE.sSSeSSSNNNeEEENEESEWnNEeEeEN",
-      "kit": 1,
-      "prouve": false,
-      "alertes": 9,
-      "sortie": "23,6",
       "hauteur": 2,
       "outils": [
        "climb",
@@ -2220,8 +2339,28 @@
        "take",
        "drop"
       ],
-      "etats": 2744929,
-      "ms": 57805,
+      "etats": 1148754,
+      "ms": 21168,
+      "valide": true
+     },
+     "cent": {
+      "tours": 57,
+      "actions": "WWSSSsWwNWNWnNNNwWWSSesSEWw<Ww3sSSNNNW>NNWWWSWNNnWWWWNwNN",
+      "kit": 1,
+      "prouve": false,
+      "alertes": 4,
+      "sortie": "0,2",
+      "hauteur": 2,
+      "outils": [
+       "climb",
+       "leap",
+       "take",
+       "drop",
+       "throw",
+       "smoke"
+      ],
+      "etats": 1886905,
+      "ms": 33149,
       "valide": true
      }
     },
@@ -2229,41 +2368,43 @@
      "kit": 2,
      "nom": "Grappin",
      "any": {
-      "tours": 29,
-      "actions": "WWSSSsWwWWwWSWsSwNWWSwWWWSSwS",
+      "tours": 20,
+      "actions": "WW8wWWwSs7eN6NEeEeEN",
       "kit": 2,
-      "prouve": false,
-      "alertes": 6,
-      "sortie": "1,19",
-      "hauteur": 2,
-      "outils": [
-       "climb",
-       "leap",
-       "hook",
-       "take"
-      ],
-      "etats": 1063764,
-      "ms": 11692,
-      "valide": true
-     },
-     "cent": {
-      "tours": 42,
-      "actions": "WWWWSwnWwWWwWWSwSSeSSesEsWEnEEEnEEEnNeEeEN",
-      "kit": 2,
-      "prouve": false,
-      "alertes": 8,
+      "prouve": true,
+      "alertes": 3,
       "sortie": "23,6",
       "hauteur": 2,
       "outils": [
+       "zip",
+       "leap",
        "hook",
+       "grab"
+      ],
+      "etats": 322996,
+      "ms": 3742,
+      "valide": true
+     },
+     "cent": {
+      "tours": 32,
+      "actions": "WW8NwWW8SSWWSeSe7eSEEEEEEnNeEeEN",
+      "kit": 2,
+      "prouve": false,
+      "alertes": 6,
+      "sortie": "23,6",
+      "hauteur": 2,
+      "outils": [
+       "zip",
        "leap",
        "climb",
        "takedown",
-       "take",
-       "drop"
+       "hook",
+       "grab",
+       "drop",
+       "take"
       ],
-      "etats": 936119,
-      "ms": 10843,
+      "etats": 1959654,
+      "ms": 29773,
       "valide": true
      }
     },
@@ -2272,29 +2413,28 @@
      "nom": "Fumigènes",
      "any": {
       "tours": 41,
-      "actions": "WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN",
+      "actions": "WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN",
       "kit": 3,
       "prouve": false,
-      "alertes": 6,
+      "alertes": 2,
       "sortie": "0,2",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
-       "takedown",
        "take",
-       "push"
+       "drop"
       ],
-      "etats": 1567951,
-      "ms": 22632,
+      "etats": 2015536,
+      "ms": 44107,
       "valide": true
      },
      "cent": {
-      "tours": 57,
-      "actions": "WWSSSsWwNW3NWnNWnWWWSSeEs3SSWNwW3WNsSSSNNNWWwNNNnWWWWNwNN",
+      "tours": 56,
+      "actions": "SSSWWsWwWNEW2W1WnWNNNENWWSS.WsSWN2sSSSNNNWWwNNNnNWWWWwNN",
       "kit": 3,
       "prouve": false,
-      "alertes": 9,
+      "alertes": 7,
       "sortie": "0,2",
       "hauteur": 2,
       "outils": [
@@ -2302,10 +2442,11 @@
        "leap",
        "take",
        "smoke",
+       "takedown",
        "push"
       ],
-      "etats": 1691086,
-      "ms": 28250,
+      "etats": 1783292,
+      "ms": 43316,
       "valide": true
      }
     },
@@ -2314,39 +2455,42 @@
      "nom": "Fiole",
      "any": {
       "tours": 41,
-      "actions": "WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN",
+      "actions": "WWSSSWSswWWWWW.WSWWESNNNeNEEEEEENNNNEEEEE",
       "kit": 4,
       "prouve": false,
-      "alertes": 6,
-      "sortie": "0,2",
-      "hauteur": 2,
-      "outils": [
-       "climb",
-       "leap",
-       "takedown",
-       "take",
-       "push"
-      ],
-      "etats": 1567951,
-      "ms": 22632,
-      "valide": true
-     },
-     "cent": {
-      "tours": 57,
-      "actions": "WWSSSWNNWwWWnWWWSSWWws.wNNEE.sSSeSSSNNNeEEENEESEWnNEeEeEN",
-      "kit": 4,
-      "prouve": false,
-      "alertes": 9,
+      "alertes": 3,
       "sortie": "23,6",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
-       "take",
-       "drop"
+       "drop",
+       "ko",
+       "take"
       ],
-      "etats": 1560494,
-      "ms": 20223,
+      "etats": 1813956,
+      "ms": 40060,
+      "valide": true
+     },
+     "cent": {
+      "tours": 54,
+      "actions": "SSSWWsWwNWNWnNNNwWSSSSSEESWwWW4SSSSNNENWWNwNNnNWWWWwNN",
+      "kit": 4,
+      "prouve": false,
+      "alertes": 5,
+      "sortie": "0,2",
+      "hauteur": 2,
+      "outils": [
+       "climb",
+       "leap",
+       "take",
+       "drop",
+       "push",
+       "smoke",
+       "ko"
+      ],
+      "etats": 1470193,
+      "ms": 30049,
       "valide": true
      }
     }
@@ -2355,68 +2499,70 @@
     {
      "cle": "portes",
      "nom": "Par les portes — sans jamais quitter le sol",
-     "tours": 56,
-     "actions": "WWWWWSENESWWWSSWSWWWEWWW..SS.W.WSSSNNEEENNEEEEENNNNEEEEE",
+     "tours": 65,
+     "actions": "WWWWW.SEWEEWWSSnWSWWWWNnWWWWSSEESWWSSS..NNWEE.ENNEE.EEwENNNNEEEEE",
      "kit": 0,
-     "prouve": true,
-     "alertes": 4,
+     "prouve": false,
+     "alertes": 11,
      "sortie": "23,6",
      "hauteur": 0,
      "outils": [
+      "close",
+      "push",
       "lamp",
       "take"
      ],
-     "etats": 50627,
-     "ms": 795,
+     "etats": 891444,
+     "ms": 25665,
      "valide": true
     },
     {
      "cle": "fenetres",
      "nom": "Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut",
-     "tours": 50,
-     "actions": "WWSSSsWWSWWNNWWSWw3WNWSsSSEEEEESSSsSWWWWWWWWWWWWWW",
+     "tours": 60,
+     "actions": "WWWWW.SsSSSWSSS.NN.WWeeSSWNwWWNsSSSnEE.ESEESSsWWWWWWWWWWWWwS",
      "kit": 0,
      "prouve": false,
-     "alertes": 3,
+     "alertes": 7,
      "sortie": "1,19",
      "hauteur": 1,
      "outils": [
+      "close",
       "climb",
-      "leap",
       "drop",
-      "smoke",
+      "leap",
+      "push",
       "take"
      ],
-     "etats": 1073087,
-     "ms": 14512,
+     "etats": 1606847,
+     "ms": 38561,
      "valide": true
     },
     {
      "cle": "toits",
      "nom": "Par les hauteurs — en passant sur un mur ou un meuble haut",
-     "tours": 45,
-     "actions": "WWSSSWSswWWWWW..SWW.WSNNENEE..EENEESWnNEeEeEN",
+     "tours": 41,
+     "actions": "WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN",
      "kit": 0,
      "prouve": false,
-     "alertes": 7,
-     "sortie": "23,6",
+     "alertes": 2,
+     "sortie": "0,2",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "takedown",
       "take",
       "drop"
      ],
-     "etats": 1045574,
-     "ms": 11523,
+     "etats": 1148754,
+     "ms": 21168,
      "valide": true
     },
     {
      "cle": "fantome",
      "nom": "Fantôme — sans jamais être repéré",
-     "tours": 45,
-     "actions": "WWSSSsWwEESwWWWWWWs4WWNEESSEESsWWWWWWWWWWWWwS",
+     "tours": 50,
+     "actions": "WWSSSWSswWWWsSSWWWN....NW.WNEESSEESsWWWWWWWWWWWWwS",
      "kit": 0,
      "prouve": false,
      "alertes": 0,
@@ -2425,125 +2571,61 @@
      "outils": [
       "climb",
       "leap",
-      "smoke",
       "drop",
       "take"
      ],
-     "etats": 1051625,
-     "ms": 17851,
+     "etats": 1601999,
+     "ms": 36064,
      "valide": true
     },
     {
      "cle": "culot",
      "nom": "Culot — se faire voir et semer les gardes",
-     "tours": 45,
-     "actions": "WWSSSWSswWWWWW..SWW.WSNNENEE..EENEESWnNEeEeEN",
-     "kit": 0,
-     "prouve": false,
-     "alertes": 7,
-     "sortie": "23,6",
-     "hauteur": 2,
-     "outils": [
-      "climb",
-      "leap",
-      "takedown",
-      "take",
-      "drop"
-     ],
-     "etats": 1045501,
-     "ms": 12523,
-     "valide": true
-    },
-    {
-     "cle": "chute",
-     "nom": "Chute libre — assommer un garde en lui tombant dessus",
-     "tours": 45,
-     "actions": "WWSSSWSswWWWWW..SWW.WSNNENEE..EENEESWnNEeEeEN",
-     "kit": 0,
-     "prouve": false,
-     "alertes": 7,
-     "sortie": "23,6",
-     "hauteur": 2,
-     "outils": [
-      "climb",
-      "leap",
-      "takedown",
-      "take",
-      "drop"
-     ],
-     "etats": 1045498,
-     "ms": 13660,
-     "valide": true
-    },
-    {
-     "cle": "cailloux",
-     "nom": "Diversion — un caillou bien lancé",
-     "tours": 43,
-     "actions": "WWSSSWSswWWWWWWsnW^WSSNNNeNvEEEEESWnNEeEeEN",
-     "kit": 1,
-     "prouve": false,
-     "alertes": 7,
-     "sortie": "23,6",
-     "hauteur": 2,
-     "outils": [
-      "climb",
-      "leap",
-      "throw",
-      "takedown",
-      "take",
-      "body"
-     ],
-     "etats": 1308404,
-     "ms": 15215,
-     "valide": true
-    },
-    {
-     "cle": "caisse",
-     "nom": "Déménageur — en poussant une caisse",
      "tours": 41,
-     "actions": "WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN",
+     "actions": "WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN",
      "kit": 0,
      "prouve": false,
-     "alertes": 6,
+     "alertes": 2,
      "sortie": "0,2",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "takedown",
       "take",
-      "push"
+      "drop"
      ],
-     "etats": 1567951,
-     "ms": 22632,
+     "etats": 1148642,
+     "ms": 22187,
      "valide": true
     },
     {
-     "cle": "grappin",
-     "nom": "Monte-en-l'air — au grappin",
-     "tours": 29,
-     "actions": "SSSWWsWwWWwWSWsSwNWSWwWSWWSwS",
-     "kit": 2,
+     "cle": "chute",
+     "nom": "Chute libre — assommer un garde en lui tombant dessus",
+     "tours": 48,
+     "actions": "WWSSSsWwWNWSSSwWWWWSNNWN2eEEn.E.SEESWnNEe..ENEEE",
+     "kit": 0,
      "prouve": false,
-     "alertes": 7,
-     "sortie": "1,19",
+     "alertes": 9,
+     "sortie": "23,6",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "hook",
-      "take"
+      "take",
+      "lamp",
+      "smoke",
+      "takedown"
      ],
-     "etats": 702869,
-     "ms": 8956,
+     "etats": 1438660,
+     "ms": 30007,
      "valide": true
     },
     {
-     "cle": "fumee",
-     "nom": "Écran de fumée — un fumigène",
-     "tours": 44,
-     "actions": "WWSSSWSswWWWWWW4.SWWSN.1NNNWNWWWSWwWNNnWNwNN",
-     "kit": 3,
+     "cle": "cailloux",
+     "nom": "Diversion — un caillou bien lancé",
+     "tours": 42,
+     "actions": "WWSSSWSswWWWWWW>WwSESNNNNWNWWWSWwWNNnWNwNN",
+     "kit": 1,
      "prouve": false,
      "alertes": 3,
      "sortie": "0,2",
@@ -2551,136 +2633,243 @@
      "outils": [
       "climb",
       "leap",
-      "smoke",
+      "throw",
       "takedown",
       "take",
       "drop"
      ],
-     "etats": 1317373,
-     "ms": 23061,
+     "etats": 1327940,
+     "ms": 22807,
      "valide": true
     },
     {
-     "cle": "fiole",
-     "nom": "Marchand de sable — la fiole",
+     "cle": "caisse",
+     "nom": "Déménageur — en poussant une caisse",
      "tours": 45,
-     "actions": "WWSSSWSswWWWWW..SWW.WSNNNeEENNSENEESWnNEeEeEN",
-     "kit": 4,
+     "actions": "WWSSSsWwWNWSSSwWWWWSNNNW2EEeenE.SEEENNNNEEEEE",
+     "kit": 0,
      "prouve": false,
-     "alertes": 6,
+     "alertes": 3,
      "sortie": "23,6",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "takedown",
       "take",
       "drop",
-      "ko"
+      "smoke",
+      "push"
      ],
-     "etats": 1103896,
-     "ms": 14433,
+     "etats": 1855765,
+     "ms": 40692,
      "valide": true
     },
     {
-     "cle": "sortie",
-     "nom": "Autre issue — ressortir ailleurs",
-     "tours": 41,
-     "actions": "WWSSSWSswWWWWW..SWW.WSNNNEWWWwNwWNNnWNwNN",
-     "kit": 0,
+     "cle": "grappin",
+     "nom": "Monte-en-l'air — grimper d'un coup au grappin",
+     "tours": 20,
+     "actions": "WW8wWWwSs7eN6NEeEeEN",
+     "kit": 2,
+     "prouve": true,
+     "alertes": 3,
+     "sortie": "23,6",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "hook",
+      "grab"
+     ],
+     "etats": 356485,
+     "ms": 6423,
+     "valide": true
+    },
+    {
+     "cle": "tyrolienne",
+     "nom": "Tyrolienne — se hisser de loin au grappin",
+     "tours": 20,
+     "actions": "WW8wWWwSs7eN6NEeEeEN",
+     "kit": 2,
+     "prouve": true,
+     "alertes": 3,
+     "sortie": "23,6",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "hook",
+      "grab"
+     ],
+     "etats": 322998,
+     "ms": 5315,
+     "valide": true
+    },
+    {
+     "cle": "arrache",
+     "nom": "Pêcheur — arracher le butin de loin au grappin",
+     "tours": 20,
+     "actions": "WW8wWWwSs7eN6NEeEeEN",
+     "kit": 2,
+     "prouve": true,
+     "alertes": 3,
+     "sortie": "23,6",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "hook",
+      "grab"
+     ],
+     "etats": 323171,
+     "ms": 5097,
+     "valide": true
+    },
+    {
+     "cle": "fumee",
+     "nom": "Écran de fumée — un fumigène",
+     "tours": 44,
+     "actions": "WWSSSWSswWWWW.SWW4WWSN2NWNWNNWWWSWwWNNnWNwNN",
+     "kit": 3,
      "prouve": false,
-     "alertes": 6,
+     "alertes": 1,
      "sortie": "0,2",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
       "takedown",
+      "smoke",
       "take",
-      "drop",
-      "push"
+      "lamp",
+      "drop"
      ],
-     "etats": 1131964,
-     "ms": 11487,
+     "etats": 1324726,
+     "ms": 29705,
+     "valide": true
+    },
+    {
+     "cle": "fiole",
+     "nom": "Marchand de sable — la fiole",
+     "tours": 41,
+     "actions": "WWSSSWSswWWWWW.WSWWESNNNeNEEEEEENNNNEEEEE",
+     "kit": 4,
+     "prouve": false,
+     "alertes": 3,
+     "sortie": "23,6",
+     "hauteur": 2,
+     "outils": [
+      "climb",
+      "leap",
+      "drop",
+      "ko",
+      "take"
+     ],
+     "etats": 1023414,
+     "ms": 17682,
+     "valide": true
+    },
+    {
+     "cle": "sortie",
+     "nom": "Autre issue — ressortir ailleurs",
+     "tours": 45,
+     "actions": "WWSSSsWwWNWSSSwWWWWSNNWN2eEE..E.NEEENNNNEEEEE",
+     "kit": 0,
+     "prouve": false,
+     "alertes": 3,
+     "sortie": "23,6",
+     "hauteur": 2,
+     "outils": [
+      "climb",
+      "leap",
+      "take",
+      "lamp",
+      "smoke",
+      "drop"
+     ],
+     "etats": 1149891,
+     "ms": 22330,
      "valide": true
     }
    ],
    "any": {
     "tours": 41,
-    "actions": "WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN",
+    "actions": "WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN",
     "kit": 0,
     "prouve": false,
-    "alertes": 6,
+    "alertes": 2,
     "sortie": "0,2",
     "hauteur": 2,
     "outils": [
      "climb",
      "leap",
-     "takedown",
      "take",
-     "push"
+     "drop"
     ],
-    "etats": 1567951,
-    "ms": 22632,
+    "etats": 2619329,
+    "ms": 69248,
     "valide": true
    },
    "cent": {
     "tours": 57,
-    "actions": "WWSSSWNNWwWWnWWWSSWWws.wNNEE.sSSeSSSNNNeEEENEESEWnNEeEeEN",
+    "actions": "SSSWWWSswNWNEWwEWnWNNNENWWS..SsSWWS3SSSNNNWWwNNNnNWWWWwNN",
     "kit": 0,
     "prouve": false,
-    "alertes": 9,
-    "sortie": "23,6",
+    "alertes": 10,
+    "sortie": "0,2",
     "hauteur": 2,
     "outils": [
      "climb",
      "leap",
+     "drop",
      "take",
-     "drop"
+     "push",
+     "smoke"
     ],
-    "etats": 2744929,
-    "ms": 57805,
+    "etats": 2355561,
+    "ms": 67786,
     "valide": true
    },
    "anyToutKit": {
-    "tours": 29,
-    "actions": "WWSSSsWwWWwWSWsSwNWWSwWWWSSwS",
+    "tours": 20,
+    "actions": "WW8wWWwSs7eN6NEeEeEN",
     "kit": 2,
-    "prouve": false,
-    "alertes": 6,
-    "sortie": "1,19",
-    "hauteur": 2,
-    "outils": [
-     "climb",
-     "leap",
-     "hook",
-     "take"
-    ],
-    "etats": 1063764,
-    "ms": 11692,
-    "valide": true
-   },
-   "centToutKit": {
-    "tours": 42,
-    "actions": "WWWWSwnWwWWwWWSwSSeSSesEsWEnEEEnEEEnNeEeEN",
-    "kit": 2,
-    "prouve": false,
-    "alertes": 8,
+    "prouve": true,
+    "alertes": 3,
     "sortie": "23,6",
     "hauteur": 2,
     "outils": [
+     "zip",
+     "leap",
      "hook",
+     "grab"
+    ],
+    "etats": 322996,
+    "ms": 3742,
+    "valide": true
+   },
+   "centToutKit": {
+    "tours": 32,
+    "actions": "WW8NwWW8SSWWSeSe7eSEEEEEEnNeEeEN",
+    "kit": 2,
+    "prouve": false,
+    "alertes": 6,
+    "sortie": "23,6",
+    "hauteur": 2,
+    "outils": [
+     "zip",
      "leap",
      "climb",
      "takedown",
-     "take",
-     "drop"
+     "hook",
+     "grab",
+     "drop",
+     "take"
     ],
-    "etats": 936119,
-    "ms": 10843,
+    "etats": 1959654,
+    "ms": 29773,
     "valide": true
    },
-   "routesDistinctes": 10
+   "routesDistinctes": 11
   },
   {
    "id": 6,
@@ -2703,28 +2892,26 @@
        "leap",
        "take"
       ],
-      "etats": 2057826,
-      "ms": 51677,
+      "etats": 1772017,
+      "ms": 62133,
       "valide": true
      },
      "cent": {
-      "tours": 61,
-      "actions": "EEEEEESWseESSSeWSEESeEESeEEEnnEEENNWWnWSESEEeSESNNNSEEEEESSSE",
+      "tours": 57,
+      "actions": "EEEEEESWsesESWSEESeEESeEEEnnEEEeEWWNNWWWNEeEEENSEEEEESSSE",
       "kit": 0,
       "prouve": false,
-      "alertes": 3,
+      "alertes": 4,
       "sortie": "29,9",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
-       "drop",
-       "close",
-       "takedown",
-       "take"
+       "take",
+       "drop"
       ],
-      "etats": 1928992,
-      "ms": 38093,
+      "etats": 1699204,
+      "ms": 42902,
       "valide": true
      }
     },
@@ -2744,27 +2931,26 @@
        "leap",
        "take"
       ],
-      "etats": 1834425,
-      "ms": 29023,
+      "etats": 1833648,
+      "ms": 44712,
       "valide": true
      },
      "cent": {
-      "tours": 59,
-      "actions": "EEEEEESWseEs^WSSEESeEESnEEEEenEEeEWWNNWWWNEeENE<ESEEEEESSSE",
+      "tours": 57,
+      "actions": "EEEEEESWsesESWSEESeEESeEEEnnEEEeEWWNNWWWNEeEEENSEEEEESSSE",
       "kit": 1,
       "prouve": false,
-      "alertes": 7,
+      "alertes": 4,
       "sortie": "29,9",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
-       "throw",
        "take",
        "drop"
       ],
-      "etats": 1239544,
-      "ms": 13702,
+      "etats": 1532352,
+      "ms": 29284,
       "valide": true
      }
     },
@@ -2772,41 +2958,42 @@
      "kit": 2,
      "nom": "Grappin",
      "any": {
-      "tours": 31,
-      "actions": "EENEEeSEEeEEEESeEESeSSeESESEEeE",
+      "tours": 21,
+      "actions": "EEEE6eS6eEESeSSeSE6eE",
       "kit": 2,
-      "prouve": true,
+      "prouve": false,
       "alertes": 2,
       "sortie": "29,9",
       "hauteur": 2,
       "outils": [
-       "hook",
+       "zip",
        "leap",
-       "drop",
        "climb",
+       "hook",
        "take"
       ],
-      "etats": 178122,
-      "ms": 2146,
+      "etats": 1500050,
+      "ms": 31766,
       "valide": true
      },
      "cent": {
-      "tours": 42,
-      "actions": "EEEESEsesEEsEEEsEeNeNnENNNEeEEENSSSSESEEeE",
+      "tours": 33,
+      "actions": "S6EsesESSs6eNeE5NEeEEENSSSSEEEeSE",
       "kit": 2,
       "prouve": false,
-      "alertes": 6,
+      "alertes": 4,
       "sortie": "29,9",
       "hauteur": 2,
       "outils": [
-       "hook",
+       "zip",
        "leap",
+       "hook",
        "drop",
        "climb",
        "take"
       ],
-      "etats": 909875,
-      "ms": 9769,
+      "etats": 1881781,
+      "ms": 31965,
       "valide": true
      }
     },
@@ -2826,27 +3013,26 @@
        "leap",
        "take"
       ],
-      "etats": 1831946,
-      "ms": 39282,
+      "etats": 1662512,
+      "ms": 50431,
       "valide": true
      },
      "cent": {
-      "tours": 61,
-      "actions": "EEEEEESWseEs4SWSEESeEESnEEEEenEEeEWWNNWWWNEeEENNSEWeESEEESSSE",
+      "tours": 57,
+      "actions": "EEEEEESWsesESWSEESeEESeEEEnnEEEeEWWNNWWWNEeEEENSEEEEESSSE",
       "kit": 3,
       "prouve": false,
-      "alertes": 5,
+      "alertes": 4,
       "sortie": "29,9",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
-       "smoke",
        "take",
        "drop"
       ],
-      "etats": 1251146,
-      "ms": 17972,
+      "etats": 1321402,
+      "ms": 29296,
       "valide": true
      }
     },
@@ -2866,27 +3052,26 @@
        "leap",
        "take"
       ],
-      "etats": 1322406,
-      "ms": 21008,
+      "etats": 1310839,
+      "ms": 38877,
       "valide": true
      },
      "cent": {
-      "tours": 60,
-      "actions": "EEEEEESWseEsWWSSEESeEESnEEEEenEENNWWnWSESEEeESSNNNSEEEEESESS",
+      "tours": 57,
+      "actions": "EEEEEESWsesESWSEESeEESeEEEnnEEEeEWWNNWWWNEeEEENSEEEEESSSE",
       "kit": 4,
       "prouve": false,
-      "alertes": 3,
+      "alertes": 4,
       "sortie": "29,9",
       "hauteur": 2,
       "outils": [
        "climb",
        "leap",
-       "ko",
-       "takedown",
-       "take"
+       "take",
+       "drop"
       ],
-      "etats": 1225349,
-      "ms": 16388,
+      "etats": 1204234,
+      "ms": 27216,
       "valide": true
      }
     }
@@ -2895,25 +3080,25 @@
     {
      "cle": "portes",
      "nom": "Par les portes — sans jamais quitter le sol",
-     "tours": 46,
-     "actions": "EEEEEEEESSEEEEENENEESEEEEEESSEESSNEE.N.EEESSSE",
+     "tours": 45,
+     "actions": "EEEEEEEESSEEEEENENEEEEEE.SEESSSEESEENNEEESSSE",
      "kit": 0,
      "prouve": true,
-     "alertes": 1,
+     "alertes": 2,
      "sortie": "29,9",
      "hauteur": 0,
      "outils": [
       "take"
      ],
-     "etats": 3265,
-     "ms": 59,
+     "etats": 431,
+     "ms": 5,
      "valide": true
     },
     {
      "cle": "fenetres",
      "nom": "Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut",
      "tours": 44,
-     "actions": "EEEEEENsSEEEENNEEEEEEEEESSeESEESSNNEEEEESESS",
+     "actions": "EEEEEENsSEEEENNEEEEEEEESSEeESSEESNNEEEEESESS",
      "kit": 0,
      "prouve": false,
      "alertes": 1,
@@ -2925,8 +3110,8 @@
       "drop",
       "take"
      ],
-     "etats": 1111662,
-     "ms": 20625,
+     "etats": 769708,
+     "ms": 18952,
      "valide": true
     },
     {
@@ -2944,29 +3129,27 @@
       "leap",
       "take"
      ],
-     "etats": 793381,
-     "ms": 14203,
+     "etats": 777601,
+     "ms": 23517,
      "valide": true
     },
     {
      "cle": "fantome",
      "nom": "Fantôme — sans jamais être repéré",
-     "tours": 43,
-     "actions": "EEEEEENEEEEEEEEEseSEESsEEeESSEEESWSSSSEEeSS",
+     "tours": 42,
+     "actions": "EEEEEESWseEESeEEESEEEEEEEe..ENENEENEEESSSE",
      "kit": 0,
-     "prouve": true,
+     "prouve": false,
      "alertes": 0,
-     "sortie": "28,18",
+     "sortie": "29,9",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "take",
-      "push",
-      "drop"
+      "take"
      ],
-     "etats": 349218,
-     "ms": 7774,
+     "etats": 739811,
+     "ms": 25828,
      "valide": true
     },
     {
@@ -2984,59 +3167,59 @@
       "leap",
       "take"
      ],
-     "etats": 790924,
-     "ms": 11985,
+     "etats": 778609,
+     "ms": 20828,
      "valide": true
     },
     {
      "cle": "chute",
      "nom": "Chute libre — assommer un garde en lui tombant dessus",
      "tours": 44,
-     "actions": "EEEEEENEEESeEEEEESSEEESEESESWNeESEENNEEESESS",
+     "actions": "EEEEEESWseEESeEEESEEEEEEEeEWWSSSsSEESEwwEsEE",
      "kit": 0,
      "prouve": false,
-     "alertes": 1,
-     "sortie": "29,9",
+     "alertes": 4,
+     "sortie": "28,18",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "drop",
+      "take",
       "takedown",
-      "take"
+      "body"
      ],
-     "etats": 1231480,
-     "ms": 21102,
+     "etats": 1357650,
+     "ms": 36538,
      "valide": true
     },
     {
      "cle": "cailloux",
      "nom": "Diversion — un caillou bien lancé",
      "tours": 41,
-     "actions": "EEEEEESWseEESeEEESEEEEEEEeENN^EEENEEESSSE",
+     "actions": "EEEEEESWseEESeEEESEEEEE^EEeENEEENNEEESSSE",
      "kit": 1,
      "prouve": false,
-     "alertes": 2,
+     "alertes": 0,
      "sortie": "29,9",
      "hauteur": 2,
      "outils": [
       "climb",
       "leap",
-      "take",
-      "throw"
+      "throw",
+      "take"
      ],
-     "etats": 1176822,
-     "ms": 18063,
+     "etats": 1173627,
+     "ms": 28063,
      "valide": true
     },
     {
      "cle": "caisse",
      "nom": "Déménageur — en poussant une caisse",
      "tours": 42,
-     "actions": "EEEEEENEEESeEEEEESEEESSEsEeESESESSSSsSEEEE",
+     "actions": "EEEEEENEEESeEEEEESSEEESsEEeSENSESSSSsSEEEE",
      "kit": 0,
      "prouve": false,
-     "alertes": 1,
+     "alertes": 0,
      "sortie": "28,18",
      "hauteur": 2,
      "outils": [
@@ -3045,39 +3228,81 @@
       "take",
       "push"
      ],
-     "etats": 1743206,
-     "ms": 33172,
+     "etats": 1746486,
+     "ms": 45777,
      "valide": true
     },
     {
      "cle": "grappin",
-     "nom": "Monte-en-l'air — au grappin",
-     "tours": 31,
-     "actions": "EENEEeSEEeEEEESeEESeSSeESESEEeE",
+     "nom": "Monte-en-l'air — grimper d'un coup au grappin",
+     "tours": 21,
+     "actions": "EEEE6eS6eEESeSSeSE6eE",
      "kit": 2,
-     "prouve": true,
+     "prouve": false,
      "alertes": 2,
      "sortie": "29,9",
      "hauteur": 2,
      "outils": [
-      "hook",
+      "zip",
       "leap",
-      "drop",
       "climb",
+      "hook",
       "take"
      ],
-     "etats": 183904,
-     "ms": 2135,
+     "etats": 922046,
+     "ms": 21218,
+     "valide": true
+    },
+    {
+     "cle": "tyrolienne",
+     "nom": "Tyrolienne — se hisser de loin au grappin",
+     "tours": 21,
+     "actions": "EEEE6eS6eEESeSSeSE6eE",
+     "kit": 2,
+     "prouve": false,
+     "alertes": 2,
+     "sortie": "29,9",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "climb",
+      "hook",
+      "take"
+     ],
+     "etats": 863133,
+     "ms": 20081,
+     "valide": true
+    },
+    {
+     "cle": "arrache",
+     "nom": "Pêcheur — arracher le butin de loin au grappin",
+     "tours": 24,
+     "actions": "EEEE6eS6eEESeSSeEESEE8eE",
+     "kit": 2,
+     "prouve": false,
+     "alertes": 3,
+     "sortie": "29,9",
+     "hauteur": 2,
+     "outils": [
+      "zip",
+      "leap",
+      "climb",
+      "hook",
+      "grab"
+     ],
+     "etats": 1688697,
+     "ms": 38387,
      "valide": true
     },
     {
      "cle": "fumee",
      "nom": "Écran de fumée — un fumigène",
-     "tours": 42,
-     "actions": "EEEEEESWseEESeEEESEEEEEEEN2eESENE2NEEESSSE",
+     "tours": 41,
+     "actions": "EEEEEESWseEESeEEESEEEEE2EEeENENEENEEESSSE",
      "kit": 3,
      "prouve": false,
-     "alertes": 1,
+     "alertes": 0,
      "sortie": "29,9",
      "hauteur": 2,
      "outils": [
@@ -3086,15 +3311,15 @@
       "smoke",
       "take"
      ],
-     "etats": 1064389,
-     "ms": 21132,
+     "etats": 1063047,
+     "ms": 32231,
      "valide": true
     },
     {
      "cle": "fiole",
      "nom": "Marchand de sable — la fiole",
      "tours": 41,
-     "actions": "EEEEEESWseEESeEEESEEEEEEEeENNSsEEEEEESSSE",
+     "actions": "EEEEEESWseEESeEEESEEEEEEEeENEEEENsEEESSSE",
      "kit": 4,
      "prouve": false,
      "alertes": 1,
@@ -3107,15 +3332,15 @@
       "ko",
       "body"
      ],
-     "etats": 1002929,
-     "ms": 17447,
+     "etats": 1001404,
+     "ms": 24116,
      "valide": true
     },
     {
      "cle": "sortie",
      "nom": "Autre issue — ressortir ailleurs",
-     "tours": 41,
-     "actions": "EEEEEENEEEEEEEEEsSeEESsEEeESSEESSSSSEEeSS",
+     "tours": 42,
+     "actions": "EEEEEENEEEEEEEEEEEEsSESsEEeESSESESSSSEEeSS",
      "kit": 0,
      "prouve": false,
      "alertes": 1,
@@ -3128,8 +3353,8 @@
       "push",
       "drop"
      ],
-     "etats": 707545,
-     "ms": 12377,
+     "etats": 721991,
+     "ms": 15257,
      "valide": true
     }
    ],
@@ -3146,69 +3371,68 @@
      "leap",
      "take"
     ],
-    "etats": 2057826,
-    "ms": 51677,
+    "etats": 1772017,
+    "ms": 62133,
     "valide": true
    },
    "cent": {
-    "tours": 61,
-    "actions": "EEEEEESWseESSSeWSEESeEESeEEEnnEEENNWWnWSESEEeSESNNNSEEEEESSSE",
+    "tours": 57,
+    "actions": "EEEEEESWsesESWSEESeEESeEEEnnEEEeEWWNNWWWNEeEEENSEEEEESSSE",
     "kit": 0,
     "prouve": false,
-    "alertes": 3,
+    "alertes": 4,
     "sortie": "29,9",
     "hauteur": 2,
     "outils": [
      "climb",
      "leap",
-     "drop",
-     "close",
-     "takedown",
-     "take"
+     "take",
+     "drop"
     ],
-    "etats": 1928992,
-    "ms": 38093,
+    "etats": 1699204,
+    "ms": 42902,
     "valide": true
    },
    "anyToutKit": {
-    "tours": 31,
-    "actions": "EENEEeSEEeEEEESeEESeSSeESESEEeE",
+    "tours": 21,
+    "actions": "EEEE6eS6eEESeSSeSE6eE",
     "kit": 2,
-    "prouve": true,
+    "prouve": false,
     "alertes": 2,
     "sortie": "29,9",
     "hauteur": 2,
     "outils": [
-     "hook",
+     "zip",
      "leap",
-     "drop",
      "climb",
+     "hook",
      "take"
     ],
-    "etats": 178122,
-    "ms": 2146,
+    "etats": 1500050,
+    "ms": 31766,
     "valide": true
    },
    "centToutKit": {
-    "tours": 42,
-    "actions": "EEEESEsesEEsEEEsEeNeNnENNNEeEEENSSSSESEEeE",
+    "tours": 33,
+    "actions": "S6EsesESSs6eNeE5NEeEEENSSSSEEEeSE",
     "kit": 2,
     "prouve": false,
-    "alertes": 6,
+    "alertes": 4,
     "sortie": "29,9",
     "hauteur": 2,
     "outils": [
-     "hook",
+     "zip",
      "leap",
+     "hook",
      "drop",
      "climb",
      "take"
     ],
-    "etats": 909875,
-    "ms": 9769,
+    "etats": 1881781,
+    "ms": 31965,
     "valide": true
    },
-   "routesDistinctes": 11
+   "routesDistinctes": 12
   }
  ],
  "contrats": [
@@ -3223,18 +3447,18 @@
     ",,,,,,,,,,,,,,,,,,,,,,,X,",
     ",,,,,,,,,,,,=,,,,,,,,=,,,",
     ",,,,,,,,,,,,,,,,,,,,,,,,,",
-    ",A,###t#####t####W####,,,",
-    ",,,#.....#.....#.....#,,,",
-    ",,,#.....+........2..#,,,",
-    ",A,#..%..#...T.#.....#,,,",
-    ",,,#.....#.....#.....#,,,",
-    ",,,#####+#.###########,,,",
-    ",,,+.....#...&......!#,,,",
-    "S,!#...T.#...T.#..M..#,,,",
-    ",,,#!....W.T...#....1#,,,",
-    ",,,#############W#####,,,",
-    ",,,,,,,,,,,,T,,,,,,,,,,,,",
-    ",,,,,,,,,,,,,A,,,,,,,,,,,",
+    ",A:###t#####t####W####:,,",
+    ",,:#.....#.....#.....#:,,",
+    ",,:#.....+........2..#:,,",
+    ",A:#..%..#...T.#.....#:,,",
+    ",,:#.....#.....#.....#:,,",
+    ",,:#####+#.###########:,,",
+    ",,:+.....#...&......!#:,,",
+    "S,!#...T.#...T.#..M..#:,,",
+    ",,:#!....W.T...#....1#:,,",
+    ",,:#############W#####:,,",
+    ",,::::::::::T::::::::::,,",
+    ",,,,,,,,,,,::A,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,,,,,,,,,,"
    ],
    "any": {
@@ -3250,8 +3474,8 @@
      "leap",
      "take"
     ],
-    "etats": 235,
-    "ms": 2,
+    "etats": 228,
+    "ms": 7,
     "valide": true
    },
    "cent": {
@@ -3267,8 +3491,8 @@
      "leap",
      "take"
     ],
-    "etats": 1250,
-    "ms": 9,
+    "etats": 1371,
+    "ms": 38,
     "valide": true
    }
   },
@@ -3282,19 +3506,19 @@
    "map": [
     ",,,,,,,,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,=,,,,,,,3X",
-    ",,,,,,,,,,,=,,,,,,,,,,",
+    ",,,,,,,,:::=:::,,,,,,,",
     ",,,,,,,,,##t##,,,,,,,,",
-    ",,,,,,,,,#2..#,,,,,,,,",
-    ",o,,,,,,,#...#,,,T,,,,",
-    ",,,#####W###.##Wt##,,,",
-    ",,,#...$.#$..#.*..#,,,",
-    ",,,#.....+...+..1.#,,,",
-    ",,,#+#####...####+#,=,",
-    ",,,#.....#.l.#....W,,,",
-    ",,,+..T..#.$o#.T..#,,,",
-    ",,!#!....+...+....#,,,",
-    ",,,###########+####,,,",
-    ",,,,,,,,,,,,,!,,,,,,,,",
+    ",,,,,,,,,#2;;#,,,,,,,,",
+    ",o:,,,,,,#;;;#,,,T,:,,",
+    ",,:#####W###.##Wt##:,,",
+    ",,:#...$.#$..#.*..#:,,",
+    ",,:#.....+...+..1.#:,,",
+    ",,:#+#####...####+#:=,",
+    ",,:#.....#.l.#....W:,,",
+    ",,:+..T..#.$o#.T..#:,,",
+    ",,!#!....+...+....#:,,",
+    ",,:###########+####:,,",
+    ",,,,,,,,,,,,,!,,,,,:,,",
     ",,,,,,,,,,,,,,,,A,=,,,",
     ",,,,,,S,,,,,,,,,,,,,,,"
    ],
@@ -3303,7 +3527,7 @@
     "actions": "EEEEEEEENNNNNENeNENwNWNNnEEEEEENNN",
     "kit": 0,
     "prouve": true,
-    "alertes": 0,
+    "alertes": 1,
     "sortie": "21,1",
     "hauteur": 2,
     "outils": [
@@ -3311,25 +3535,25 @@
      "leap",
      "takedown"
     ],
-    "etats": 256,
-    "ms": 2,
+    "etats": 247,
+    "ms": 3,
     "valide": true
    },
    "cent": {
     "tours": 48,
-    "actions": "EEEEEEEENNNNNWWWNWWNNNNSWWWNENEEEeSevNnEEEEEENNN",
+    "actions": "EEEEEEEENNWNNNWWWWNWNNNNSWWWNENEEEeSeNnEEEEEENNN",
     "kit": 0,
     "prouve": true,
-    "alertes": 1,
+    "alertes": 2,
     "sortie": "21,1",
     "hauteur": 2,
     "outils": [
+     "lamp",
      "climb",
-     "leap",
-     "throw"
+     "leap"
     ],
-    "etats": 896,
-    "ms": 6,
+    "etats": 445,
+    "ms": 5,
     "valide": true
    }
   },
@@ -3343,21 +3567,21 @@
    "map": [
     ",,,,,,,,,,,,,,,,,,,,,,,,,,",
     "X4,,,,,,,,,,,,,,,A,,,,,,,,",
-    ",=,,,,A,,,,,,,,,,,,=C,,,,,",
-    ",,C,,,,,,##########t###,,,",
-    ",,,,,,,,,W....+.../.$.#,,,",
-    ",,,,,,,,,#....#.C.#...#,o,",
-    ",,,,A,,,,#.l..#.T3#...#,,,",
-    ",,,,,,,,,#....#...#...#,,,",
-    ",,=,,,,,,#....#...#...#,,,",
-    ",,,#######+####+t####+#,,,",
-    ",,,#.....#....#.1.W,,,!,,,",
-    ",,,#.....#..../...#,,,,,,S",
-    ",,,#.....#.l%.#.M.#,,,,,,,",
-    ",,,#.....+.2T.#...#,,,,,,,",
-    ",,,#..T&.#....#TT.#,,,,,,,",
+    ",=,,,,A,:::::::::::=C:::,,",
+    ",,C,,,,,,##########t###:,,",
+    ",,,,,,,,,W....+.../.$.#:,,",
+    ",,,,,,,,,#....#.C.#...#:o,",
+    ",,,,A,,,,#.l..#.T3#...#:,,",
+    ",,,,,,,,,#....#...#...#:,,",
+    ",,=,,,,,,#....#...#...#:,,",
+    ",,,#######+####+t####+#:,,",
+    ",,,#;;;;;#....#.1.W,,,!:,,",
+    ",,,#;;;;;#..../...#,,,,,,S",
+    ",,,#;;;;;#.l%.#.M.#,,,,,,,",
+    ",,,#;;;;;+.2T.#...#,,,,,,,",
+    ",,,#;;T&;#....#TT.#,,,,,,,",
     ",,,#######/######W#,,,,,,,",
-    ",,,,,,,,,!,,,,,,,,,,,,,,,,",
+    ",,:::::::!::::::::::,,,,,,",
     "X,,,A,,,,,,,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,,,,,,,,,,,"
    ],
@@ -3374,16 +3598,16 @@
      "leap",
      "take"
     ],
-    "etats": 13861,
-    "ms": 140,
+    "etats": 13852,
+    "ms": 164,
     "valide": true
    },
    "cent": {
-    "tours": 56,
-    "actions": "WWWNWNNNNWNNNNSSWNNWWSWWWSSSSSsEESSWN.wNwWWWWSEWSWWWwWSS",
+    "tours": 55,
+    "actions": "WWWNWNNNNWNNNNSSWNNWWSWWWSSSSSsEESSWwNNwWWWWSESWWWWwWSS",
     "kit": 0,
     "prouve": false,
-    "alertes": 2,
+    "alertes": 4,
     "sortie": "0,17",
     "hauteur": 2,
     "outils": [
@@ -3391,12 +3615,11 @@
      "push",
      "climb",
      "leap",
-     "takedown",
-     "take",
-     "drop"
+     "drop",
+     "take"
     ],
-    "etats": 905996,
-    "ms": 11533,
+    "etats": 904420,
+    "ms": 14492,
     "valide": true
    }
   },
@@ -3405,63 +3628,70 @@
    "nom": "L'observatoire",
    "lieu": "Place aux Herbes",
    "gabarit": 4,
-   "graine": 4004,
-   "taille": "22×19",
+   "graine": 4005,
+   "taille": "22×21",
    "map": [
-    ",,,,,,,,,S,,,,,,,,,,,,",
+    ",X,,,,,,,,,,,,,,,X,,,,",
+    ",4,,A,,,,,,,,,,,A,,,,,",
     ",,,,,,,,,,,,,,,,,,,,,,",
-    ",,,,,,!,,,,,,,,,,,,,,,",
-    ",,,####+########W##,,,",
-    ",,,#.....#!...+...#,,,",
-    ",,,#..%..#.M.T#B$.#,,,",
-    ",,,#.....#..1.#!..#C,,",
-    ",,,##+t########t.##,,,",
-    ",,,#.....#,,,,#...#,,,",
-    ",A,WT.2..#,,,,#...#,=,",
-    ",,,#&....#,,,,#...#,,,",
-    ",,,##/###########/#,,,",
-    ",,,#B....#....#.T.#,,,",
-    ",,,#..l..#o...#l&g#,,,",
-    ",,,#.....+....+.3.W,,,",
-    ",,,#######/########,A,",
-    ",,,,,,,,,,,!,,,,,,,,,X",
-    ",,,,,,,,,,,,,,=,,,,A4,",
-    ",X,,,,,,,,,,,,,,,,,,,,"
+    ",,:############t###:,,",
+    ",o:#&T;;;+..g#;;;1#:,,",
+    ",,:#;;;;;#.3.+;M;;#:,,",
+    ",,:#;;;;;#...#;;C;#:,,",
+    ",,:W;;;;;#!.$#;;;;#:,,",
+    ",,:#+#t########W###:,,",
+    ",,:W.....#,,,#....#:,,",
+    ",,:#.....#,,,#.&T.#:,,",
+    ",,:#.....#,,,#....W:,,",
+    ",,:#.....#,,,#....#:,,",
+    ",,:###.####t###+###:,,",
+    ",,!#.....#B..#....#:,,",
+    ",,:+.2T.$#...#..B.#:,,",
+    ",,:#.....+........#:,,",
+    ",,:#######+########:,,",
+    ",,,,,,,,,!,,,,,,,,,:,,",
+    ",,=,,,,,A,,,,,,,,,,=,,",
+    ",,,,,,,,,,,,,,S,,,,,,,"
    ],
    "any": {
-    "tours": 25,
-    "actions": "ESSEEEEEESWsWwWEEnnWWWWWN",
+    "tours": 28,
+    "actions": "ENEEEEnNNNNNNWNwWnNENNWNNEnN",
     "kit": 0,
     "prouve": true,
-    "alertes": 2,
-    "sortie": "9,0",
+    "alertes": 1,
+    "sortie": "17,0",
     "hauteur": 2,
     "outils": [
-     "climb",
-     "leap",
-     "take"
-    ],
-    "etats": 16138,
-    "ms": 176,
-    "valide": true
-   },
-   "cent": {
-    "tours": 50,
-    "actions": "WSSWSSSSSWNWSSSWSSSeEEEEEEEEEEsEWnnNNNNWWwWNWNnWWN",
-    "kit": 0,
-    "prouve": false,
-    "alertes": 4,
-    "sortie": "9,0",
-    "hauteur": 2,
-    "outils": [
-     "take",
      "climb",
      "leap",
      "drop",
-     "hook"
+     "push",
+     "take"
     ],
-    "etats": 923329,
-    "ms": 10830,
+    "etats": 26885,
+    "ms": 355,
+    "valide": true
+   },
+   "cent": {
+    "tours": 49,
+    "actions": "WWWNNWWNNNWWeNWWnNNNWWNWNnNNEeEEEEEE7NSsEe5eNN5nN",
+    "kit": 0,
+    "prouve": false,
+    "alertes": 4,
+    "sortie": "17,0",
+    "hauteur": 2,
+    "outils": [
+     "lamp",
+     "close",
+     "climb",
+     "leap",
+     "zip",
+     "drop",
+     "hook",
+     "grab"
+    ],
+    "etats": 904396,
+    "ms": 13859,
     "valide": true
    }
   },
@@ -3470,65 +3700,60 @@
    "nom": "Le cabinet du collectionneur",
    "lieu": "Ruelle de l'Écu",
    "gabarit": 5,
-   "graine": 5000,
-   "taille": "24×19",
+   "graine": 5001,
+   "taille": "25×17",
    "map": [
-    ",,,,,,,,,,,,,,,,,,,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,,,,,,",
-    ",,,,,,,#####Wt#####W#T,,",
-    "S,,,,,,+.f$#..2.#4..#,,,",
-    ",,,,,,!#!..+....+..!#,,,",
-    ",,,#######/##t/##+###,,,",
-    ",,,W...#!T.+....#.3.#o=,",
-    ",,,#...#.TT#.BT.#T&.#,,,",
-    ",,,#...#..&#....#...#,,,",
-    ",,,#.###+######+#####,,,",
-    ",,,#...+...#.l..#,,,,,,,",
-    ",,,#.M.#.C.#.$..#,,,,,,,",
-    ",,,#.T1#.f.+....#!,,,,,,",
-    ",,,#!..#T..#..../,,,,,,,",
-    ",A,###W##########,,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,A=,,,",
-    ",,,,,,,,,=,,,,,,,,A,,,5X",
-    ",,,,,,,,,,,X,,,,,,,,,,,,"
+    ",,,,,,,,,,,,,,,,,,,,,,X,,",
+    ",,,=,,,,,,,,,,,,,,,,,,,5,",
+    ",,,,,,,,,,C,,,!,,,,o,,,,,",
+    ",A,############+######:,,",
+    ",,,#....#...#.2.#;;;f#:,,",
+    ",,,#.l.T#3B.+.%.+;lT;#:,,",
+    ",,,#....+.B.#B4!#;;;;W:,,",
+    ",,,##.#####+##+#####/#:,,",
+    ",,,#....W...+;;;.....W:,X",
+    ",,,#....#!..#;$;#..T&#:,,",
+    ",,,###+###.####/######:,,",
+    ",,,,,!,,Wf;T+;*;#,,,,,:,,",
+    ",,,,,,,,#!;&#!;1#,,,,,,,,",
+    ",,,,=,,,##W######,,,,,,,,",
+    ",,A,,=,::T::::::::,,,,,,,",
+    ",,,,,,,,A::,,,,,,,,,,,,,,",
+    ",,,,,S,,,,,,,,,,,,,,,,,,,"
    ],
    "any": {
     "tours": 23,
-    "actions": "SEESSESSSSSSeNSESEEEseS",
+    "actions": "NNeEENeNEeNWWWWSSwSwWWs",
     "kit": 0,
     "prouve": true,
-    "alertes": 2,
-    "sortie": "11,18",
+    "alertes": 3,
+    "sortie": "5,16",
     "hauteur": 2,
     "outils": [
      "climb",
      "leap",
-     "take",
      "drop"
     ],
-    "etats": 2530,
-    "ms": 33,
+    "etats": 2454,
+    "ms": 35,
     "valide": true
    },
    "cent": {
-    "tours": 54,
-    "actions": "EESSSENEEEEEEENsSSSSSENeneEeswwWssWSWWWWSWwNNSESsEEEeS",
+    "tours": 35,
+    "actions": "NNeEENnEESEeNENNWNNNNSSEEE3SEEEEeEN",
     "kit": 0,
-    "prouve": false,
-    "alertes": 4,
-    "sortie": "11,18",
+    "prouve": true,
+    "alertes": 3,
+    "sortie": "24,8",
     "hauteur": 2,
     "outils": [
      "climb",
-     "takedown",
-     "body",
      "leap",
      "take",
-     "drop"
+     "smoke"
     ],
-    "etats": 1202950,
-    "ms": 16071,
+    "etats": 2287,
+    "ms": 25,
     "valide": true
    }
   },
@@ -3537,66 +3762,68 @@
    "nom": "Le pavillon de chasse",
    "lieu": "Montée des Carmes",
    "gabarit": 6,
-   "graine": 6000,
-   "taille": "27×21",
+   "graine": 6002,
+   "taille": "26×22",
    "map": [
-    ",,,,,,,,,,,,,,,,,,,,,,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,,,,A,,6,",
-    ",,,,,,,,,,,,,,,,,,,,,,,,,,X",
-    ",,,A,,,,,##t########,A,,,,,",
-    ",,,,,,,,,#1..L....o#,,,,,,,",
-    ",,,,,C,,,#.M.#.T...#,,,,,,,",
-    ",,,,,,,,,#.T.#.&...#,,,,,,,",
-    ",A,,,!,,,W...#.....#,,,,,,,",
-    ",,,###+##########+##t#W#,,,",
-    ",,,#.....#!&TW.....#.$o#,,,",
-    ",,,#.....+.T.#.%T..#f.2#,,,",
-    "S,,#..T..#...#...../.p.#,,,",
-    ",,,#/#####t+##+#t#####+#,,,",
-    ",,,,,T,,,W......3..#,!,,,=,",
-    ",,,,,,,,,#4........#,,=,,,,",
-    ",,,,,,,,,#.....CT$.#,,,,,,,",
-    ",,,,,,,,,#.........#,,,,,,,",
-    ",,,,,,,,,#W#########,,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,,,,,,,,,",
-    ",,,,=,,,,,,,,,,=,,,,=,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,,,,X,,,,"
+    ",,,,,,,,,,,,,,S,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,,,,,,T,,,,",
+    ",,:###+#,,,,,##Wt######:,,",
+    ",A:#;4;#,A,,,#....#...#:,,",
+    ",,:#;C;#,,,,!#..%.....#:,,",
+    ",,o#;T;#,,,,,+....#..f#:,,",
+    ",,:#;;;#,,,,,#....#..!#:,,",
+    ",,:#t/##,AA,,###+##+t##:,,",
+    ",,:#;;;#,,,,,#....+;;;#:A,",
+    ",,:#;%;#,=,,,#.3C.#;T;#:,,",
+    ",,:#o;;#,,,,,#$T..#&T;#:,,",
+    ",,:#;p;W,,,,,#....#T;;#:,,",
+    ",A:###L#,,,,,#....##t##:,,",
+    ",,:#1l.W,,,,,#;;;;#;;;#:,,",
+    ",,:#TM.#,,,,,/;2T;+;;;#:,,",
+    ",=:#...#,,,,,#;;B;#;&T#:,,",
+    ",,:#...#,,,,,#;;;;#;;;#:,X",
+    ",,:#W###,,,,,########+#:,,",
+    ",,,,,,,,,,,,,,,,,,,,!,,:,,",
+    ",6,,,,,,,,,,,,,,,,,,,,,,,,",
+    ",X,,,,,,,,,,,,,,,,,,,,,,,,"
    ],
    "any": {
     "tours": 31,
-    "actions": "EESSEEEeEENNnNneNWSWSWWwWWSSSwW",
+    "actions": "WSSWWSSSSSSSWWSsWWSwSWSEsSWwSSS",
     "kit": 0,
     "prouve": true,
-    "alertes": 3,
-    "sortie": "0,11",
+    "alertes": 2,
+    "sortie": "1,21",
     "hauteur": 2,
     "outils": [
      "climb",
      "leap",
-     "take",
-     "drop"
+     "takedown",
+     "take"
     ],
-    "etats": 14783,
-    "ms": 221,
+    "etats": 12575,
+    "ms": 189,
     "valide": true
    },
    "cent": {
-    "tours": 66,
-    "actions": "SSEEEEEeEEeSSEEEEEEWW...nWNNNENWWWNnNWSWSSeeNNNesEeESeSSESSNSsSSSS",
+    "tours": 60,
+    "actions": "SESSsSENSSSSSSssSSeewnNSNEnWSWWWWNsWwWWWWwNNSEESsSwNWSSsWSWW",
     "kit": 0,
     "prouve": false,
-    "alertes": 7,
-    "sortie": "22,20",
+    "alertes": 6,
+    "sortie": "1,21",
     "hauteur": 2,
     "outils": [
      "climb",
      "leap",
-     "drop",
      "take",
-     "ko"
+     "push",
+     "takedown",
+     "drop"
     ],
-    "etats": 952664,
-    "ms": 13873,
+    "etats": 712952,
+    "ms": 11386,
     "valide": true
    }
   },
@@ -3610,56 +3837,55 @@
    "map": [
     ",,,,,,,,,,,,,,,,,,,,,,,,",
     ",,,,,,A,,,,,,,,,,,,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,,,,,,",
+    ",,,,,,,,::::::::::::::,,",
     ",,,,,,,,,##tW########,,,",
     ",,,,,,,,,#....T#T...#,,,",
     ",,,,=,,,,#.%...#.l..#!,,",
-    ",,,,,,,,T#.....+....+,,S",
-    ",,,#########/########,,,",
-    ",,,#.....#....B#,,,,,,,,",
-    ",,,#..M..#.&T2B#,A,=,,,,",
-    ",,,#.1.../.....#,,,,,=,,",
-    ",,,#!....#!....W,,,,,,,,",
-    ",,,#############,,,,,,,,",
+    ",,:,,,,,T#.....+....+,,S",
+    ",,:#########/########,,,",
+    ",,:#.....#....B#,,,,,,,,",
+    ",,:#..M..#.&T2B#,A,=,,,,",
+    ",,:#.1.../.....#,,,,,=,,",
+    ",,:#!....#!....W,,,,,,,,",
+    ",,:#############,,,,,,,,",
     ",,,,,,,,,,,,,,,,,A,,,,,,",
     "X,,,,,,,,,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,,,,,,,,,"
    ],
    "any": {
-    "tours": 43,
-    "actions": "WWSSWWSsWWWWwNNWWwe.wwWSEEEEENWneEEEEEEEeEN",
+    "tours": 42,
+    "actions": "WWSSWWSsWWWWwNWNWwwWSEEESEESEEEeEEEENeNNNN",
+    "kit": 0,
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "23,6",
+    "hauteur": 2,
+    "outils": [
+     "climb",
+     "leap",
+     "take",
+     "lamp"
+    ],
+    "etats": 3707,
+    "ms": 16,
+    "valide": true
+   },
+   "cent": {
+    "tours": 47,
+    "actions": "WWWNWWWWWNNWSsWWwswswNWNEEEEEENnNNWSEEEEEEEEEEE",
     "kit": 0,
     "prouve": true,
     "alertes": 2,
     "sortie": "23,6",
     "hauteur": 2,
     "outils": [
+     "lamp",
      "climb",
      "leap",
-     "takedown",
      "take"
     ],
-    "etats": 5769,
-    "ms": 26,
-    "valide": true
-   },
-   "cent": {
-    "tours": 47,
-    "actions": "WWWWWWWWNNWSSWeeeNESSSWwwWSEEEEENWneEEEEEEEneSE",
-    "kit": 0,
-    "prouve": true,
-    "alertes": 4,
-    "sortie": "23,6",
-    "hauteur": 2,
-    "outils": [
-     "climb",
-     "takedown",
-     "body",
-     "take",
-     "leap"
-    ],
-    "etats": 18776,
-    "ms": 87,
+    "etats": 22206,
+    "ms": 103,
     "valide": true
    }
   },
@@ -3672,47 +3898,45 @@
    "taille": "23×16",
    "map": [
     ",,,,,,,,,,,,,,,,,,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,,,,,",
-    ",,,,,,T,,,,,,,,,!,,,,,,",
-    ",,,#######,,A,,##/##,,,",
-    ",,,#$.l..W,,,,,#...#,,,",
-    ",,,#.....#,,,,,#...W,,,",
-    ",,,###+#########/###,,,",
-    "S,,#$.l..#..2...l*.W,,,",
-    ",,,#.....#.....#..1#,,,",
+    ",,,,,:::,,,,,,,,,,,,,,,",
+    ",,::::T::::,,,::!::::,,",
+    ",,:#######,,A,,##/##,,,",
+    ",,:#$;l;;W,,,,,#...#,,,",
+    ",,:#;;;;;#,,,,,#...W,,,",
+    ",,:###+#########/###,,,",
+    "S,:#$.l..#..2...l*.W,,,",
+    ",,:#.....#.....#..1#,,,",
     ",,!#####.###+###+t##,,,",
-    ",,,+.....+....!#o..#,,,",
-    ",,,#!....#.....W..$#,A,",
-    ",,,#################,,,",
+    ",,:+.....+;;;;!#o..#,,,",
+    ",,:#!....#;;;;;W..$#,A,",
+    ",,:#################,,,",
     ",,=,,,,,,,,,,,,,,,,,,,,",
     ",,,,A,,o,,,,,,,,,,,=,3,",
     ",,,,,,,,,,,,,,,,,,,,X,,"
    ],
    "any": {
     "tours": 37,
-    "actions": "SSSEEEEEEEEEEEEEENEESEENNenEESSSSSsSE",
+    "actions": "EENNNNNEEEESEEEsSEEEEEEe..SEESSSSSsSE",
     "kit": 0,
     "prouve": true,
     "alertes": 2,
     "sortie": "20,15",
     "hauteur": 2,
     "outils": [
-     "lamp",
      "climb",
      "leap",
-     "takedown",
      "drop"
     ],
-    "etats": 1440,
-    "ms": 10,
+    "etats": 2435,
+    "ms": 13,
     "valide": true
    },
    "cent": {
-    "tours": 59,
-    "actions": "EENNNNNEEEESsSSSWWEENNWWNEEEEESSEEEEEE.ESEEESSWsWWWSsSEEEEE",
+    "tours": 58,
+    "actions": "EENNNNNEEEESsSSSWWEENNWWNEEEEESSEEEE.EEeSEESSWsWWWSsSEEEEE",
     "kit": 0,
     "prouve": true,
-    "alertes": 2,
+    "alertes": 3,
     "sortie": "20,15",
     "hauteur": 2,
     "outils": [
@@ -3720,8 +3944,8 @@
      "leap",
      "takedown"
     ],
-    "etats": 2240,
-    "ms": 18,
+    "etats": 628,
+    "ms": 3,
     "valide": true
    }
   },
@@ -3730,61 +3954,69 @@
    "nom": "Le cercle des négociants",
    "lieu": "Rue de la Monnaie",
    "gabarit": 3,
-   "graine": 9001,
-   "taille": "28×16",
+   "graine": 9002,
+   "taille": "30×18",
    "map": [
-    ",X,,,,,,,,,,,,,,,,,,,,,,,,,,",
-    ",4,,,,,,,,,,,,,,,,,,,,,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,!,,,,,,,,",
-    ",,,,,,,,,##W######+######,,,",
-    ",,,A,,,,,#!...+....#!2..#,,,",
-    ",,,,,=,A,#..&.#..$.+.3C.#,,,",
-    ",,,,,,,,,#..T.#....#....#,,,",
-    ",,,##Wt#####+###.########,,,",
-    ",,,#.....#....+....#,,,,,,,,",
-    "X,,#..MC....T.#.l..#,,,,,,A,",
-    ",,,W.BC1.#....#T%..#,A,,,,,,",
-    ",,,#.B...#....#B...#,,,,,,,,",
-    ",A,##############+##,,,A,,,,",
-    ",,,,,,,,,,,,,,,,!,,,,,,,,,,,",
-    ",,,,,,,,,,,,,,,,,,,,,,,o,,,,",
-    ",,,,,,,,,,,,,,,,S,,,,,,,,,,,"
+    ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+    ",,,,,,A,,,,,,,,AA,,,,,,,,,,,4X",
+    ",,,,,,,,,,,,,,,,,,,,,,,,,,==,,",
+    ",,:#########W#########,,,,,,,,",
+    ",,:#;;;;;+.....#;;;;;#,,,,,,,,",
+    ",,:#;;;;;#...T.#;;;;;#,,A,=,,,",
+    ",,:#;;;;;#.C.T.#;2l3;W,,,,,,,,",
+    ",,:#;;;;;#...../;;;;;#,,,,,,,,",
+    ",,:#!;;$;#.....#;TT;;#,!,,,:,,",
+    ",,:##/#######+######+#t#+##:,,",
+    "S,:+.....#;;;;;#......o&..#:,,",
+    ",,!#...../;;l;;#..M..#.T..#:,,",
+    ",,:#.....#;C;;;#.1...#....#:,,",
+    ",,:#.$..!#;;;;;#...B!#....#:,,",
+    ",,:####################W###:,X",
+    ",,:::::::::::::::C::::::::::,,",
+    ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+    ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
    ],
    "any": {
-    "tours": 29,
-    "actions": "NENNNNNNWWSW.NnWwWWSswWNWwwWN",
+    "tours": 40,
+    "actions": "EEEEESEEEEEEwSEEEEEeENEE...NNEESEsSEEEeE",
     "kit": 0,
-    "prouve": true,
-    "alertes": 2,
-    "sortie": "0,9",
+    "prouve": false,
+    "alertes": 0,
+    "sortie": "29,14",
     "hauteur": 2,
     "outils": [
+     "close",
+     "push",
      "climb",
-     "leap",
      "takedown",
-     "take"
+     "take",
+     "leap"
     ],
-    "etats": 19353,
-    "ms": 264,
+    "etats": 757828,
+    "ms": 14308,
     "valide": true
    },
    "cent": {
-    "tours": 47,
-    "actions": "ENNNNNNNWWSW.NeSNsssEWsWWWSSWNeSSWwWWSswWNWwwWN",
+    "tours": 52,
+    "actions": "EEEEEENNEEWWSSSSSENNEEEESEEEEENNeESwEnEE<SENSsSEEEeE",
     "kit": 0,
     "prouve": false,
-    "alertes": 2,
-    "sortie": "0,9",
+    "alertes": 5,
+    "sortie": "29,14",
     "hauteur": 2,
     "outils": [
+     "push",
      "climb",
      "takedown",
      "take",
      "body",
+     "close",
+     "throw",
+     "drop",
      "leap"
     ],
-    "etats": 814030,
-    "ms": 12180,
+    "etats": 814075,
+    "ms": 18563,
     "valide": true
    }
   },
@@ -3793,63 +4025,72 @@
    "nom": "La villa des Glycines",
    "lieu": "Rue du Guet",
    "gabarit": 4,
-   "graine": 10000,
-   "taille": "22×19",
+   "graine": 10001,
+   "taille": "23×22",
    "map": [
-    ",,,,,,,,,,,,,,,,,,,,X,",
-    "X,,,,,,A,,,,,,,,,,,,4,",
-    ",,Ao,,,,,,,,,,,,,,,,,,",
-    ",,,##tW###t####t###,,,",
-    ",A,#....+....+....#,,,",
-    ",,,#.&T.#.MT.#.2..#,,,",
-    ",,,#....#1...#..g.#,,,",
-    ",,,####+#######.###,,,",
-    ",A,#....#,,,,#B...#,,,",
-    ",,,#$3..#,,,,#.lC.#,,,",
-    ",,,#!...#,,,,W....#,,,",
-    ",,,###+########+t##,,,",
-    ",,,#.&T......+....#,,,",
-    ",,,#.TB.#$l..#....#,,,",
-    ",,,#....#....#....#,,,",
-    ",,,#W######+#####/#,,,",
-    ",,,,,,,,,,!,,,,,!,,,,,",
-    ",,,,,,,,,,,,,,,=,,,,,,",
-    ",,,,,,,S,,,,,,,,,,,,,,"
+    ",,,,,,,,,,,,,X,,,,,,,,,",
+    ",,,,,,,=,=,,,,,,,,,,,4,",
+    ",,:::::::::::::::::::,X",
+    ",,,##########W##t###:,,",
+    ",,,#.....#!...#...1#:,,",
+    ",,,#...B./....#.M..W:,,",
+    ",=,#.....#.T&.#....#:,,",
+    ",,,#.....#.........#:,,",
+    ",,,#.....######t#+##:,,",
+    ",,,#;;;;;#,,,,#.$..#:,,",
+    ",,,#;3l2;#,,,,#....#:,,",
+    ",,,#&;;;;#,,,,W....#:,,",
+    ",,,#T;;;;#,,,,#....#:A,",
+    ",,,###t.#########+##:,,",
+    ",,,+.........!#;;;;#:,,",
+    "S,!#B..........;C;;#:,,",
+    ",,,#.g$.......#;;;;#:,,",
+    ",,,#..........#;;TT#:,,",
+    ",,,#####+###########:,,",
+    ",,,,,,,,,,,,,,,,,,,o:,,",
+    ",,A,,,,,,,,,,,,,A,,,,,,",
+    ",,,,,,,,,,,,,,,,,,,,,,,"
    ],
    "any": {
-    "tours": 32,
-    "actions": "NNWWWNnEEenNNNNN.ENENWWWNnWWWWWW",
-    "kit": 0,
-    "prouve": true,
-    "alertes": 1,
-    "sortie": "0,1",
-    "hauteur": 2,
-    "outils": [
-     "climb",
-     "leap",
-     "takedown",
-     "take"
-    ],
-    "etats": 20945,
-    "ms": 211,
-    "valide": true
-   },
-   "cent": {
-    "tours": 47,
-    "actions": "NNWWWNnEEeENWWWWN.WnEENENNNWWeNEESENWWWNnWWWWWW",
+    "tours": 29,
+    "actions": "ENESEE...EESSNWnnn66NnN6WNNnN",
     "kit": 0,
     "prouve": false,
     "alertes": 1,
-    "sortie": "0,1",
+    "sortie": "13,0",
     "hauteur": 2,
     "outils": [
-     "climb",
+     "lamp",
+     "hook",
      "leap",
+     "zip",
+     "grab",
      "drop",
-     "take"
+     "climb"
     ],
-    "etats": 682460,
-    "ms": 8988,
+    "etats": 643825,
+    "ms": 7629,
+    "valide": true
+   },
+   "cent": {
+    "tours": 33,
+    "actions": "ENESE.E..EESSEN8nnn66eNnNWWwnENnN",
+    "kit": 0,
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "13,0",
+    "hauteur": 2,
+    "outils": [
+     "lamp",
+     "zip",
+     "leap",
+     "hook",
+     "takedown",
+     "take",
+     "climb"
+    ],
+    "etats": 58396,
+    "ms": 601,
     "valide": true
    }
   },
@@ -3864,23 +4105,39 @@
     ",,,,,,,,,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,,=,,,,,",
     ",,,,,,,T,,,,,,,,,,,,,,X",
-    ",,,,A,,##t####W#####,,,",
-    ",,,,A,,#$../l&4+l*1#,,,",
-    "S,,,!,,W...#.T.#...#,,,",
-    ",,,##+######...#...#,,,",
-    ",,,#ol.#!....2.#...#,,,",
-    ",,,W.3.+.....$.#..!#,,,",
-    ",,,##t###t####/#####,A,",
-    ",,,+...#ff.#.l.#,,,,,,,",
-    ",,!#.....$.....#,,,,,,,",
-    ",,,#######W#####,,,A,,,",
+    ",,,,A,,##t####W#####:,,",
+    ",,,,A,,#$../l&4+l*1#:,,",
+    "S,:,!,,W...#;T;#...#:,,",
+    ",,:##+######...#...#:,,",
+    ",,:#ol.#!....2.#;;;#:,,",
+    ",,:W.3.+.....$.#;;!#:,,",
+    ",,:##t###t####/#####:A,",
+    ",,:+...#ff;#;l;#,,,,:,,",
+    ",,!#....;$;.;;;#,,,,,,,",
+    ",,:#######W#####,,,A,,,",
     ",,,,,,,,,,,,,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,,,,,,5,",
     ",,,,,,,,,,,,,,,,,,,,,X,"
    ],
    "any": {
-    "tours": 35,
-    "actions": "SSSEEENNEe.EEEEEeNN.eEEWWWNEEEEEeEN",
+    "tours": 33,
+    "actions": "SSSEEENNEeEEEEENeNeEEWWWNEEEEEeEN",
+    "kit": 0,
+    "prouve": true,
+    "alertes": 7,
+    "sortie": "22,2",
+    "hauteur": 2,
+    "outils": [
+     "climb",
+     "leap"
+    ],
+    "etats": 182,
+    "ms": 2,
+    "valide": true
+   },
+   "cent": {
+    "tours": 49,
+    "actions": "SSSEEENNEeEEnSWSSsSeSESEnN4EENNsNNeEEWWWNEEEEEeEN",
     "kit": 0,
     "prouve": true,
     "alertes": 8,
@@ -3888,27 +4145,13 @@
     "hauteur": 2,
     "outils": [
      "climb",
-     "leap"
-    ],
-    "etats": 1940,
-    "ms": 18,
-    "valide": true
-   },
-   "cent": {
-    "tours": 48,
-    "actions": "SSSEEESseEEEEESEnNE.NENNNNeEEWWWNWSwWWWSWSWwWwWN",
-    "kit": 0,
-    "prouve": true,
-    "alertes": 9,
-    "sortie": "0,5",
-    "hauteur": 2,
-    "outils": [
-     "climb",
      "leap",
-     "takedown"
+     "smoke",
+     "takedown",
+     "body"
     ],
-    "etats": 776,
-    "ms": 23,
+    "etats": 2352,
+    "ms": 16,
     "valide": true
    }
   },
@@ -3922,51 +4165,50 @@
    "map": [
     ",,,,,,,,,,,,,,X,,,,,,,,,,",
     ",,,A,Ao,,,,,,=,,,,,,,=,6,",
-    ",o=,,,,,,,,,,,!,,,,,,,,,X",
-    ",,,######tW##+########,,,",
-    ",,,#....#...#...#!T..#,,,",
-    ",,,#.l..#.T.+.l.#.&..#,,,",
-    ",,,#....#...#.$.#....#,,,",
-    ",,,#..../...#.../....#,,,",
-    ",,,###+###########/t##,,,",
-    ",C,#.l..#,,,,,,,#....#,,,",
-    ",,,#.$..W,,,,,,,#..B.#,,,",
-    ",,,#....#,,,,,,,#..C&#,,,",
-    ",,,#....#,,,,,,!#...T#,,,",
-    ",,,####+######+####L##,,,",
-    ",,,#!pT.+.3..42.#!...#,,,",
-    ",,,#f.T.#.....T.#BM..#,,,",
-    "S,,+....#!....$.#B.1.#,,,",
-    ",,,#######W#########W#,,,",
-    ",,,,,,,,,,,,T,,,,,,,,,,,,",
+    ",o=:::::::::::!::::::::,X",
+    ",,:######tW##+########:,,",
+    ",,:#....#;;;#...#!T..#:,,",
+    ",,:#.l..#;T;+.l.#.&..#:,,",
+    ",,:#....#;;;#.$.#....#:,,",
+    ",,:#..../;;;#.../....#:,,",
+    ",,:###+###########/t##:,,",
+    ",C:#.l..#,,,,,,,#;;;;#:,,",
+    ",,:#.$..W,,,,,,,#;;B;#:,,",
+    ",,:#....#,,,,,,,#;;C&#:,,",
+    ",,:#....#,,,,,,!#;;;T#:,,",
+    ",,:####+######+####L##:,,",
+    ",,:#!pT.+.3..42.#!...#:,,",
+    ",,:#f.T.#.....T.#BM..#:,,",
+    "S,:+....#!....$.#B.1.#:,,",
+    ",,:#######W#########W#:,,",
+    ",,,,,,,,,,,,T,,,,,,,,,:,,",
     ",,,,,,,,,,,,,=,,,,,,,,,,,",
     ",,,,,,,,,,,,,,,,,,,,,,,,,"
    ],
    "any": {
-    "tours": 46,
-    "actions": "EEEEEENNW.ENeEEEEEeEEseSWSESEeENNNNNNNNNNNNNNN",
+    "tours": 45,
+    "actions": "EEEEEEENNNeEEEEEeEEsSeNWSESEeENNNNNNNNNNNNNNN",
     "kit": 0,
     "prouve": false,
     "alertes": 5,
     "sortie": "24,2",
     "hauteur": 2,
     "outils": [
-     "lamp",
      "climb",
      "leap",
-     "ko",
+     "takedown",
      "take"
     ],
-    "etats": 932629,
-    "ms": 13774,
+    "etats": 944345,
+    "ms": 15303,
     "valide": true
    },
    "cent": {
-    "tours": 69,
-    "actions": "NNNNNNNEEEeSEEESSSEESEEEESSWWWWSEEEEEENEeNWsNNNENWNnwWnNewwSWNNNNNNEN",
+    "tours": 72,
+    "actions": "NNNNNNNEEEeSEEESSSsSeSEEENEWWWWSEEEEEENEENEESENNNNWnWNnwWnNewwSWNNNNNNEN",
     "kit": 0,
-    "prouve": true,
-    "alertes": 7,
+    "prouve": false,
+    "alertes": 6,
     "sortie": "14,0",
     "hauteur": 2,
     "outils": [
@@ -3974,13 +4216,12 @@
      "climb",
      "leap",
      "takedown",
-     "drop",
-     "take",
      "body",
-     "unlock"
+     "take",
+     "drop"
     ],
-    "etats": 503799,
-    "ms": 7651,
+    "etats": 628441,
+    "ms": 10118,
     "valide": true
    }
   }

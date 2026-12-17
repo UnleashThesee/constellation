@@ -408,5 +408,71 @@ export function genererNiveau(seed, P) {
     if (t < 0.22) deco.zones.push([`${r.x0},${r.y0},${r.x1},${r.y1}`, tapis[1 + (r.id % 2)]]);
     else if (t < 0.6) deco.zones.push([`${r.x0},${r.y0},${r.x1},${r.y1}`, sols[r.id % sols.length]]);
   }
-  return { graine: seed, map: g.map((row) => row.join('')), guards, lamps, torch, deco };
+  const def = { graine: seed, map: g.map((row) => row.join('')), guards, lamps, torch, deco };
+  rythmer(def, seed, P, rooms);
+  return def;
+}
+
+// --- la musique et ce qui en dépend --------------------------------------------------------------------------------
+// Tirage séparé (le plan ne change pas) : motif rythmique, tempo, sols bruyants, lumières qui battent la mesure.
+//   P.silences : nombre de temps de silence dans le motif de 16 temps ; P.gravier : allées de gravier autour du bâtiment ;
+//   P.grince : part des salles au parquet qui grince ; P.pulses : nombre de plafonniers qui battent la mesure.
+export function rythmer(def, seed, P, rooms) {
+  const R = alea(seed * 7 + 991);
+  const pick = (a) => a[Math.floor(R() * a.length)];
+  const melange = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  // motif : 4 mesures de 4 temps ; un coup sur chaque premier temps, d'autres coups çà et là, des silences en fin de phrase
+  const m = '................'.split('');
+  for (let k = 0; k < 4; k++) { m[k * 4] = 'X'; if (R() < 0.55) m[k * 4 + 2] = 'X'; }
+  if (R() < 0.5) m[pick([3, 7, 11])] = 'X';
+  const ns = P.silences === undefined ? 2 : P.silences;
+  const blocs = ns <= 0 ? [] : ns === 1 ? [[15]] : ns === 2 ? [[14, 15]] : ns === 3 ? [[13, 14, 15]] : [[6, 7], [14, 15]];
+  for (const b of blocs) for (const k of b) m[k] = '_';
+  def.rythme = m.join('');
+  def.tempo = 84 + 4 * Math.floor(R() * 6);
+  const g = def.map.map((r) => r.split(''));
+  const H = g.length, W = g[0].length;
+  const at = (x, y) => (y >= 0 && y < H && x >= 0 && x < W ? g[y][x] : ' ');
+  // gravier : une bande d'un pas le long de deux ou trois façades
+  if (P.gravier) {
+    const bati = (c) => '#BTW+/Lt&'.includes(c) || c === '.' || c === 'M' || c === '%';
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y][x] === '#') { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const cotes = melange([0, 1, 2, 3]).slice(0, 2 + (R() < 0.5 ? 1 : 0));
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (g[y][x] !== ',') continue;
+        let pres = false;
+        for (let dy = -1; dy <= 1 && !pres; dy++) for (let dx = -1; dx <= 1; dx++) if (bati(at(x + dx, y + dy))) { pres = true; break; }
+        if (!pres) continue;
+        const cote = y < y0 ? 0 : x > x1 ? 1 : y > y1 ? 2 : x < x0 ? 3 : -1;
+        if (cotes.includes(cote)) g[y][x] = ':';
+      }
+    }
+  }
+  // parquet qui grince : quelques salles entières
+  if (P.grince && rooms) {
+    for (const r of melange(rooms)) {
+      if (R() >= P.grince) continue;
+      for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) if (at(x, y) === '.') g[y][x] = ';';
+    }
+  }
+  def.map = g.map((r) => r.join(''));
+  // plafonniers qui battent la mesure
+  def.pulses = {};
+  if (P.pulses) {
+    const pl = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y][x] === 'l') pl.push([x, y]);
+    for (const [x, y] of melange(pl).slice(0, P.pulses)) {
+      const type = Math.floor(R() * 3), ph = pick([0, 2]);
+      let pu = '';
+      for (let b = 0; b < 16; b++) {
+        if (type === 0) pu += (b + ph) % 4 < 2 ? '1' : '0'; // deux temps allumé, deux temps éteint
+        else if (type === 1) pu += (((b >> 2) + (ph >> 1)) & 1) === 0 ? '1' : '0'; // une mesure sur deux
+        else pu += def.rythme[b] === 'X' ? '0' : '1'; // s'éteint sur les coups
+      }
+      def.pulses[`${x},${y}`] = pu;
+    }
+  }
+  return def;
 }

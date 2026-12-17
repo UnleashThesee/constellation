@@ -114,4 +114,9 @@ export const ATLAS = { cell: 18, w: 512, h: 256, frames: {
   bulle_z: [15, 6],
   chevron: [0, 7],
   blanc: [1, 7],
+  grince: [2, 7],
+  grince2: [3, 7],
+  gravier: [4, 7],
+  gravier2: [5, 7],
+  note: [6, 7],
 } };

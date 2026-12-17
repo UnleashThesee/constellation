@@ -6,7 +6,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ATLAS } from './atlas.gen.js';
-import { DX, DY, GS, G_P, G_D, G_M, M_INV, M_FIX, M_WAKE, M_KO, M_CHASE, M_SHUT, lightGrid, effH } from './engine.js';
+import { DX, DY, GS, G_P, G_D, G_M, M_INV, M_FIX, M_WAKE, M_KO, M_CHASE, M_SHUT, lightGrid, effH, lampeOn, soundReach } from './engine.js';
 
 const ELEV = (55 * Math.PI) / 180; // inclinaison de la caméra
 const TILT = (24 * Math.PI) / 180; // inclinaison des sprites vers la caméra
@@ -14,6 +14,10 @@ const HU = 0.5; // hauteur d'un niveau (meuble bas = 1 niveau, mur = 2 niveaux)
 const SUB = 4; // résolution de la carte de lumière (texels par case)
 const N_OMBRE = 5, N_SIMPLE = 7; // lampes rendues en vraies lumières (les plus proches)
 const ZOOMS = [14, 22]; // distances de caméra (puis vue d'ensemble)
+const HAUT = new THREE.Vector3(0, 1, 0);
+const DUREE = 280; // durée de référence par défaut des animations d'un tour (ms)
+// marqueurs de visée : couleur de l'anneau et icône
+const APERCU = { caillou: [0xfff0c0, 'caillou'], fumee: [0xb4c4e0, 'bombe'], grappin: [0xe8b46c, 'grappin'], arrache: [0xffcc40, 'grappin'], saut: [0x8fe0ff, null] };
 
 // --- atlas -------------------------------------------------------------------
 function uvOf(name) {
@@ -187,6 +191,9 @@ export class Vue {
     this.rot = 0; this.yaw = 0; // quart de tour de la caméra (0 : le nord est en haut de l'écran)
     this.zoom = 1; this.dist = ZOOMS[1]; this.distCible = ZOOMS[1]; this.distMax = 40;
     this.secousse = 0;
+    this.D = DUREE; // durée de référence d'un tour (voir duree())
+    this.tm = 0; // horloge d'ambiance (elle s'arrête dans les silences de la musique)
+    this.pouls = null; this.periode = 600; this.silence = 0;
     this.resize();
   }
 
@@ -312,7 +319,8 @@ export class Vue {
     this.tweens.length = 0; this.fx.length = 0;
     const def = L.def, deco = def.deco || {};
     const g = new THREE.Group();
-    const N = (this.niv = { L, g, faces: [], portes: [], lampes: [], caisses: [], butin: [], objets: [], gardes: [], fumees: new Map(), bulles: [], joueur: null });
+    const N = (this.niv = { L, g, faces: [], portes: [], lampes: [], caisses: [], butin: [], objets: [], gardes: [], fumees: new Map(), bulles: [], joueur: null, apercu: [], apercuVu: 0 });
+    this.pouls = null; this.silence = 0;
     const X = (t) => L.X[t] + 0.5, Z = (t) => L.Y[t] + 0.5;
     const at = (x, y) => (x < 0 || y < 0 || x >= L.w || y >= L.h ? -1 : y * L.w + x);
     const ch = (x, y) => { const t = at(x, y); return t < 0 ? ' ' : L.ch[t]; };
@@ -327,6 +335,9 @@ export class Vue {
     const presBati = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const c = ch(x + dx, y + dy); if (c === '#' || c === 't' || c === 'u' || c === 'W' || c === '+' || c === '/' || c === 'L') return true; } return false; };
     const solDe = (x, y) => {
       const t = at(x, y);
+      // sols bruyants : toujours reconnaissables, quelle que soit la zone de décor
+      if (L.ch[t] === ';') return hash(x, y, 1) < 0.5 ? 'grince' : 'grince2';
+      if (L.ch[t] === ':') return hash(x, y, 1) < 0.5 ? 'gravier' : 'gravier2';
       if (L.ext[t]) return presBati(x, y) ? (hash(x, y, 1) < 0.5 ? 'pave' : 'pave2') : (hash(x, y, 1) < 0.08 ? 'terre' : hash(x, y, 2) < 0.5 ? 'herbe' : 'herbe2');
       let nom = deco.sol || 'dalle';
       for (const zz of zones) if (x >= zz.x1 && x <= zz.x2 && y >= zz.y1 && y <= zz.y2 && !zz.nom.startsWith('tapis')) nom = zz.nom;
@@ -339,10 +350,10 @@ export class Vue {
       const mur = estMur(x, y);
       if (!mur && c !== 'B' && c !== '&') {
         { const nm = solDe(x, y), v = 0.92 + 0.16 * hash(x, y, 17);
-          sol.teinte = nm.startsWith('herbe') ? [0.43 * v, 0.52 * v, 0.44 * v] : nm.startsWith('pave') ? [0.74 * v, 0.7 * v, 0.66 * v] : nm.startsWith('terre') ? [0.62 * v, 0.6 * v, 0.56 * v] : [1, 1, 1];
-          sol.quad([x, 0, y + 1], [x + 1, 0, y + 1], [x + 1, 0, y], [x, 0, y], [0, 1, 0], nm, 1, L.ext[t] ? Math.floor(hash(x, y, 2) * 4) : Math.floor(hash(x, y, 2) * 2) * 2);
+          sol.teinte = nm.startsWith('herbe') ? [0.43 * v, 0.52 * v, 0.44 * v] : nm.startsWith('gravier') ? [0.9 * v, 0.88 * v, 0.84 * v] : nm.startsWith('pave') ? [0.74 * v, 0.7 * v, 0.66 * v] : nm.startsWith('terre') ? [0.62 * v, 0.6 * v, 0.56 * v] : [1, 1, 1];
+          sol.quad([x, 0, y + 1], [x + 1, 0, y + 1], [x + 1, 0, y], [x, 0, y], [0, 1, 0], nm, 1, L.ext[t] && c !== ';' ? Math.floor(hash(x, y, 2) * 4) : Math.floor(hash(x, y, 2) * 2) * 2);
           sol.teinte = [1, 1, 1]; }
-        if (!L.ext[t]) {
+        if (!L.ext[t] && c !== ';' && c !== ':') {
           let z = null;
           for (const zz of zones) if (x >= zz.x1 && x <= zz.x2 && y >= zz.y1 && y <= zz.y2 && zz.nom.startsWith('tapis')) z = zz;
           if (z) {
@@ -524,7 +535,7 @@ export class Vue {
       const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: this.halo, color: lt.main ? new THREE.Color(0.9, 0.75, 0.3) : new THREE.Color(0.45, 0.4, 0.25), transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
       halo.rotation.x = -Math.PI / 2; halo.position.set(X(lt.i), y0 + 0.02, Z(lt.i));
       g.add(m, halo);
-      N.butin.push({ m, halo, y0, vis: 1, ph: hash(L.X[lt.i], L.Y[lt.i], 9) * 6 });
+      N.butin.push({ m, halo, y0, vis: 1, ph: hash(L.X[lt.i], L.Y[lt.i], 9) * 6, bx: X(lt.i), bz: Z(lt.i), ox: 0, oy: 0, oz: 0 });
     });
     L.items.forEach((it) => {
       const m = this.sprite({ key: 'cle', potion: 'fiole', smoke: 'bombe', hook: 'grappin' }[it.kind], 0.55, { min: 0.5 });
@@ -555,8 +566,8 @@ export class Vue {
     g.add(j.m);
     j.fleches = [];
     for (let d = 0; d < 4; d++) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: this.atlas, transparent: true, opacity: 0.9, color: 0xffe9a8, depthWrite: false, toneMapped: false }));
-      this.cadre(m, 'chevron', false);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ map: this.atlas, transparent: true, opacity: 0.9, color: 0xffe9a8, depthWrite: false, depthTest: false, toneMapped: false }));
+      this.cadre(m, 'chevron', false); m.renderOrder = 8; // jamais caché par un muret ni par le voleur
       m.rotation.set(-Math.PI / 2, 0, -d * Math.PI / 2);
       m.visible = false;
       g.add(m); j.fleches.push(m);
@@ -643,7 +654,8 @@ export class Vue {
   // Les lampes les plus proches du regard reçoivent une vraie lumière (avec ombres pour les premières).
   affecterLumieres() {
     const N = this.niv;
-    const ordre = N.lampes.map((o) => ({ o, d: o.cible > 0.5 || o.k > 0.05 ? o.pos.distanceToSquared(this.regard) : 1e9 })).sort((a, b) => a.d - b.d);
+    // une lampe allumée qui bat la mesure garde sa lumière même dans ses temps éteints (pas de réaffectation à chaque temps)
+    const ordre = N.lampes.map((o) => ({ o, d: o.cible > 0.5 || o.allume || o.k > 0.05 ? o.pos.distanceToSquared(this.regard) : 1e9 })).sort((a, b) => a.d - b.d);
     N.lampes.forEach((o) => { o.light = null; });
     ordre.forEach(({ o, d }, k) => {
       if (k >= this.lot.length || d >= 1e9) return;
@@ -655,25 +667,48 @@ export class Vue {
   }
 
   // --- animations ----------------------------------------------------------------
-  tween(dur, fn, delay = 0) { this.tweens.push({ t0: this.t + delay, dur: Math.max(1, dur), fn }); }
-  finir() { for (const tw of this.tweens) tw.fn(1); this.tweens.length = 0; }
+  // Durée de référence des animations d'un tour (ms) : tout ce qui anime un tour tient dedans.
+  duree(ms) { if (ms > 0 && Number.isFinite(ms)) this.D = ms; return this.D; }
+
+  // libre : effet purement visuel (onde, poussière, éclair) qui n'est pas coupé au tour suivant
+  tween(dur, fn, delay = 0, libre = false) { this.tweens.push({ t0: this.t + delay, dur: Math.max(1, dur), fn, libre }); }
+  finir(tout = false) {
+    const reste = [];
+    for (const tw of this.tweens) { if (tw.libre && !tout) reste.push(tw); else tw.fn(1); }
+    this.tweens.length = 0;
+    for (const tw of reste) this.tweens.push(tw);
+  }
+
+  // Retire un effet (un ou plusieurs maillages) de la scène.
+  retirerFx(f) {
+    const N = this.niv;
+    if (!N || f.fini) return;
+    f.fini = true;
+    for (const m of f.ms || [f.m]) {
+      N.g.remove(m);
+      const fi = N.faces.indexOf(m); if (fi >= 0) N.faces.splice(fi, 1);
+      if (m.userData.jetable) m.geometry.dispose();
+    }
+    const i = this.fx.indexOf(f); if (i >= 0) this.fx.splice(i, 1);
+  }
 
   // Place tout exactement dans l'état S.
   poser(S) {
     const N = this.niv, L = N.L;
-    this.finir();
-    for (const f of this.fx) this.niv.g.remove(f.m);
+    this.finir(true);
+    for (const f of this.fx.slice()) this.retirerFx(f);
     this.fx.length = 0;
     const j = N.joueur;
     j.x = L.X[S.p] + 0.5; j.z = L.Y[S.p] + 0.5; j.y = this.hauteur(S, S.p); j.hop = 0; j.d = 2; j.vis = 1; j.dx = 0; j.dz = 0; j.sx = 1; j.sy = 1;
     N.gardes.forEach((o, gi) => { const p = S.g[gi * GS + G_P]; o.x = L.X[p] + 0.5; o.z = L.Y[p] + 0.5; o.hop = 0; o.ko = S.g[gi * GS + G_M] === M_KO ? 1 : 0; o.signe = null; o.flash = 0; });
     N.caisses.forEach((o, ci) => { o.x = L.X[S.cr[ci]] + 0.5; o.z = L.Y[S.cr[ci]] + 0.5; });
     N.portes.forEach((o, di) => { o.a = S.doors[di] & 1; });
-    N.lampes.forEach((o, li) => { o.k = o.cible = (S.lamps >> li) & 1; });
-    N.butin.forEach((o, k) => { o.vis = (S.loot >> k) & 1 ? 0 : 1; });
+    N.lampes.forEach((o, li) => { o.allume = (S.lamps >> li) & 1; o.k = o.cible = lampeOn(L, S, li) ? 1 : 0; });
+    N.butin.forEach((o, k) => { o.vis = (S.loot >> k) & 1 ? 0 : 1; o.ox = o.oy = o.oz = 0; });
     N.objets.forEach((o, k) => { o.vis = (S.items >> k) & 1 ? 0 : 1; });
     for (const b of N.bulles) { b.fin = 0; if (b.el) b.el.style.display = 'none'; }
     this.S = S;
+    this.apercu(null);
     this.majCailloux(S, -1);
     this.majFumee(S, true);
     this.majLumiere(S, true);
@@ -733,22 +768,23 @@ export class Vue {
     for (let o = 0; o < S.g.length; o += GS) if (S.g[o + G_M] === M_CHASE) return 0.45;
     return 0;
   }
-
   // Anime la transition vers S à partir des événements du tour.
+  // dur : durée de référence (par défaut celle réglée par duree()) ; toutes les interpolations du tour tiennent dedans.
   jouer(S, ev, dur) {
     const N = this.niv, L = N.L;
+    const D = dur > 0 ? dur : this.D;
     this.finir();
     const j = N.joueur;
     const cx = (t) => L.X[t] + 0.5, cz = (t) => L.Y[t] + 0.5;
-    const glisse = (o, x1, z1, hop) => {
+    const glisse = (o, x1, z1, hop, T = D * 0.7) => {
       const x0 = o.x, z0 = o.z;
       if (x0 === x1 && z0 === z1) return;
-      this.tween(dur, (k) => { const e = ease(k); o.x = x0 + (x1 - x0) * e; o.z = z0 + (z1 - z0) * e; o.hop = hop * Math.sin(Math.PI * k); });
+      this.tween(T, (k) => { const e = ease(k); o.x = x0 + (x1 - x0) * e; o.z = z0 + (z1 - z0) * e; o.hop = hop * Math.sin(Math.PI * k); });
     };
-    const elan = (d, amp = 0.22) => { if (d === undefined || d < 0) return; j.d = d; this.tween(dur, (k) => { const s = Math.sin(Math.PI * k) * amp; j.dx = DX[d] * s; j.dz = DY[d] * s; }); };
-    const ecrase = (delai, force = 0.3) => this.tween(190, (k) => { const s = Math.sin(Math.PI * k) * force; j.sy = 1 - s; j.sx = 1 + s * 0.7; }, delai);
+    const elan = (d, amp = 0.22) => { if (d === undefined || d < 0) return; j.d = d; this.tween(D * 0.7, (k) => { const s = Math.sin(Math.PI * k) * amp; j.dx = DX[d] * s; j.dz = DY[d] * s; }); };
+    const ecrase = (delai, force = 0.3) => this.tween(Math.max(1, D - delai), (k) => { const s = Math.sin(Math.PI * k) * force; j.sy = 1 - s; j.sx = 1 + s * 0.7; }, delai);
     const vias = {};
-    let vol = -1, bouge = false;
+    let vol = -1, bouge = false, grap = null, prise = -1, atterrit = -1;
     for (const e of ev) {
       switch (e.type) {
         case 'move': {
@@ -756,46 +792,71 @@ export class Vue {
           const x0 = j.x, z0 = j.z, y0 = j.y, x1 = cx(e.to), z1 = cz(e.to), y1 = Math.min(2, e.h1) * HU;
           const chute = e.h0 - e.h1;
           if (e.kind === 'walk') { glisse(j, x1, z1, 0.08); j.y = y1; } else if (e.kind === 'climb') {
-            this.tween(dur * 1.25, (k) => { const q = ease(k); j.x = lerp(x0, x1, q); j.z = lerp(z0, z1, q); j.y = lerp(y0, y1, Math.min(1, k * 1.6)); j.hop = 0.2 * Math.sin(Math.PI * k); j.sy = 1 + 0.12 * Math.sin(Math.PI * k); });
-          } else if (e.kind === 'hook') {
-            // la corde part, puis le voleur se hisse
-            const m = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 1), new THREE.MeshBasicMaterial({ color: 0xc8a46c, toneMapped: false, side: THREE.DoubleSide }));
-            N.g.add(m);
-            const f = { m }; this.fx.push(f);
-            const T = dur * 1.9;
-            this.tween(T, (k) => {
-              const a = Math.min(1, k / 0.35), b = Math.max(0, (k - 0.35) / 0.65), q = ease(b);
-              j.x = lerp(x0, x1, q * q); j.z = lerp(z0, z1, q * q); j.y = lerp(y0, y1, q); j.hop = 0.12 * Math.sin(Math.PI * b);
-              const hx = lerp(x0, x1, 0.8), hz = lerp(z0, z1, 0.8), ty = y1 + 0.05, by = j.y + j.hop + 0.5;
-              const len = Math.max(0.02, (ty - by) * a);
-              m.position.set(lerp(j.x, hx, 0.5), by + len / 2, lerp(j.z, hz, 0.5)); m.scale.set(1, len, 1); m.rotation.y = this.yaw;
-              if (k >= 1) { N.g.remove(m); const i = this.fx.indexOf(f); if (i >= 0) this.fx.splice(i, 1); }
+            this.tween(D * 0.8, (k) => { const q = ease(k); j.x = lerp(x0, x1, q); j.z = lerp(z0, z1, q); j.y = lerp(y0, y1, Math.min(1, k * 1.6)); j.hop = 0.2 * Math.sin(Math.PI * k); j.sy = 1 + 0.12 * Math.sin(Math.PI * k); });
+          } else if (e.kind === 'hook' || e.kind === 'zip') {
+            // la corde file jusqu'au sommet visé, puis le voleur s'y hisse en arc
+            const zip = e.kind === 'zip', d = e.dir;
+            const ax = zip ? x1 - DX[d] * 0.4 : lerp(x0, x1, 0.8), az = zip ? z1 - DY[d] * 0.4 : lerp(z0, z1, 0.8), ay = y1 + 0.04;
+            const c = this.corde(zip);
+            const p0 = zip ? 0.3 : 0.35, arc = zip ? 0.3 : 0.12;
+            this.tween(D, (k) => {
+              const a = Math.min(1, k / p0), b = Math.max(0, (k - p0) / (1 - p0)), q = ease(b);
+              j.x = lerp(x0, x1, zip ? q : q * q); j.z = lerp(z0, z1, zip ? q : q * q); j.y = lerp(y0, y1, Math.min(1, q * 1.15)); j.hop = arc * Math.sin(Math.PI * b);
+              if (zip) { const s = Math.sin(Math.PI * b); j.sy = 1 + 0.12 * s; j.sx = 1 - 0.06 * s; }
+              const hx = j.x, hy = j.y + j.hop + 0.55, hz = j.z;
+              this.tendre(c, hx, hy, hz, lerp(hx, ax, a), lerp(hy, ay, a) + 0.35 * Math.sin(Math.PI * a) * (1 - a), lerp(hz, az, a));
+              if (k >= 1) this.retirerFx(c);
             });
           } else {
             // chute ou saut : une parabole, puis une réception
             const saut = e.kind === 'leap';
-            const T = dur * (saut ? 1.55 : 1.15 + 0.2 * Math.max(0, chute - 1));
+            const T = D * (saut ? 0.78 : Math.min(0.78, 0.6 + 0.09 * Math.max(0, chute - 1)));
             const arc = saut ? 0.5 : 0.16;
             this.tween(T, (k) => { const q = saut ? k : Math.min(1, k * 1.5); j.x = lerp(x0, x1, q); j.z = lerp(z0, z1, q); j.y = lerp(y0, y1, k * k); j.hop = arc * Math.sin(Math.PI * k); j.sy = 1 + 0.1 * Math.sin(Math.PI * k); });
             ecrase(T, chute >= 2 ? 0.4 : 0.22);
+            atterrit = T;
             if (chute >= 2) { this.tween(1, () => { this.poussiere(x1, y1, z1); this.secousse = 0.5; }, T); }
           }
+          break;
+        }
+        case 'grapple': {
+          grap = e; j.d = e.dir;
+          if (!e.grab) break;
+          // le grappin file jusqu'au socle et ramène le butin
+          const lt = ev.find((x) => x.type === 'loot' && x.far && x.at === e.to);
+          const o = lt ? N.butin[lt.lo] : null;
+          if (o) prise = lt.lo;
+          const ax = cx(e.to), az = cz(e.to), ay = (o ? o.y0 : this.hauteur(S, e.to)) + 0.3;
+          const x0 = j.x, z0 = j.z, yh = j.y + 0.55, d = e.dir;
+          const c = this.corde(true);
+          this.tween(D, (k) => {
+            const aller = k < 0.35, a = aller ? ease(k / 0.35) : 1 - ease((k - 0.35) / 0.65);
+            const px = lerp(x0, ax, a), py = lerp(yh, ay, a) + (aller ? 0.3 * Math.sin(Math.PI * a) * (1 - a) : 0), pz = lerp(z0, az, a);
+            this.tendre(c, x0, yh, z0, px, py, pz);
+            const tire = aller ? 0 : Math.sin(Math.PI * Math.min(1, (k - 0.35) / 0.5));
+            j.dx = -DX[d] * 0.1 * tire; j.dz = -DY[d] * 0.1 * tire;
+            if (o) {
+              if (!aller) { o.ox = px - o.bx; o.oz = pz - o.bz; o.oy = py - 0.3 - o.y0; }
+              o.vis = k < 0.85 ? 1 : 1 - (k - 0.85) / 0.15;
+            }
+            if (k >= 1) { this.retirerFx(c); if (o) { o.vis = 0; o.ox = o.oy = o.oz = 0; } }
+          });
           break;
         }
         case 'nope': elan(e.dir, 0.12); break;
         case 'ko': {
           if (!e.above) elan(e.dir, 0.3);
           const o = N.gardes[e.gi];
-          o.flash = 1; this.tween(dur * 2, (k) => { o.flash = 1 - k; }, e.above ? dur : 0);
-          if (e.above) this.tween(1, () => { this.poussiere(cx(e.at), 0, cz(e.at)); this.secousse = 0.8; }, dur * 1.2);
+          o.flash = 1; this.tween(D * 1.5, (k) => { o.flash = 1 - k; }, e.above ? D * 0.6 : 0, true);
+          if (e.above) this.tween(1, () => { this.poussiere(cx(e.at), 0, cz(e.at)); this.secousse = 0.8; }, D * 0.75);
           break;
         }
-        case 'unlock': case 'loot': if (e.dir !== undefined) elan(e.dir); break;
+        case 'unlock': case 'loot': if (e.dir !== undefined && !e.far) elan(e.dir); break;
         case 'door': if (e.by === 'p') elan(e.dir, 0.15); break;
         case 'lamp': if (e.by === 'p' && !e.far) elan(e.dir, 0.2); break;
         case 'steal': elan(e.dir, 0.28); break;
         case 'gmove': if (e.via >= 0) vias[e.gi] = e.via; break;
-        case 'spot': this.signe(e.gi, 'bulle_x', 1100); this.dire(e.gi, 'spot', S.t); N.gardes[e.gi].flash = 0.8; this.tween(380, (k) => { N.gardes[e.gi].flash = 0.8 * (1 - k); }); for (const gi of e.heard) { this.signe(gi, 'bulle_q', 900); } break;
+        case 'spot': this.signe(e.gi, 'bulle_x', 1100); this.dire(e.gi, 'spot', S.t); N.gardes[e.gi].flash = 0.8; this.tween(380, (k) => { N.gardes[e.gi].flash = 0.8 * (1 - k); }, 0, true); for (const gi of e.heard) { this.signe(gi, 'bulle_q', 900); } break;
         case 'throw': {
           j.d = e.dir;
           const fumee = e.kind === 'smoke';
@@ -804,15 +865,21 @@ export class Vue {
           N.g.add(m);
           const x0 = cx(e.from), z0 = cz(e.from), x1 = cx(e.to), z1 = cz(e.to), y0 = j.y + 0.5, y1 = this.hauteur(S, e.to) + 0.05;
           const f = { m }; this.fx.push(f);
-          this.tween(dur * 1.3, (k) => { m.position.set(lerp(x0, x1, k), lerp(y0, y1, k) + Math.sin(Math.PI * k) * 0.7, lerp(z0, z1, k)); if (k >= 1) { N.g.remove(m); const i = this.fx.indexOf(f); if (i >= 0) this.fx.splice(i, 1); const fi = N.faces.indexOf(m); if (fi >= 0) N.faces.splice(fi, 1); } });
+          this.tween(D * 0.85, (k) => { m.position.set(lerp(x0, x1, k), lerp(y0, y1, k) + Math.sin(Math.PI * k) * 0.7, lerp(z0, z1, k)); if (k >= 1) this.retirerFx(f); });
           break;
         }
-        case 'noise': this.onde(cx(e.at), this.hauteur(S, e.at), cz(e.at), e.r, dur); for (const gi of e.heard) { this.signe(gi, 'bulle_q', 900); if (hash(gi, S.t, 31) < 0.6) this.dire(gi, 'heard', S.t); } break;
+        case 'noise': {
+          // le bruit part quand il se produit : pas posé, caillou tombé, grappin qui mord, réception
+          const delai = e.pas ? D * 0.4 : vol >= 0 ? D * 0.85 : grap ? D * 0.3 : atterrit >= 0 ? atterrit : 0;
+          if (e.r > 0) this.onde(S, e, delai); else if (e.base > 0) this.bouffee(S, e.at, delai);
+          for (const gi of e.heard) { this.signe(gi, 'bulle_q', 900); if (hash(gi, S.t, 31) < 0.6) this.dire(gi, 'heard', S.t); }
+          break;
+        }
         case 'notice': this.signe(e.gi, 'bulle_x', 900); this.dire(e.gi, e.what, S.t); break;
         case 'search': this.dire(e.gi, 'search', S.t); break;
         case 'lost': this.dire(e.gi, 'lost', S.t); break;
         case 'alarm': this.dire(e.gi, 'alarm', S.t); for (const gi of e.heard) this.signe(gi, 'bulle_x', 1200); break;
-        case 'wake': N.gardes[e.gi].flash = 0.7; this.tween(400, (k) => { N.gardes[e.gi].flash = 0.7 * (1 - k); }); this.dire(e.gi, 'wake', S.t); break;
+        case 'wake': N.gardes[e.gi].flash = 0.7; this.tween(400, (k) => { N.gardes[e.gi].flash = 0.7 * (1 - k); }, 0, true); this.dire(e.gi, 'wake', S.t); break;
         case 'caught': this.rayon(e.gi, S); this.signe(e.gi, 'bulle_x', 1e9); this.dire(e.gi, 'caught', S.t, 1e9); break;
         default: break;
       }
@@ -823,21 +890,22 @@ export class Vue {
       if (vias[gi] === undefined) return;
       // course : deux cases dans le tour, en passant par la case intermédiaire
       const x0 = o.x, z0 = o.z, xm = cx(vias[gi]), zm = cz(vias[gi]), x1 = cx(p), z1 = cz(p);
-      this.tween(dur, (k) => { const a = k < 0.5 ? k * 2 : 1, b = k < 0.5 ? 0 : (k - 0.5) * 2; o.x = x0 + (xm - x0) * a + (x1 - xm) * b; o.z = z0 + (zm - z0) * a + (z1 - zm) * b; o.hop = 0.09 * Math.abs(Math.sin(2 * Math.PI * k)); });
+      this.tween(D * 0.8, (k) => { const a = k < 0.5 ? k * 2 : 1, b = k < 0.5 ? 0 : (k - 0.5) * 2; o.x = x0 + (xm - x0) * a + (x1 - xm) * b; o.z = z0 + (zm - z0) * a + (z1 - zm) * b; o.hop = 0.09 * Math.abs(Math.sin(2 * Math.PI * k)); });
     });
-    N.gardes.forEach((o, gi) => { const p = S.g[gi * GS + G_P]; if (vias[gi] === undefined) glisse(o, cx(p), cz(p), 0.06); const ko = S.g[gi * GS + G_M] === M_KO ? 1 : 0; if (ko !== o.ko) { const k0 = o.ko; this.tween(dur * 1.5, (k) => { o.ko = k0 + (ko - k0) * ease(k); }); } });
-    N.caisses.forEach((o, ci) => { const x1 = cx(S.cr[ci]), z1 = cz(S.cr[ci]); const x0 = o.x, z0 = o.z; if (x0 !== x1 || z0 !== z1) this.tween(dur, (k) => { const e = ease(k); o.x = x0 + (x1 - x0) * e; o.z = z0 + (z1 - z0) * e; }); });
-    N.portes.forEach((o, di) => { const a1 = S.doors[di] & 1, a0 = o.a; if (a0 !== a1) this.tween(dur * 1.4, (k) => { o.a = a0 + (a1 - a0) * ease(k); }); });
-    N.lampes.forEach((o, li) => { o.cible = (S.lamps >> li) & 1; });
-    N.butin.forEach((o, k) => { const v = (S.loot >> k) & 1 ? 0 : 1; if (v !== o.vis) this.tween(dur * 1.6, (q) => { o.vis = 1 - q; }); });
-    N.objets.forEach((o, k) => { const v = (S.items >> k) & 1 ? 0 : 1; if (v !== o.vis) this.tween(dur, (q) => { o.vis = 1 - q; }); });
+    N.gardes.forEach((o, gi) => { const p = S.g[gi * GS + G_P]; if (vias[gi] === undefined) glisse(o, cx(p), cz(p), 0.06); const ko = S.g[gi * GS + G_M] === M_KO ? 1 : 0; if (ko !== o.ko) { const k0 = o.ko; this.tween(D * 0.9, (k) => { o.ko = k0 + (ko - k0) * ease(k); }); } });
+    N.caisses.forEach((o, ci) => { const x1 = cx(S.cr[ci]), z1 = cz(S.cr[ci]); const x0 = o.x, z0 = o.z; if (x0 !== x1 || z0 !== z1) this.tween(D * 0.7, (k) => { const e = ease(k); o.x = x0 + (x1 - x0) * e; o.z = z0 + (z1 - z0) * e; }); });
+    N.portes.forEach((o, di) => { const a1 = S.doors[di] & 1, a0 = o.a; if (a0 !== a1) this.tween(D * 0.8, (k) => { o.a = a0 + (a1 - a0) * ease(k); }); });
+    // lampes : celles qui battent la mesure basculent au temps (lampeOn suit le dernier temps joué)
+    N.lampes.forEach((o, li) => { o.allume = (S.lamps >> li) & 1; o.cible = lampeOn(L, S, li) ? 1 : 0; });
+    N.butin.forEach((o, k) => { const v = (S.loot >> k) & 1 ? 0 : 1; if (v !== o.vis && k !== prise) this.tween(D * 0.9, (q) => { o.vis = 1 - q; }); });
+    N.objets.forEach((o, k) => { const v = (S.items >> k) & 1 ? 0 : 1; if (v !== o.vis) this.tween(D * 0.6, (q) => { o.vis = 1 - q; }); });
     this.majCailloux(S, vol);
-    if (vol >= 0) this.tween(dur * 1.3, (k) => { if (k >= 1) this.majCailloux(this.S, -1); });
-    if (S.status === 2) this.tween(dur * 2.5, (k) => { j.vis = 1 - k; }, dur * 0.6);
+    if (vol >= 0) this.tween(D * 0.85, (k) => { if (k >= 1) this.majCailloux(this.S, -1); });
+    if (S.status === 2) this.tween(650, (k) => { j.vis = 1 - k; }, D * 0.6, true);
     this.S = S;
     this.majFumee(S, false);
     this.majLumiere(S, false);
-    this.tween(dur, (k) => { this.U.uMix.value = k; });
+    this.tween(Math.min(D * 0.6, 140), (k) => { this.U.uMix.value = k; });
     this.alerteCible = this.tension(S);
     this.affecterLumieres();
     this.ombres = 3;
@@ -853,14 +921,157 @@ export class Vue {
     b.fin = this.t + ms;
   }
 
-  onde(x, y, z, r, dur) {
+  // Corde (fin cylindre) terminée par un crochet ; tendre() la place entre deux points.
+  corde(crochet) {
     const N = this.niv;
-    const m = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.1, 0.8), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
-    m.rotation.x = -Math.PI / 2; m.position.set(x, y + 0.04, z);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 6, 1, true), new THREE.MeshBasicMaterial({ color: 0xc8a46c, toneMapped: false }));
+    cyl.userData.jetable = true;
+    const f = { m: cyl, ms: [cyl], cyl, croc: null };
+    N.g.add(cyl);
+    if (crochet) {
+      const g = new THREE.PlaneGeometry(1, 1);
+      const croc = new THREE.Mesh(g, this.matNu);
+      croc.userData.jetable = true;
+      this.cadre(croc, 'grappin', false);
+      croc.scale.set(0.34, 0.34, 1);
+      croc.rotation.order = 'YXZ'; croc.rotation.x = -TILT; croc.rotation.y = this.yaw;
+      N.g.add(croc); N.faces.push(croc);
+      f.croc = croc; f.ms.push(croc);
+    }
+    this.fx.push(f);
+    return f;
+  }
+
+  tendre(f, ax, ay, az, bx, by, bz) {
+    const v = this.v3.set(bx - ax, by - ay, bz - az);
+    const len = Math.max(0.01, v.length());
+    f.cyl.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+    f.cyl.scale.set(1, len, 1);
+    f.cyl.quaternion.setFromUnitVectors(HAUT, v.multiplyScalar(1 / len));
+    if (f.croc) f.croc.position.set(bx, by, bz);
+  }
+
+  // Onde de bruit : elle se propage case par case sur les cases que le son atteint (champ de soundReach).
+  onde(S, e, delai = 0) {
+    const N = this.niv, L = N.L, r = e.r;
+    const f = soundReach(L, S, e.at, r);
+    const pos = [], uv = [], dist = [], idx = [];
+    for (let t = 0; t < L.n; t++) {
+      if (f[t] > r || !L.inside[t]) continue;
+      const x = L.X[t], z = L.Y[t], y = this.hauteur(S, t) + 0.035, k = pos.length / 3;
+      pos.push(x, y, z + 1, x + 1, y, z + 1, x + 1, y, z, x, y, z);
+      uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+      dist.push(f[t], f[t], f[t], f[t]);
+      idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+    if (!idx.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('aD', new THREE.Float32BufferAttribute(dist, 1));
+    g.setIndex(idx);
+    const col = e.tps === '_' ? new THREE.Color(1.25, 0.62, 0.4) : e.pas ? new THREE.Color(0.85, 0.8, 0.66) : new THREE.Color(1.1, 0.86, 0.5);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uP: { value: 0 }, uA: { value: 1 }, uC: { value: col } },
+      vertexShader: 'attribute float aD; varying float vD; varying vec2 vUv; void main(){ vD = aD; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uP; uniform float uA; uniform vec3 uC; varying float vD; varying vec2 vUv;
+        void main(){
+          float f = uP - vD;
+          if (f < -0.7) discard;
+          float front = exp(-f * f * 3.0), trace = smoothstep(-0.2, 0.6, f) * 0.14;
+          vec2 q = abs(vUv - 0.5); float m = max(q.x, q.y);
+          float forme = smoothstep(0.5, 0.42, m) * (0.55 + 0.45 * smoothstep(0.25, 0.42, m));
+          float a = (front * 0.6 + trace) * forme * uA;
+          gl_FragColor = vec4(uC, a);
+        }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const m = new THREE.Mesh(g, mat);
+    m.userData.jetable = true; m.renderOrder = 4; m.visible = false;
     N.g.add(m);
+    const fx = { m }; this.fx.push(fx);
+    const P = 400, Z = 300, fin = r + 0.8;
+    this.tween(P + Z, (k) => {
+      const t = k * (P + Z);
+      m.visible = true;
+      mat.uniforms.uP.value = Math.min(1, t / P) * fin;
+      mat.uniforms.uA.value = t < P ? 1 : 1 - (t - P) / Z;
+      if (k >= 1) { mat.dispose(); this.retirerFx(fx); }
+    }, delai, true);
+  }
+
+  // Bruit étouffé : une petite note qui s'évanouit.
+  bouffee(S, at, delai = 0) {
+    const N = this.niv, L = N.L;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.atlas, transparent: true, alphaTest: 0.05, depthWrite: false, toneMapped: false, color: new THREE.Color(1.1, 1.05, 0.95) }));
+    m.userData.jetable = true;
+    this.cadre(m, 'note', false);
+    m.rotation.order = 'YXZ'; m.rotation.x = -TILT; m.rotation.y = this.yaw; m.visible = false; m.renderOrder = 6;
+    // au-dessus de la tête et un peu de côté : la note ne cache jamais le voleur
+    const c = Math.cos(this.yaw), sn = Math.sin(this.yaw), cote = hash(at, S.t, 51) < 0.5 ? -0.42 : 0.42;
+    const x = L.X[at] + 0.5 + c * cote, z = L.Y[at] + 0.5 - sn * cote, y = this.hauteur(S, at) + 1.25;
+    N.g.add(m); N.faces.push(m);
     const f = { m }; this.fx.push(f);
-    const R = 0.6 + r * 0.42;
-    this.tween(Math.max(520, dur * 3), (k) => { const s = 0.2 + R * Math.sqrt(k); m.scale.set(s, s, s); m.material.opacity = 0.75 * (1 - k); if (k >= 1) { N.g.remove(m); m.geometry.dispose(); const i = this.fx.indexOf(f); if (i >= 0) this.fx.splice(i, 1); } });
+    this.tween(700, (k) => {
+      m.visible = true;
+      m.position.set(x + 0.06 * c * Math.sin(k * 7), y + 0.45 * ease(k), z - 0.06 * sn * Math.sin(k * 7));
+      const s = 0.3 + 0.08 * Math.sin(Math.PI * Math.min(1, k * 3));
+      m.scale.set(s, s, 1);
+      m.material.opacity = 0.9 * (1 - k * k);
+      if (k >= 1) { m.material.dispose(); this.retirerFx(f); }
+    }, delai, true);
+  }
+
+  // Marqueurs de visée : { d, case, sorte } par direction possible ; null efface.
+  apercu(liste) {
+    const N = this.niv;
+    if (!N) return;
+    const L = N.L, S = this.S;
+    const l = liste || [];
+    let k = 0;
+    for (const it of l) {
+      const t = it && it.case;
+      if (typeof t !== 'number' || t < 0 || t >= L.n) continue;
+      let o = N.apercu[k];
+      if (!o) {
+        o = { anneau: new THREE.Mesh(new THREE.RingGeometry(0.26, 0.34, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })) };
+        o.anneau.rotation.x = -Math.PI / 2; o.anneau.renderOrder = 5;
+        o.fond = new THREE.Mesh(new THREE.CircleGeometry(0.26, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.14, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+        o.fond.rotation.x = -Math.PI / 2; o.fond.renderOrder = 5;
+        o.icone = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.atlas, transparent: true, alphaTest: 0.5, depthWrite: false, toneMapped: false }));
+        o.icone.rotation.order = 'YXZ'; o.icone.rotation.x = -TILT; o.icone.renderOrder = 6;
+        o.fleche = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), new THREE.MeshBasicMaterial({ map: this.atlas, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false }));
+        this.cadre(o.fleche, 'chevron', false); o.fleche.renderOrder = 6;
+        N.g.add(o.anneau, o.fond, o.icone, o.fleche); N.faces.push(o.icone);
+        N.apercu[k] = o;
+      }
+      const [col, ic] = APERCU[it.sorte] || APERCU.caillou;
+      o.anneau.material.color.setHex(col); o.fond.material.color.setHex(col);
+      const x = L.X[t] + 0.5, z = L.Y[t] + 0.5;
+      const y = (it.sorte === 'grappin' ? Math.min(2, L.H[t] === 9 ? 0 : L.H[t]) * HU : S ? this.hauteur(S, t) : 0) + 0.03;
+      o.x = x; o.y = y; o.z = z; o.ph = k * 1.7; o.d = it.d | 0;
+      o.anneau.position.set(x, y, z); o.fond.position.set(x, y - 0.002, z);
+      o.icone.visible = !!ic; if (ic) this.cadre(o.icone, ic, false);
+      o.fleche.visible = it.sorte === 'saut';
+      o.fleche.material.color.setHex(col);
+      o.fleche.rotation.set(-Math.PI / 2, 0, -o.d * Math.PI / 2);
+      o.fleche.position.set(x, y + 0.004, z);
+      o.anneau.visible = o.fond.visible = true; o.vu = true;
+      k++;
+    }
+    N.apercuVu = k;
+    for (; k < N.apercu.length; k++) { const o = N.apercu[k]; o.vu = false; o.anneau.visible = o.fond.visible = o.icone.visible = o.fleche.visible = false; }
+  }
+
+  // Un temps de musique : pulsation discrète (coup : rebond et lumières qui battent ; temps ordinaire : à peine ;
+  // silence : le monde se fige et s'assombrit un peu).
+  battement(b, tps) {
+    const now = this.t; // même horloge que les animations (celle de frame())
+    if (this.pouls) { const p = now - this.pouls.t0; if (p > 150 && p < 2000) this.periode = this.periode * 0.6 + p * 0.4; }
+    this.pouls = { t0: now, b, tps };
+    // une lampe qui bat la mesure prend l'état de ce temps dès qu'il sonne (le tour peut partir plus tard)
+    const N = this.niv, S = this.S;
+    if (N && S && S.status === 0 && S.t <= b + 1) N.lampes.forEach((o, li) => { const pu = o.lp.pulse; if (pu) o.cible = (S.lamps >> li) & 1 && pu[b % pu.length] ? 1 : 0; });
   }
 
   // Petit nuage de poussière à la réception d'une chute.
@@ -871,8 +1082,9 @@ export class Vue {
       m.rotation.order = 'YXZ'; m.rotation.x = -TILT; m.rotation.y = this.yaw;
       const a = (k / 6) * Math.PI * 2;
       N.g.add(m);
+      m.userData.jetable = true;
       const f = { m }; this.fx.push(f);
-      this.tween(420, (q) => { const d = 0.15 + 0.5 * Math.sqrt(q); m.position.set(x + Math.cos(a) * d, y + 0.08 + 0.2 * q, z + Math.sin(a) * d); const s = 0.3 + 0.5 * q; m.scale.set(s, s, 1); m.material.opacity = 0.55 * (1 - q); if (q >= 1) { N.g.remove(m); m.geometry.dispose(); const i = this.fx.indexOf(f); if (i >= 0) this.fx.splice(i, 1); } });
+      this.tween(420, (q) => { const d = 0.15 + 0.5 * Math.sqrt(q); m.position.set(x + Math.cos(a) * d, y + 0.08 + 0.2 * q, z + Math.sin(a) * d); const s = 0.3 + 0.5 * q; m.scale.set(s, s, 1); m.material.opacity = 0.55 * (1 - q); if (q >= 1) { m.material.dispose(); this.retirerFx(f); } }, 0, true);
     }
   }
 
@@ -886,6 +1098,7 @@ export class Vue {
     m.rotation.order = 'YXZ';
     m.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
     m.rotation.x = -Math.PI / 2 + 0.6;
+    m.userData.jetable = true;
     N.g.add(m);
     this.fx.push({ m });
   }
@@ -932,7 +1145,9 @@ export class Vue {
   cibleCamera() {
     const j = this.niv.joueur;
     const k = this.distMax > ZOOMS[1] + 1 ? Math.min(1, Math.max(0, (this.distMax - this.distCible) / (this.distMax - ZOOMS[1]))) : 0;
-    return new THREE.Vector3(lerp(this.centre.x, j.x, k), lerp(0, j.y * 0.6, k), lerp(this.centre.z, j.z, k));
+    const v = new THREE.Vector3(lerp(this.centre.x, j.x, k), lerp(0, j.y * 0.6, k), lerp(this.centre.z, j.z, k));
+    if (j.vise || this.niv.apercuVu > 0) { const yaw = this.yawCible ?? this.yaw, dec = 1.9 * k; v.x += Math.sin(yaw) * dec; v.z += Math.cos(yaw) * dec; }
+    return v;
   }
 
   resize() {
@@ -954,7 +1169,20 @@ export class Vue {
     this.t = now;
     const N = this.niv;
     if (!N || !this.S) return;
-    const L = N.L, S = this.S, time = now / 1000;
+    const S = this.S;
+    // pulsation de la musique : e (coup, s'éteint en ~0,15 s), silence (le monde se fige le temps d'un temps)
+    let e = 0, sil = 0, rebond = 0;
+    const P = this.pouls;
+    if (P) {
+      const age = Math.max(0, now - P.t0);
+      if (P.tps === 'X') e = Math.exp(-age / 130);
+      else if (P.tps === '.') e = 0.2 * Math.exp(-age / 90);
+      else if (P.tps === '_' && age < this.periode * 1.05) sil = 1;
+      if (P.tps !== '_' && age < 220) rebond = Math.sin(Math.PI * age / 220) * (P.tps === 'X' ? 0.05 : 0.012);
+    }
+    this.silence += (sil - this.silence) * Math.min(1, dt * 22);
+    this.tm += dt * (1 - 0.92 * this.silence);
+    const time = this.tm; // horloge d'ambiance (flammes, poussières, butin…)
     this.U.uTime.value = time;
     // tweens
     let actif = this.tweens.length > 0;
@@ -968,7 +1196,9 @@ export class Vue {
     // caméra : rotation, zoom, suivi
     const yc = this.yawCible ?? 0;
     if (Math.abs(yc - this.yaw) > 0.001) { this.yaw += (yc - this.yaw) * Math.min(1, dt * 9); actif = true; } else this.yaw = yc;
-    this.dist += (this.distCible - this.dist) * Math.min(1, dt * 7);
+    // pendant une visée ou un aperçu, la caméra recule un peu : les cibles à 5 cases restent hors du bandeau du bas
+    const recul = N.joueur.vise || N.apercuVu > 0 ? Math.max(this.distCible, Math.min(this.distMax, this.distCible * 1.25)) : this.distCible;
+    this.dist += (recul - this.dist) * Math.min(1, dt * 7);
     this.regard.lerp(this.cibleCamera(), Math.min(1, dt * 5));
     if (this.lotVu && this.lotVu.distanceToSquared(this.regard) > 4) this.affecterLumieres();
     const yaw = this.yaw, sy = Math.sin(yaw), cy = Math.cos(yaw);
@@ -978,7 +1208,7 @@ export class Vue {
 
     // voleur
     const j = N.joueur;
-    j.m.position.set(j.x + (j.dx || 0), j.y + j.hop, j.z + (j.dz || 0));
+    j.m.position.set(j.x + (j.dx || 0), j.y + j.hop + rebond, j.z + (j.dz || 0));
     versCam(j.m.position, 0.1);
     const rd = relatif(j.d);
     this.cadre(j.m, rd === 0 ? 'voleur_dos' : rd === 2 ? 'voleur' : 'voleur_cote', rd === 3);
@@ -986,7 +1216,15 @@ export class Vue {
     j.m.scale.set(1.02 * (0.4 + 0.6 * j.vis) * j.sx, 1.02 * j.vis * j.sy, 1);
     j.pastille.position.set(j.x + (j.dx || 0), j.y + 0.015, j.z + (j.dz || 0));
     j.pastille.material.opacity = 0.5 * j.vis * Math.max(0.3, 1 - j.hop * 1.5);
-    j.fleches.forEach((m, d) => { m.visible = !!j.vise; if (j.vise) { const o = 0.72 + 0.06 * Math.sin(time * 7); m.position.set(j.x + DX[d] * o, j.y + 0.03, j.z + DY[d] * o); } });
+    j.fleches.forEach((m, d) => {
+      m.visible = !!j.vise;
+      if (!j.vise) return;
+      // posé à la hauteur de la case voisine ; celui du haut de l'écran s'écarte pour sortir de la silhouette
+      const o = (relatif(d) === 0 ? 0.98 : 0.72) + 0.06 * Math.sin(time * 7);
+      const L = N.L, cx = L.X[S.p] + DX[d], cz = L.Y[S.p] + DY[d];
+      const hv = cx >= 0 && cz >= 0 && cx < L.w && cz < L.h ? this.hauteur(S, cz * L.w + cx) : 0;
+      m.position.set(j.x + DX[d] * o, Math.max(hv, j.y) + 0.03, j.z + DY[d] * o);
+    });
     // gardes
     N.gardes.forEach((o, gi) => {
       const d = S.g[gi * GS + G_D], mode = S.g[gi * GS + G_M];
@@ -995,7 +1233,7 @@ export class Vue {
       // un garde à terre est couché à plat sur le sol : il ne masque jamais le voleur
       m.rotation.z = -o.ko * Math.PI / 2;
       m.rotation.x = -TILT - o.ko * (Math.PI / 2 - TILT);
-      m.position.set(o.x - cy * o.ko * 0.42, o.hop + o.ko * 0.05, o.z + sy * o.ko * 0.42);
+      m.position.set(o.x - cy * o.ko * 0.42, o.hop + o.ko * 0.05 + rebond * (1 - o.ko), o.z + sy * o.ko * 0.42);
       versCam(m.position, 0.1);
       m.material.uniforms.uFlash.value = o.flash || 0;
       m.material.uniforms.uTint.value.setScalar(1 - 0.25 * o.ko);
@@ -1016,25 +1254,35 @@ export class Vue {
     // lampes
     for (const li of this.lot) li.intensity = 0;
     N.lampes.forEach((o) => {
-      o.k += (o.cible - o.k) * Math.min(1, dt * 12);
+      // une lampe qui bat la mesure bascule net (fondu très court)
+      o.k += (o.cible - o.k) * Math.min(1, dt * (o.lp.pulse ? 45 : 12));
       const fl = 0.9 + 0.07 * Math.sin(time * 11 + o.ph) + 0.05 * Math.sin(time * 23.7 + o.ph * 2) + 0.03 * Math.sin(time * 5.3 + o.ph);
-      if (o.light) o.light.intensity = o.base * o.k * fl;
+      if (o.light) o.light.intensity = o.base * o.k * fl * (1 + 0.3 * e);
       const on = o.cible > 0.5;
       if (o.lp.wall) this.cadre(o.sprite, on ? (Math.floor(time * 7 + o.ph) % 2 ? 'torche_on1' : 'torche_on2') : 'torche_off', false);
       else if (!o.lp.fixed) this.cadre(o.sprite, on ? 'lampe_on' : 'lampe_off', false);
       o.sprite.material.uniforms.uMin.value = o.lp.fixed ? 0.8 : 0.35 + 0.55 * o.k;
-      o.flamme.material.opacity = (o.lp.fixed ? 0.32 : 0.5) * o.k * fl;
-      const s = (o.lp.fixed ? 1.1 : 0.8) * (0.9 + 0.2 * fl);
+      o.flamme.material.opacity = (o.lp.fixed ? 0.32 : 0.5) * o.k * fl * (1 + 0.5 * e);
+      const s = (o.lp.fixed ? 1.1 : 0.8) * (0.9 + 0.2 * fl) * (1 + 0.12 * e);
       o.flamme.scale.set(s, s, 1);
       o.flamme.position.copy(o.feu); versCam(o.flamme.position, 0.06);
     });
     N.butin.forEach((o) => {
       o.m.visible = o.vis > 0.02;
-      o.m.position.y = o.y0 + 0.05 + 0.04 * Math.sin(time * 2.2 + o.ph) + (1 - o.vis) * 0.7;
-      o.halo.material.opacity = (0.32 + 0.12 * Math.sin(time * 2.2 + o.ph)) * o.vis;
+      o.m.position.set(o.bx + o.ox, o.y0 + 0.05 + 0.04 * Math.sin(time * 2.2 + o.ph) + (1 - o.vis) * 0.7 + o.oy, o.bz + o.oz);
+      o.halo.material.opacity = (0.32 + 0.12 * Math.sin(time * 2.2 + o.ph)) * o.vis * (1 + 0.5 * e);
     });
     N.objets.forEach((o) => { o.m.visible = o.vis > 0.02; o.m.scale.setScalar(0.55 * o.vis); });
-    for (const m of N.sortie) m.material.opacity = 0.32 + 0.2 * Math.sin(time * 2.6);
+    for (const m of N.sortie) m.material.opacity = 0.32 + 0.2 * Math.sin(time * 2.6) + 0.12 * e;
+    // marqueurs de visée
+    for (const o of N.apercu) {
+      if (!o.vu) continue;
+      const s = 1 + 0.07 * Math.sin(time * 6 + o.ph) + 0.12 * e;
+      o.anneau.scale.set(s, s, s);
+      o.fond.material.opacity = 0.12 + 0.06 * Math.sin(time * 6 + o.ph);
+      if (o.icone.visible) { o.icone.position.set(o.x, o.y + 0.16 + 0.04 * Math.sin(time * 4 + o.ph), o.z); versCam(o.icone.position, 0.04); o.icone.scale.set(0.36, 0.36, 1); }
+      if (o.fleche.visible) { const q = 0.04 * Math.sin(time * 6 + o.ph); o.fleche.position.set(o.x + DX[o.d] * q, o.y + 0.006, o.z + DY[o.d] * q); }
+    }
     N.poussiere.material.uniforms.uPx.value = this.pxScale * (26 / this.dist) * 3.2;
     // fumée
     for (const [c, f] of N.fumees) {
@@ -1053,7 +1301,7 @@ export class Vue {
     this.camera.position.copy(this.regard).addScaledVector(dir, this.dist);
     this.secousse = Math.max(0, this.secousse - dt * 3.5);
     const tremble = (this.alerteCible >= 1 && this.alerte > 0.02 && this.alerte < 0.9 ? (1 - this.alerte) * 0.05 : 0) + this.secousse * 0.05;
-    this.camera.position.x += Math.sin(time * 61) * tremble; this.camera.position.y += Math.cos(time * 53) * tremble;
+    this.camera.position.x += Math.sin(now * 0.061) * tremble; this.camera.position.y += Math.cos(now * 0.053) * tremble;
     this.camera.lookAt(this.regard);
 
     // bulles de texte (calque HTML)
@@ -1073,7 +1321,8 @@ export class Vue {
     this.alerte += (this.alerteCible - this.alerte) * Math.min(1, dt * 6);
     this.fondu += (this.fonduCible - this.fondu) * Math.min(1, dt * 5);
     this.etalon.uniforms.uAlerte.value = this.alerte * 0.55;
-    this.etalon.uniforms.uFondu.value = this.fondu;
+    this.etalon.uniforms.uFondu.value = this.fondu * (1 - 0.09 * this.silence);
+    this.bloom.strength = 0.34 + 0.1 * e;
 
     if (actif || this.ombres > 0) { this.renderer.shadowMap.needsUpdate = true; if (!actif) this.ombres--; }
     this.composer.render();

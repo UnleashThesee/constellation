@@ -5,9 +5,23 @@
 Ce dossier est fabriqué par `node outils/dossier.mjs` à partir du moteur de règles (`src/engine.js`),
 des plans (`src/levels.js`) et des résultats du solveur (`solveur/resultats.json`).
 
-## 1. Ce qui a changé (troisième version)
+## 1. Ce qui a changé
 
-Les deux premières versions se jouaient à plat. Celle-ci a une troisième dimension et un monde autour des bâtiments :
+### Quatrième version : le rythme
+
+- **Un tour = un temps de musique.** Le jeu ne vous attend plus : à chaque temps, si vous n'avez rien fait, le voleur attend (et le tour compte).
+  Le premier pas lance la musique ; P met en pause ; − / + changent le tempo (le tempo ne change **rien** aux règles ni aux scores, seulement la vitesse).
+- **La musique est générée** pour chaque casse (graine du plan) : polar feutré, contrebasse, balais, mélodie tirée au sort, couches qui montent avec
+  la tension (soupçon, poursuite). Son motif de 16 temps fait partie des règles : **coups**, **temps ordinaires**, **silences** (voir ⓪).
+- **Les pas s'entendent** sur le gravier et le parquet qui grince ; **tout** s'entend dans les silences.
+- **Des lumières battent la mesure.**
+- **Le grappin a été repensé** : tyrolienne jusqu'à un mur ou une étagère à 5 cases, ou butin arraché de loin (3 lancers par casse).
+- **Retours visuels** : le jeu montre où tombera un caillou, un fumigène, le grappin, un saut ; il montre l'onde de chaque bruit (et une note ♪ quand la musique l'a couvert).
+- Les scores sont remis à zéro (nouvelle clé de stockage) : les règles ont changé.
+
+### Troisième version
+
+Les deux premières versions se jouaient à plat. La troisième a une troisième dimension et un monde autour des bâtiments :
 
 - **Du relief.** Chaque case a une hauteur : sol (0), meuble bas (1), mur ou meuble haut (2). On grimpe, on marche **sur les murs**, on saute de l'un à l'autre, on se laisse tomber — y compris sur un garde.
 - **Un dehors.** Le casse commence dans la rue. Le bâtiment a une forme (en L, en U, deux pavillons, en gradins, en croix, à cour intérieure), plusieurs portes, des fenêtres qu'on enjambe, des tonneaux contre les façades, des rondes extérieures.
@@ -20,9 +34,23 @@ Ce qui n'a pas changé : tour par tour, déterministe, être repéré n'arrête 
 
 ## 2. Les règles exactes
 
-Tour par tour : **le voleur agit, puis chaque garde agit** (dans l'ordre de leur numéro). Une action impossible ne coûte pas de tour. Tourner ou zoomer la vue ne coûte rien.
+Un tour par temps de musique : **le voleur agit, puis chaque garde agit** (dans l'ordre de leur numéro). Une action impossible ne coûte pas de tour (on peut réessayer dans le même temps). Ne rien faire pendant un temps = attendre. Tourner ou zoomer la vue ne coûte rien.
 
-Ordre d'un tour : action du voleur → victoire ? → les gardes voient-ils le voleur ? → bruit éventuel → chaque garde agit → les gardes voient-ils le voleur ? → la fumée perd un tour.
+Ordre d'un tour : action du voleur → victoire ? → les gardes voient-ils le voleur ? → bruits éventuels (le pas, puis le bruit de l'action) → chaque garde agit → les gardes voient-ils le voleur ? → la fumée perd un tour.
+
+### ⓪ La pulsation
+- Le tour joué quand le compteur vaut `b` (0 au départ) est joué sur le **temps n° b** du motif de 16 temps du casse (il boucle). Chaque temps est :
+  - un **coup** `X` (grosse caisse) : **tous** les bruits que fait le voleur pendant ce tour portent **3 pas de moins** (un bruit réduit à 0 ou moins n'existe pas) ;
+  - un **temps ordinaire** `.` ;
+  - un **silence** `_` (la musique se tait) : tous les bruits du voleur portent **2 pas de plus** — et même un pas sur un sol ordinaire s'entend alors à 2 pas ;
+    **les gardes en ronde s'immobilisent** pendant ce temps (ils voient et remarquent toujours ; ceux qui enquêtent, réparent, ferment ou poursuivent continuent).
+- **Les pas** : chaque action qui déplace le voleur (marcher, grimper, descendre, sauter, pousser, tirer, se hisser) fait un bruit de pas à l'arrivée :
+  2 pas sur un sol bruyant (gravier `:` dehors, parquet qui grince `;` dedans), 0 ailleurs — puis le temps s'applique (coup −3, silence +2).
+  Un pas bruyant sur un coup ne s'entend donc pas ; un pas ordinaire dans un silence, si.
+- Les bruits obéissent aux règles de ④ (portée en pas, murs et portes fermées l'arrêtent ; un garde qui entend va voir). Un garde qui entend le pas **et** le bruit de l'action va vers le second.
+- **Lumières qui battent la mesure** : certains plafonniers suivent un motif de 16 temps (allumé/éteint) ; dans l'état après le tour joué sur le temps b, ils ont l'état du temps b. Ils ne s'éteignent pas autrement (plafonniers hors de portée).
+- Le tempo (bpm) ne change rien aux règles : la suite d'actions décide de tout, le jeu reste déterministe (mêmes actions, même résultat).
+- La qualité du timing (« parfait », « juste », « tôt », « tard ») est purement cosmétique.
 La victoire (être sur une case de sortie avec l'objet principal — et tous les bonus en 100 %) est testée **avant** la vue : sortir sous le nez d'un garde est légal.
 
 ### ① Gardes à routines fixes
@@ -73,7 +101,12 @@ La victoire (être sur une case de sortie avec l'objet principal — et tous les
 - Elle arrête la vue comme un meuble bas, et **les gardes ne savent ni la pousser ni l'enjamber** : ils font le tour ; s'il n'y a pas d'autre chemin, un rondier reste planté là, un garde en enquête ou en poursuite renonce.
 
 ### ⑥ Grappin (casse 4)
-- Avec le grappin, une flèche monte **de deux niveaux d'un coup** : du sol sur un mur ou une étagère, sans marche. Il ne s'use pas.
+- Avec le grappin, une flèche monte **de deux niveaux d'un coup** : du sol sur un mur ou une étagère, sans marche. Ça ne s'use pas.
+- **H puis direction** (3 lancers par casse ; un grappin ramassé sur place en donne 3 de plus) : il part en ligne droite jusqu'à 5 cases et passe au-dessus de tout ce qui est plus bas qu'un mur (meubles bas, socles, gardes, portes ouvertes, caisses).
+  - S'il rencontre d'abord un **butin sur socle** (à 2 cases ou plus), il l'**arrache** : le butin est pris, le voleur ne bouge pas, bruit de 3 pas au socle.
+  - Sinon, à la première case haute : si c'est un mur ou un meuble haut (à 2 cases ou plus), le voleur **s'y hisse** (tyrolienne — depuis le sol, un meuble ou un autre mur) ; bruit de 3 pas là où le grappin mord.
+  - Un arbre, une porte fermée, le bord du monde, ou rien dans la portée : impossible (le tour n'est pas joué).
+- Le bruit du grappin suit la pulsation : sur un coup, il est couvert.
 
 ### ⑦ Fumigènes (casse 5)
 - **G puis direction** lance un fumigène (même trajectoire qu'un caillou, sans bruit). Il fait un nuage de 3 × 3 cases pendant 5 tours.
@@ -119,14 +152,18 @@ Rien de ce qui suit n'est interdit ni corrigé : tout ce que le jeu permet est l
 - **Le pickpocket** ne dépend que de la direction du regard, pas de la lumière.
 - **Rallumer** une lampe avant que le garde n'arrive annule son déplacement ; l'éteindre au bon moment le fait revenir.
 - Un essai any% qui ramasse tout compte aussi comme essai 100 %.
+- **Jouer avec la musique** : pousser une caisse, sauter d'un mur, assommer, marcher sur le gravier — sur un coup, personne n'entend. À l'inverse, un caillou lancé sur un coup ne porte que 3 pas : pour attirer, on le lance hors des coups, et dans un silence il porte 8 pas.
+- **Les silences** figent les rondes : c'est le moment de passer devant une sentinelle qui allait se retourner… à condition de ne pas faire un pas qui s'entende.
+- **Les lumières qui battent** : traverser leur zone sur les temps éteints.
+- **Le grappin-tyrolienne** franchit cours, ruelles et salles d'un seul temps ; le **pêcheur** arrache le butin principal sans mettre un pied dans la salle (mais le socle vide déclenche toujours l'alarme quand un garde le voit).
 
 ## 4. Les six casses
 
 Légende des plans : `#` mur · `.` sol · `,` dehors · `+` porte fermée · `/` porte ouverte · `L` porte verrouillée · `W` fenêtre · `S` départ (et sortie) · `X` autre sortie ·
 `*` `M` objet principal (au sol / sur socle) · `$` `%` bonus (au sol / sur socle) · `&` bonus perché sur un meuble haut · `l` plafonnier · `!` lampe sur pied · `t` torche murale ·
-`T` meuble bas ou tonneau · `=` muret ou haie · `B` meuble haut · `A` arbre · `C` caisse · `o` caillou · `g` grappin · `f` fumigène · `p` fiole · `k` clé · `1`–`9` gardes.
+`;` parquet qui grince · `:` gravier · `T` meuble bas ou tonneau · `=` muret ou haie · `B` meuble haut · `A` arbre · `C` caisse · `o` caillou · `g` grappin · `f` fumigène · `p` fiole · `k` clé · `1`–`9` gardes.
 
-Codes d'actions : `NESW` se déplacer (marcher, grimper, descendre, pousser, ouvrir, prendre), `.` attendre, `nesw` agir ou sauter (Maj + direction), `^>v<` lancer un caillou, `1234` lancer un fumigène (nord, est, sud, ouest). Directions de la carte : dans le jeu, vue non tournée, le nord est en haut.
+Codes d'actions : `NESW` se déplacer (marcher, grimper, descendre, pousser, ouvrir, prendre), `.` attendre, `nesw` agir ou sauter (Maj + direction), `^>v<` lancer un caillou, `1234` lancer un fumigène, `5678` lancer le grappin (nord, est, sud, ouest). Le n-ième caractère est joué sur le temps n−1 du motif. Directions de la carte : dans le jeu, vue non tournée, le nord est en haut.
 
 « ≤ » : meilleure solution trouvée par le solveur, non prouvée optimale. Sans marque : **optimal prouvé** (A* exact).
 
@@ -134,48 +171,50 @@ Codes d'actions : `NESW` se déplacer (marcher, grimper, descendre, pousser, ouv
 
 | Casse | any% | avec | 100 % | avec |
 |---|---|---|---|---|
-| 1. Le mont-de-piété | **20** | Grappin | **26** | Grappin |
-| 2. Le manoir Vaubert | **22** | Grappin | **28** | Grappin |
-| 3. Les entrepôts du quai | **30** | Grappin | **36** | Grappin |
-| 4. La galerie Montclar | **27** | Grappin | **34** | Grappin |
-| 5. Le comptoir des changeurs | **29** ≤ | Grappin | **42** ≤ | Grappin |
-| 6. Le donjon de Hautecombe | **31** | Grappin | **42** ≤ | Grappin |
-| **Total** | **159** | | **208** | |
+| 1. Le mont-de-piété | **13** | Grappin | **20** | Grappin |
+| 2. Le manoir Vaubert | **16** | Grappin | **23** | Grappin |
+| 3. Les entrepôts du quai | **21** ≤ | Grappin | **24** | Grappin |
+| 4. La galerie Montclar | **18** | Grappin | **25** ≤ | Grappin |
+| 5. Le comptoir des changeurs | **20** | Grappin | **32** ≤ | Grappin |
+| 6. Le donjon de Hautecombe | **21** ≤ | Grappin | **33** ≤ | Grappin |
+| **Total** | **109** | | **157** | |
 
 **Mains nues** (ce qu'on peut faire à la première visite) :
 
 | Casse | any% | 100 % |
 |---|---|---|
 | 1. Le mont-de-piété | **24** | **32** |
-| 2. Le manoir Vaubert | **29** | **44** |
-| 3. Les entrepôts du quai | **36** | **45** ≤ |
-| 4. La galerie Montclar | **35** | **47** ≤ |
+| 2. Le manoir Vaubert | **30** | **45** |
+| 3. Les entrepôts du quai | **36** | **44** ≤ |
+| 4. La galerie Montclar | **30** | **39** ≤ |
 | 5. Le comptoir des changeurs | **41** ≤ | **57** ≤ |
-| 6. Le donjon de Hautecombe | **39** ≤ | **61** ≤ |
-| **Total** | **204** | **286** |
+| 6. Le donjon de Hautecombe | **39** ≤ | **57** ≤ |
+| **Total** | **200** | **274** |
 
 ### 1. Le mont-de-piété — Rue des Lombards (22×16)
 
-Ajout : Trois mécaniques de départ : ① gardes à routines fixes, ② lumière et ombre, ③ relief (grimper, sauter, se laisser tomber).
+Ajout : Trois mécaniques de départ : ① gardes à routines fixes, ② lumière et ombre, ③ relief (grimper, sauter, se laisser tomber) — le tout sur la pulsation ⓪ (coups, silences, gravier).
 
 ```
 ,,,,,,,,,,,,,,S,,,,,,,
 ,,,,,,,,,,,,,,,,A,,,,,
 ,,,,,,,,,,T,,,,,,!,,A,
-,,,##t#####t####+##,,,
-,,,#....#.....#...#,,,
-,,,#....#.....#B2.#,,,
-,,,#.$../.&...+...#,,,
-,,,W....#.T...#...#,,,
-,,,##########/#t+##,,,
-,,,,,,,,#!....#...#,,,
+,,:##t#####t####+##,,,
+,,:#....#.....#...#,,,
+,,:#....#.....#B2.#,,,
+,,:#.$../.&...+...#,,,
+,,:W....#.T...#...#,,,
+,,:##########/#t+##,,,
+,,:,,,,,#!....#...#,,,
 ,,,,,,,,W.TM..+.T.#,,,
 X,,,,,,,#.1...#...#,=,
 ,,,,A,,,###########,,,
-,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,::::::::::::,,,
 ,,,,,,,,,,,,,,,A,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,
 ```
+
+Musique : motif `X..XX.X.X...X.__` (X coup, . temps, _ silence), 96 bpm conseillés. Sols bruyants : 19 cases de gravier, 0 de parquet qui grince.
 
 Gardes : n° 1 — routine `10,11 fE w3 fS w4` ; n° 2 — routine `16,5 11,4 12,10 17,10`.
 
@@ -183,7 +222,7 @@ Gardes : n° 1 — routine `10,11 fE w3 fS w4` ; n° 2 — routine `16,5 11,4 12
 |---|---|---|
 | Mains nues | **24** | **32** |
 | Cailloux | **24** | **32** |
-| Grappin | **20** | **26** |
+| Grappin | **13** | **20** |
 | Fumigènes | **24** | **32** |
 | Fiole | **24** | **32** |
 
@@ -191,25 +230,27 @@ Gardes : n° 1 — routine `10,11 fE w3 fS w4` ; n° 2 — routine `16,5 11,4 12
 - 100 % — Mains nues : **32** — `WWWWSSSEsSnWNssEwNNWnWWWSWwWSSSS`
 - any% — Cailloux : **24** — `WWWWSSSEsSnWSsEwwWWWWWWS` (repéré 1 fois)
 - 100 % — Cailloux : **32** — `WWWWSSSEsSnWNssEwNNWnWWWSWwWSSSS`
-- any% — Grappin : **20** — `SSSSSsSwSWSENeNnNNnN` (repéré 2 fois)
-- 100 % — Grappin : **26** — `SSSSSsSwWSSWNnwWWWWWswWSSS`
+- any% — Grappin : **13** — `W7W7sWENN5nEN` (repéré 1 fois)
+- 100 % — Grappin : **20** — `7Ws8wWS6ssEwwWWWWWWS`
 - any% — Fumigènes : **24** — `WWWWSSSEsSnWSsEwwWWWWWWS` (repéré 1 fois)
 - 100 % — Fumigènes : **32** — `WWWWSSSEsSnWNssEwNNWnWWWSWwWSSSS`
 - any% — Fiole : **24** — `WWWWSSSEsSnWSsEwwWWWWWWS` (repéré 1 fois)
 - 100 % — Fiole : **32** — `WWWWSSSEsSnWNssEwNNWnWWWSWwWSSSS`
 
-Routes (toutes rejouées par le solveur ; 9 suites d'actions distinctes) :
+Routes (toutes rejouées par le solveur ; 11 suites d'actions distinctes) :
 
-- Par les portes — sans jamais quitter le sol : **42** — sortie en 14,0, hauteur max 0, actions : porte refermée, butin pris sur un socle — `SSEESSSSSWwWSESWNWWWSSSWWSEENNNEEENNNNWWNN`
-- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **37** — sortie en 0,11, hauteur max 1, actions : porte refermée, escalade, butin pris sur un socle, saut — `SSEESSSSSSS...sWNWWeSSSWWWSEwwWWWWWWS`
+- Par les portes — sans jamais quitter le sol : **41** — sortie en 14,0, hauteur max 0, actions : porte refermée, butin pris sur un socle — `SSEESSSSSSSSNsWNWWSSSWWSEENNNEEENNNNNWWNN`
+- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **35** — sortie en 0,11, hauteur max 1, actions : porte refermée, escalade, butin pris sur un socle, saut — `SSEESSSSSSSSNsWNWWSSSWWWSEwwWWWWWWS`
 - Par les hauteurs — en passant sur un mur ou un meuble haut : **24** — sortie en 0,11, hauteur max 2, actions : escalade, garde assommé en lui tombant dessus, dormeur déplacé, saut, butin pris sur un socle — `WWWWSSSEsSnWSsEwwWWWWWWS`
-- Fantôme — sans jamais être repéré : **30** — sortie en 0,11, hauteur max 2, actions : escalade, descente, saut, butin pris sur un socle — `WWWWSSSN..SEEsSSWWSsEwwWWWWWWS`
+- Fantôme — sans jamais être repéré : **30** — sortie en 0,11, hauteur max 2, actions : escalade, descente, saut, lampe, butin pris sur un socle — `WWWWSSSN..SsWSSESSWSEwwWWWWWWS`
 - Culot — se faire voir et semer les gardes : **24** — sortie en 0,11, hauteur max 2, actions : escalade, garde assommé en lui tombant dessus, dormeur déplacé, saut, butin pris sur un socle — `WWWWSSSEsSnWSsEwwWWWWWWS`
 - Chute libre — assommer un garde en lui tombant dessus : **24** — sortie en 0,11, hauteur max 2, actions : escalade, garde assommé en lui tombant dessus, dormeur déplacé, saut, butin pris sur un socle — `WWWWSSSEsSnWSsEwwWWWWWWS`
 - Diversion — un caillou bien lancé [Cailloux] : **25** — sortie en 0,11, hauteur max 2, actions : escalade, garde assommé en lui tombant dessus, saut, butin pris sur un socle, lancer de caillou — `WWWWSSSEsSSWSsEwS<wWWWWWW`
 - Déménageur — en poussant une caisse : impossible dans ce bâtiment.
-- Monte-en-l'air — au grappin [Grappin] : **20** — sortie en 14,0, hauteur max 2, actions : grappin, saut, descente, butin pris sur un socle — `SSSSSsSwSWSENeNnNNnN`
-- Écran de fumée — un fumigène [Fumigènes] : **25** — sortie en 0,11, hauteur max 2, actions : escalade, garde assommé en lui tombant dessus, saut, butin pris sur un socle, fumigène — `WWWWSSSEsSSWSsEwS4wWWWWWW`
+- Monte-en-l'air — grimper d'un coup au grappin [Grappin] : **13** — sortie en 14,0, hauteur max 2, actions : grappin (tyrolienne), saut, butin pris sur un socle, grappin — `W7W7sWNN5nEEN`
+- Tyrolienne — se hisser de loin au grappin [Grappin] : **13** — sortie en 14,0, hauteur max 2, actions : grappin (tyrolienne), saut, butin pris sur un socle — `W7W7sWENN5nEN`
+- Pêcheur — arracher le butin de loin au grappin [Grappin] : **14** — sortie en 14,0, hauteur max 2, actions : grappin, grappin (tyrolienne), butin arraché au grappin, saut — `SSSWW7W75nEEEN`
+- Écran de fumée — un fumigène [Fumigènes] : **25** — sortie en 0,11, hauteur max 2, actions : fumigène, escalade, saut, butin pris sur un socle — `WWWSS3WSsWSSESsEwwWWWWWWS`
 - Marchand de sable — la fiole [Fiole] : **25** — sortie en 0,11, hauteur max 2, actions : escalade, garde assommé en lui tombant dessus, saut, butin pris sur un socle, fiole — `WWWWSSSEsSSWSsESwwWWWWWWS`
 - Autre issue — ressortir ailleurs : **29** — sortie en 14,0, hauteur max 2, actions : escalade, garde assommé en lui tombant dessus, dormeur déplacé, saut, butin pris sur un socle — `WWWWSSSEsSnWSsEwNNEEEEeNnNNnN`
 
@@ -220,185 +261,197 @@ Ajout : ④ Cailloux et bruit.
 ```
 ,,,,,,,,,,,,,,,S,,,,
 ,,,o,,,,,,,,,,,,,A,,
-,,,,,,,,,,,,!,,,,,,,
-,,,##W###,,,#+###,,,
-,,,#.*..#,,,#...#,,,
-,,,#..1!#,,,#..$#,A,
-,,,#/t#######.###,,,
-,,,#....#...#.$.#,,,
-,,,#....#.&T#.T.W,,,
-,,!#..T.+..T#...#,,,
-,,,+....#..!#..!#,,,
-,,,######t+##+###,,,
-,,,#.2..+...#.l.#,,,
-,,,#...o#.../...#,,,
-,,,##W###########,,,
-,,,,,,,,T,,,,,,,,,,,
-X3,,,,,,,,,=,=,,,,,,
+,,::::::::,:!:::::,,
+,,,##W###,,,#+###:,,
+,,,#.*..#,,,#...#:,,
+,,,#..1!#,,,#..$#:A,
+,,,#/t#######.###:,,
+,,,#....#...#.$.#:,,
+,,,#....#.&T#.T.W:,,
+,,!#..T.+..T#...#:,,
+,,,+....#..!#..!#:,,
+,,,######t+##+###:,,
+,,,#.2..+...#.l.#:,,
+,,,#...o#.../...#:,,
+,,,##W###########:,,
+,,::::::T:::::::::,,
+X3,,,,,:::,=,=,,,,,,
 ,,,,,,,,,,,,,,,,,,,,
 ```
+
+Musique : motif `X...X.X.X...X.__` (X coup, . temps, _ silence), 88 bpm conseillés. Sols bruyants : 44 cases de gravier, 0 de parquet qui grince.
 
 Gardes : n° 1 — routine `6,5 fW w4 fN w2` ; n° 2 — routine `5,12 10,12 13,12` ; n° 3 — routine `1,16 18,16 18,1`.
 
 | équipement | any% | 100 % |
 |---|---|---|
-| Mains nues | **29** | **44** |
+| Mains nues | **30** | **45** |
 | Cailloux | **28** | **43** |
-| Grappin | **22** | **28** |
+| Grappin | **16** | **23** |
 | Fumigènes | **28** | **43** |
 | Fiole | **29** | **44** |
 
-- any% — Mains nues : **29** — `WWWWWWWWWWSSSEWSNnEEEEEEEEEEN` (repéré 1 fois)
-- 100 % — Mains nues : **44** — `WWWWWWWWWWSSSEWSNEEESSSEEseeNWNNEEWWNNNNEENN`
-- any% — Cailloux : **28** — `WWWWSS<WWWWWWSSNnEEEEEEEEEEN` (repéré 1 fois)
-- 100 % — Cailloux : **43** — `vWWWWWWWWWWvSSSSNEEESSSSSeeeNWNNEEWWNNNEENN`
-- any% — Grappin : **22** — `WSSSwwWWSwWEEEeEEeENnN` (repéré 1 fois)
-- 100 % — Grappin : **28** — `WSSSwwWWSwWSSsEEEeeeNENNNNnN`
+- any% — Mains nues : **30** — `WWWWWWWWWWSSSEW.SNnEEEEEEEEEEN` (repéré 1 fois)
+- 100 % — Mains nues : **45** — `WWWSSWWWWWWWSSESWNEEESSSSSeeeNWNNEEWWNNNNEENN`
+- any% — Cailloux : **28** — `WWWWS<WWWWWWSSSNnEEEEEEEEEEN` (repéré 1 fois)
+- 100 % — Cailloux : **43** — `WWWWW<WWWWSWSSSNEEESSSSSeeeNWNNEEWWNNNNEENN`
+- any% — Grappin : **16** — `7WwwWWSwW66eENnN` (repéré 1 fois)
+- 100 % — Grappin : **23** — `SSSsWSSSWWwww5Wn66eENnN`
 - any% — Fumigènes : **28** — `WWWWWWWWWWSS3SSNnEEEEEEEEEEN` (sans alerte)
-- 100 % — Fumigènes : **43** — `WWWWWWW4WWW3SSSSNEEESSSSSeeeNWNNEEWWNNNEENN`
+- 100 % — Fumigènes : **43** — `WWWWWWWWWWSS3SSNEEESSSSSeeeNWNNEEWWNNNNEENN`
 - any% — Fiole : **29** — `WWWWWWWWWWSSS.SSNnEEEEEEEEEEN` (repéré 1 fois)
-- 100 % — Fiole : **44** — `WWWWWWWWWWSSSEWSNEEESSSEEseeNWNNEEWWNNNNEENN`
+- 100 % — Fiole : **44** — `WWWSSWWWWWWWSSSSNEEESSSSSeeeNWNNEEWWNNNNEENN`
 
 Routes (toutes rejouées par le solveur ; 9 suites d'actions distinctes) :
 
-- Par les portes — sans jamais quitter le sol : **55** — sortie en 0,16, hauteur max 0, actions : lancer de caillou — `WWWWWWWWWWWWSvSWSSSSSSW<SSEEENNN.N.NENWSSSSSSWWWWSSSSSS`
-- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **32** — sortie en 15,0, hauteur max 1, actions : lancer de caillou, escalade, descente, saut — `WWWWWWWWWWSWWEE^SSSNnEEEEEEEEEEN`
-- Par les hauteurs — en passant sur un mur ou un meuble haut : **29** — sortie en 15,0, hauteur max 2, actions : escalade, descente, saut — `WWWWWWWWWWSSSEWSNnEEEEEEEEEEN`
-- Fantôme — sans jamais être repéré : **32** — sortie en 15,0, hauteur max 1, actions : lancer de caillou, escalade, descente, saut — `WWWWWWWWWWSWWEE^SSSNnEEEEEEEEEEN`
-- Culot — se faire voir et semer les gardes : **29** — sortie en 15,0, hauteur max 2, actions : escalade, descente, saut — `WWWWWWWWWWSSSEWSNnEEEEEEEEEEN`
+- Par les portes — sans jamais quitter le sol : **56** — sortie en 0,16, hauteur max 0, actions : lampe, lancer de caillou — `WWWWWWWWWWWWSWWSSSSSSSSSEEEENNNENWNNN>EWSSSSSSWWWWSSSSSS`
+- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **31** — sortie en 15,0, hauteur max 1, actions : lampe, escalade, descente, saut — `WWWSSWWWWWWWSWE.SSNnEEEEEEEEEEN`
+- Par les hauteurs — en passant sur un mur ou un meuble haut : **30** — sortie en 15,0, hauteur max 2, actions : escalade, descente, saut — `WWWWWWWWWWSSSEW.SNnEEEEEEEEEEN`
+- Fantôme — sans jamais être repéré : **31** — sortie en 15,0, hauteur max 1, actions : lampe, escalade, descente, saut — `WWWSSWWWWWWWSWE.SSNnEEEEEEEEEEN`
+- Culot — se faire voir et semer les gardes : **30** — sortie en 15,0, hauteur max 2, actions : escalade, descente, saut — `WWWWWWWWWWSSSEW.SNnEEEEEEEEEEN`
 - Chute libre — assommer un garde en lui tombant dessus : **30** — sortie en 15,0, hauteur max 2, actions : escalade, garde assommé en lui tombant dessus, saut — `WWWWWWWWWWSSSEsWNNnEEEEEEEEEEN`
-- Diversion — un caillou bien lancé [Cailloux] : **28** — sortie en 15,0, hauteur max 1, actions : lancer de caillou, escalade, descente, saut — `WWWWSS<WWWWWWSSNnEEEEEEEEEEN`
+- Diversion — un caillou bien lancé [Cailloux] : **28** — sortie en 15,0, hauteur max 1, actions : lancer de caillou, escalade, descente, saut — `WWWWS<WWWWWWSSSNnEEEEEEEEEEN`
 - Déménageur — en poussant une caisse : impossible dans ce bâtiment.
-- Monte-en-l'air — au grappin [Grappin] : **22** — sortie en 15,0, hauteur max 2, actions : grappin, saut — `WSSSwwWWSwWEEEeEEeENnN`
+- Monte-en-l'air — grimper d'un coup au grappin [Grappin] : **16** — sortie en 15,0, hauteur max 2, actions : grappin (tyrolienne), saut, grappin — `7WwwWWSwW66eENnN`
+- Tyrolienne — se hisser de loin au grappin [Grappin] : **16** — sortie en 15,0, hauteur max 2, actions : grappin (tyrolienne), saut, grappin — `7WwwWWSwW66eENnN`
+- Pêcheur — arracher le butin de loin au grappin : impossible dans ce bâtiment.
 - Écran de fumée — un fumigène [Fumigènes] : **28** — sortie en 15,0, hauteur max 1, actions : fumigène, escalade, descente, saut — `WWWWWWWWWWSS3SSNnEEEEEEEEEEN`
 - Marchand de sable — la fiole [Fiole] : **29** — sortie en 15,0, hauteur max 1, actions : escalade, fiole, descente, saut — `WWWWWWWWWWSSS.SSNnEEEEEEEEEEN`
-- Autre issue — ressortir ailleurs : **33** — sortie en 0,16, hauteur max 2, actions : escalade, descente — `WWWWWWWWWWSSSEWSWSSSSSSWWWWSSSSSS`
+- Autre issue — ressortir ailleurs : **34** — sortie en 0,16, hauteur max 2, actions : escalade, descente — `WWWWWWWWWWSSSEW.SWSSSSSSWWWWSSSSSS`
 
 ### 3. Les entrepôts du quai — Quai aux Encres (26×18)
 
-Ajout : ⑤ Caisses qu'on pousse et sur lesquelles on monte.
+Ajout : ⑤ Caisses qu'on pousse et sur lesquelles on monte (et le parquet qui grince).
 
 ```
 ,,S,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,!,,,,,,,,,,,,,,,,,,,,,,
-,,,#+################W#,,,
-,,,#...B.....+....#...#!,,
-,=,#.........#T.$.#.../,=,
-,,,W.%l......#....#.3T#,A,
-,,,#.........#..../.C&#,,,
-,,,#.........#!...#...#,,X
-,,,##t+####+#######t+##,,,
-,,,#.T...#...#,,,,#1..#,,,
-,,,#.T..o#2..#,,,,#.M.#,,,
-,,,#.....#...#,,,,#.C.#,,,
-,,,#...../...#,,,,#...#,,,
-,,,##W########,C,,#####,,,
-,,,,,,,,,,,,,,,,,,,,,,,,A,
+,,:!::::::::::::::::::::,,
+,,:#+################W#,,,
+,,:#...B.....+....#...#!,,
+,=:#.........#T.$.#.../,=,
+,,:W.%l......#....#.3T#,A,
+,,:#.........#..../.C&#,,,
+,,:#.........#!...#...#,,X
+,,:##t+####+#######t+##,,,
+,,:#;T;;;#;;;#,,,,#1..#,,,
+,,:#;T;;o#2;;#,,,,#.M.#,,,
+,,:#;;;;;#;;;#,,,,#.C.#,,,
+,,:#;;;;;/;;;#,,,,#...#,,,
+,,:##W########,C,,#####,,,
+,,:::::::::::::,,::::::,A,
 ,,,,,A,,,,,A,,,,,,,,,,,,4,
 ,,,,,,,,,,,,,,,,,,,,,,,X,,
 ```
+
+Musique : motif `X.X.X.X.X.X.X___` (X coup, . temps, _ silence), 92 bpm conseillés. Sols bruyants : 52 cases de gravier, 28 de parquet qui grince.
 
 Gardes : n° 1 — routine `19,10 fE w5 fS w3` ; n° 2 — routine `10,11 11,6 7,6` ; n° 3 — routine `20,6 14,6 10,6 12,11` ; n° 4 — routine `24,16 24,1 1,1 1,16`.
 
 | équipement | any% | 100 % |
 |---|---|---|
-| Mains nues | **36** | **45** ≤ |
-| Cailloux | **36** ≤ | **45** ≤ |
-| Grappin | **30** | **36** |
+| Mains nues | **36** | **44** ≤ |
+| Cailloux | **36** ≤ | **44** ≤ |
+| Grappin | **21** ≤ | **24** |
 | Fumigènes | **36** ≤ | **44** ≤ |
-| Fiole | **36** | **45** ≤ |
+| Fiole | **36** | **44** ≤ |
 
-- any% — Mains nues : **36** — `SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE` (repéré 2 fois)
-- 100 % — Mains nues : **45** ≤ — `SSSSSSEEEWNNNeEEEEEEEEEseSSEEEEEsSWSNNNnEEeSE`
-- any% — Cailloux : **36** ≤ — `SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE` (repéré 2 fois)
-- 100 % — Cailloux : **45** ≤ — `SSSSSSEEEWNNNeEEEEEEEEEseSSEEEEEsSWSNNNnEEeSE`
-- any% — Grappin : **30** — `SSSSESsSSSeeEEeEEeEEEEESEEeENN` (repéré 1 fois)
-- 100 % — Grappin : **36** — `SSSE.esSNEEeENEEEsEeEESsSSEESwNnSEeE`
-- any% — Fumigènes : **36** ≤ — `SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE` (repéré 2 fois)
-- 100 % — Fumigènes : **44** ≤ — `SEESSSSE3SSE2EEEEEENEESeSSEEEEEsSWSNNNnEEeSE`
-- any% — Fiole : **36** — `SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE` (repéré 2 fois)
-- 100 % — Fiole : **45** ≤ — `SSSSSSEEEWNNNeEEEEEEEEEseSSEEEEEsSWSNNNnEEeSE`
+- any% — Mains nues : **36** — `SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE` (repéré 1 fois)
+- 100 % — Mains nues : **44** ≤ — `SSSSSSEEEWNNNeEEEEEEEEseESSEEEESSSSSNNnEEeSE`
+- any% — Cailloux : **36** ≤ — `SSSSSSESSSEEeEEEeEEEEEESEESNNNnEEeSE` (repéré 1 fois)
+- 100 % — Cailloux : **44** ≤ — `SSSSSSEEEWNNNeEEEEEEEEseESSEEEESSSSSNNnEEeSE`
+- any% — Grappin : **21** ≤ — `E7eSEEsE6eEwEseS7EEeE` (sans alerte)
+- 100 % — Grappin : **24** — `E7esSEEE6eESS6sSSWNNNEeE`
+- any% — Fumigènes : **36** ≤ — `SSSSSSESSSEEeEEEeEEEEEESEESNNNnEEeSE` (repéré 1 fois)
+- 100 % — Fumigènes : **44** ≤ — `SSSSSSEEEWNNNeEEEEEEEEseESSEEEESSSSSNNnEEeSE`
+- any% — Fiole : **36** — `SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE` (repéré 1 fois)
+- 100 % — Fiole : **44** ≤ — `SSSSSSEEEWNNNeEEEEEEEEseESSEEEESSSSSNNnEEeSE`
 
-Routes (toutes rejouées par le solveur ; 9 suites d'actions distinctes) :
+Routes (toutes rejouées par le solveur ; 11 suites d'actions distinctes) :
 
-- Par les portes — sans jamais quitter le sol : **53** — sortie en 25,8, hauteur max 0, actions : porte refermée, butin pris sur un socle, caisse poussée — `SEESSSSnEE..SE..SEEEEENNEEESESSEEESESSSSNNNNNEEESSSEE`
-- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **52** ≤ — sortie en 25,8, hauteur max 1, actions : escalade, descente, butin pris sur un socle, saut, porte refermée, caisse poussée — `SEESSSSSSWEESEEENNENEEEEEESsEEEEEwSESSSSNNNNneESSSEE`
-- Par les hauteurs — en passant sur un mur ou un meuble haut : **36** — sortie en 23,17, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé, caisse poussée — `SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE`
-- Fantôme — sans jamais être repéré : **48** ≤ — sortie en 25,8, hauteur max 2, actions : lampe, escalade, saut, porte refermée, descente, butin pris sur un socle — `SSESSSSENNNeEEEEW.EEEEEEssSEEEEEwE.SSSSSNNnEEeSE`
-- Culot — se faire voir et semer les gardes : **36** — sortie en 23,17, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé, caisse poussée — `SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE`
-- Chute libre — assommer un garde en lui tombant dessus : **36** — sortie en 23,17, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé, caisse poussée — `SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE`
-- Diversion — un caillou bien lancé [Cailloux] : **37** ≤ — sortie en 25,8, hauteur max 2, actions : escalade, saut, lancer de caillou, garde assommé en lui tombant dessus, butin pris sur un socle — `SSSSSSESSSEEeEEEeEEEEEES^EESNNNnEEeSE`
-- Déménageur — en poussant une caisse : **36** — sortie en 23,17, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé, caisse poussée — `SSSSSSESSSEEeEEEeEEEEEEESSEnEEESSsSE`
-- Monte-en-l'air — au grappin [Grappin] : **30** — sortie en 25,8, hauteur max 2, actions : grappin, saut, garde assommé en lui tombant dessus, butin pris sur un socle — `SSSSESsSSSeeEEeEEeEEEEESEEeENN`
-- Écran de fumée — un fumigène [Fumigènes] : **37** ≤ — sortie en 25,8, hauteur max 2, actions : escalade, saut, fumigène, garde assommé en lui tombant dessus, butin pris sur un socle — `SSSSSSESSSEEeEEEeEEEEEE4SEESNNNnEEeSE`
+- Par les portes — sans jamais quitter le sol : **59** ≤ — sortie en 25,8, hauteur max 0, actions : caisse poussée, butin pris sur un socle — `SEESSSSESN.ESESEENEEENEEESESSEEESENNNSSS..SSSSNNNNNEEESSSEE`
+- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **47** ≤ — sortie en 25,8, hauteur max 1, actions : escalade, saut, descente, butin pris sur un socle, caisse poussée — `EEEEEEEEEEEEEEEEEEE.EWSSSsWSsS.SSSSNNNNneEEESSS`
+- Par les hauteurs — en passant sur un mur ou un meuble haut : **36** — sortie en 23,17, hauteur max 2, actions : escalade, saut, descente, caisse poussée, butin pris sur un socle — `SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE`
+- Fantôme — sans jamais être repéré : **41** — sortie en 25,8, hauteur max 2, actions : escalade, saut, descente, caisse poussée, butin pris sur un socle — `EEEEEEEEEEEEEEEEEESSESsSSWNSSWESSSSNNEEeE`
+- Culot — se faire voir et semer les gardes : **36** — sortie en 23,17, hauteur max 2, actions : escalade, saut, descente, caisse poussée, butin pris sur un socle — `SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE`
+- Chute libre — assommer un garde en lui tombant dessus : **36** — sortie en 23,17, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé, caisse poussée — `SSSSSSESSSEEeEEEeEEEEEESESEnEEESSsSE`
+- Diversion — un caillou bien lancé [Cailloux] : **37** ≤ — sortie en 25,8, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, lancer de caillou — `SSSSSSESSSEEeEEEeEEEEEESEESNNNnEES<eE`
+- Déménageur — en poussant une caisse : **36** — sortie en 23,17, hauteur max 2, actions : escalade, saut, descente, caisse poussée, butin pris sur un socle — `SSSSSSESSSEEeEEEeEEEEEESSSEENEESSsSE`
+- Monte-en-l'air — grimper d'un coup au grappin [Grappin] : **23** ≤ — sortie en 25,8, hauteur max 2, actions : grappin (tyrolienne), saut, grappin, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé — `E7es7seEEeEE6NEESwEeENN`
+- Tyrolienne — se hisser de loin au grappin [Grappin] : **23** ≤ — sortie en 25,8, hauteur max 2, actions : grappin (tyrolienne), saut, grappin, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé — `E7es7seEEeEE6NEESwEeENN`
+- Pêcheur — arracher le butin de loin au grappin [Grappin] : **24** ≤ — sortie en 25,8, hauteur max 2, actions : grappin (tyrolienne), saut, grappin, garde assommé en lui tombant dessus, escalade, descente, butin arraché au grappin — `E7S6eEEESEeSEEEesSS7EEeE`
+- Écran de fumée — un fumigène [Fumigènes] : **37** ≤ — sortie en 25,8, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, fumigène — `SSSSSSESSSEEeEEEeEEEEEESEESNNNnEES4eE`
 - Marchand de sable — la fiole [Fiole] : **37** — sortie en 23,17, hauteur max 2, actions : escalade, saut, descente, fiole, butin pris sur un socle, dormeur déplacé, caisse poussée — `SSSSSSESSSEEeEEEeEEEEEESSENEnEEESSsSE`
-- Autre issue — ressortir ailleurs : **37** — sortie en 25,8, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, caisse poussée — `SSSSSSESSSEEeEEEeEEEEEEESSESEEENNNNeE`
+- Autre issue — ressortir ailleurs : **36** — sortie en 25,8, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle — `SSSSSSESSSEEeEEEeEEEEEESEESNNNnEEeSE`
 
 ### 4. La galerie Montclar — Place du Palais (21×22)
 
-Ajout : ⑥ Grappin.
+Ajout : ⑥ Grappin (et les lumières qui battent la mesure).
 
 ```
 ,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,A,,,=,,,,,4,
-,,,,,,,,,,,,,,,,,,,,X
-,,,,,,,########t##,,,
-,,,,,,,#...&T+...#,,,
-,,,,,,,#..3..#.M.#,,,
-,,,,,,,#.....#1..#,,,
-,,,,,,,#.....#...W,,,
-,,,#W###.....###+#,,,
-,,,#...#...../...#,,,
-,,,#.T.#..l..#.T.#,,,
-,,,#.C.......#.T.#,,,
-,,,#...#....$#.&!#,,,
-,A,######t+#######,,,
-S,,#.$.#...g.#,,,,,,,
-,,,#.2.+.....#,A,,,,,
-,,,#...#..T..#,,,,,,,
-,,,+...#.....#,,,,,,,
+,,,,,,:::::::::::::,X
+,,,,,,,########t##:,,
+,,,,,,,#...&T+...#:,,
+,,,,,,,#..3..#.M.#:,,
+,,,,,,,#.....#1..#:,,
+,,,,,,,#.....#...W:,,
+,,,#W###.....###+#:,,
+,,,#...#;;;;;/;;;#:,,
+,,,#.T.#;;l;;#;T;#:,,
+,,,#.C..;;;;;#;T;#:,,
+,,,#...#;;;;$#;&!#:,,
+,A,######t+#######:,,
+S,,#.$.#;;;g;#,,,,:,,
+,,,#.2.+;;;;;#,A,,,,,
+,,,#...#;;T;;#,,,,,,,
+,,,+...#;;;;;#,,,,,,,
 ,,!##W###/####,,,,,o,
-,,,,,,,,!,,,,,,,,,A,,
+,,::::::!::::::,,,A,,
 ,,,,,,=,,,,,,,,,,,,,X
 ,,,,,,,,,,,,,,,,,,,,,
 ```
+
+Musique : motif `X...X..XX...X___` (X coup, . temps, _ silence), 92 bpm conseillés. Sols bruyants : 37 cases de gravier, 44 de parquet qui grince. Lumières qui battent la mesure : 10,10 `0011001100110011`.
 
 Gardes : n° 1 — routine `14,6 fE w3 fN w4` ; n° 2 — routine `5,15 9,15 11,10 6,10` ; n° 3 — routine `10,5 9,10 14,10 16,5` ; n° 4 — routine `19,1 1,1 1,20 19,20`.
 
 | équipement | any% | 100 % |
 |---|---|---|
-| Mains nues | **35** | **47** ≤ |
-| Cailloux | **35** ≤ | **47** ≤ |
-| Grappin | **27** | **34** |
-| Fumigènes | **35** ≤ | **47** ≤ |
-| Fiole | **35** | **47** ≤ |
+| Mains nues | **30** | **39** ≤ |
+| Cailloux | **30** ≤ | **39** ≤ |
+| Grappin | **18** | **25** ≤ |
+| Fumigènes | **30** ≤ | **39** ≤ |
+| Fiole | **30** | **39** ≤ |
 
-- any% — Mains nues : **35** — `EESSSEEEESEEEennENnENEnEnNEsEEEeENN` (sans alerte)
-- 100 % — Mains nues : **47** ≤ — `EESSSSEEEwENNNESEEENEEENNEenNNWnNEWwNENEEEEEeEN`
-- any% — Cailloux : **35** ≤ — `EESSSEEEESEEEennENnENEnEnNEsEEEeENN` (sans alerte)
-- 100 % — Cailloux : **47** ≤ — `EESSSSEEEwENNNESEEENEEENNEenNNWnNEWwNENEEEEEeEN`
-- any% — Grappin : **27** — `EEEeNEEEEeEnNEnEnNEsEENEeEN` (repéré 3 fois)
-- 100 % — Grappin : **34** — `EEEeNENEeEwwEenNNWnNEWwNENEEEEEeEN`
-- any% — Fumigènes : **35** ≤ — `EESSSEEEESEEEennENnENEnEnENwEeENNNN` (sans alerte)
-- 100 % — Fumigènes : **47** ≤ — `EESSSSEEEwENNNESEEENEEENNEenNNWnNEWwNENEEEEEeEN`
-- any% — Fiole : **35** — `EESSSEEEESEEEennENnENEnEnNEsEEEeENN` (sans alerte)
-- 100 % — Fiole : **47** ≤ — `EESSSSEEEwENNNESEEENEEENNEenNNWnNEWwNENEEEEEeEN`
+- any% — Mains nues : **30** — `SSEESEEEESEEEennENN6e5nNE5EeEN` (repéré 3 fois)
+- 100 % — Mains nues : **39** ≤ — `SSESEEEENNENSEEENEEEENNE65nNWNWwNe6eENN`
+- any% — Cailloux : **30** ≤ — `SSEESEEEESEEEennENN6e5nNE5EeEN` (repéré 3 fois)
+- 100 % — Cailloux : **39** ≤ — `SSESEEEENNENSEEENEEEENNE65nNWNWwNe6eENN`
+- any% — Grappin : **18** — `66E6wNN6e5nN5EEeEN` (repéré 5 fois)
+- 100 % — Grappin : **25** ≤ — `6e6e6wENNEe5nWNENW8e6eENN`
+- any% — Fumigènes : **30** ≤ — `SSEESEEEESEEEennENN6e5nNE5EeEN` (repéré 3 fois)
+- 100 % — Fumigènes : **39** ≤ — `SSESEEEENNENSEEENEEEENNE65nNWNWwNe6eENN`
+- any% — Fiole : **30** — `SSEESEEEESEEEennENN6e5nNE5EeEN` (repéré 3 fois)
+- 100 % — Fiole : **39** ≤ — `SSESEEEENNENSEEENEEEENNE65nNWNWwNe6eENN`
 
 Routes (toutes rejouées par le solveur ; 9 suites d'actions distinctes) :
 
-- Par les portes — sans jamais quitter le sol : **81** ≤ — sortie en 0,14, hauteur max 0, actions : butin pris sur un socle — `SSSEEEEEEENNEENEENNEE.....NWE.NN.EEEENN.WNNSESSWWWWSSWWEWWSW.EESSWWSWWWWSSWWWWNNN`
-- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **53** ≤ — sortie en 20,2, hauteur max 1, actions : escalade, descente, butin pris sur un socle, saut — `SSSEEEEEEENNEENEENNNNNWEESS.E.NNEEEENNEWWNNSEEeENNNNN`
-- Par les hauteurs — en passant sur un mur ou un meuble haut : **35** — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé — `EESSSEEEESEEEennENnENEnEnNEsEEEeENN`
-- Fantôme — sans jamais être repéré : **35** — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé — `EESSSEEEESEEEennENnENEnEnNEsEEEeENN`
-- Culot — se faire voir et semer les gardes : **36** — sortie en 20,2, hauteur max 2, actions : escalade, saut, porte refermée, grappin, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé — `EESSSEEEESEEEennnENnENEnEnNEsEEEeENN`
-- Chute libre — assommer un garde en lui tombant dessus : **35** — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé — `EESSSEEEESEEEennENnENEnEnNEsEEEeENN`
-- Diversion — un caillou bien lancé [Cailloux] : **40** ≤ — sortie en 20,2, hauteur max 2, actions : escalade, saut, lancer de caillou, butin pris sur un socle — `NNNEENNNNEESEEEeEEENNNNNE>sSeNESEeENNNNN`
+- Par les portes — sans jamais quitter le sol : **84** ≤ — sortie en 0,14, hauteur max 0, actions : lampe, porte refermée, butin arraché au grappin — `SSSEESEEEEENNEEEEENWNNsSNNNES.E.WNEEEEENNNSW5ESS..WWWWSSWNSSWSSnWWSWWWNWS..SSWWWWNNN`
+- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **51** ≤ — sortie en 20,2, hauteur max 1, actions : escalade, descente, butin pris sur un socle, saut — `SSSEEEEEEENNEEEE..NNNEENNNEESES.ENNNNNN.WSSEeENNNNN`
+- Par les hauteurs — en passant sur un mur ou un meuble haut : **30** — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin, descente, grappin (tyrolienne), garde assommé en lui tombant dessus, butin pris sur un socle — `SSEESEEEESEEEennENN6e5nNE5EeEN`
+- Fantôme — sans jamais être repéré : **32** — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin (tyrolienne), descente, grappin, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé — `SSEESEEEESEEEennE6EN5EWnENw5EeEN`
+- Culot — se faire voir et semer les gardes : **30** — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin, descente, grappin (tyrolienne), garde assommé en lui tombant dessus, butin pris sur un socle — `SSEESEEEESEEEennENN6e5nNE5EeEN`
+- Chute libre — assommer un garde en lui tombant dessus : **30** — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin, descente, grappin (tyrolienne), garde assommé en lui tombant dessus, butin pris sur un socle — `SSEESEEEESEEEennENN6e5nNE5EeEN`
+- Diversion — un caillou bien lancé : pas trouvée dans le plafond de recherche.
 - Déménageur — en poussant une caisse : pas trouvée dans le plafond de recherche.
-- Monte-en-l'air — au grappin [Grappin] : **27** — sortie en 20,2, hauteur max 2, actions : grappin, saut, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé — `EEEeNEEEEeEnNEnEnNEsEENEeEN`
-- Écran de fumée — un fumigène [Fumigènes] : **36** ≤ — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin, garde assommé en lui tombant dessus, butin pris sur un socle, fumigène — `EESSSEEEESEEEennENnENEnEnENEENN4eENN`
-- Marchand de sable — la fiole [Fiole] : **36** — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin, descente, fiole, butin pris sur un socle — `EESSSEEEESEEEennENnENEeNENnNEENNeENN`
-- Autre issue — ressortir ailleurs : **43** ≤ — sortie en 20,20, hauteur max 2, actions : escalade, saut, grappin, garde assommé en lui tombant dessus, butin pris sur un socle — `EESSSEEEESEEEennENnENEnEnENSSsSSeSsSSSSSEEE`
+- Monte-en-l'air — grimper d'un coup au grappin [Grappin] : **18** ≤ — sortie en 20,2, hauteur max 2, actions : grappin (tyrolienne), descente, saut, grappin, garde assommé en lui tombant dessus, butin pris sur un socle — `66E6w6eNN5nN5EEeEN`
+- Tyrolienne — se hisser de loin au grappin [Grappin] : **18** — sortie en 20,2, hauteur max 2, actions : grappin (tyrolienne), descente, saut, grappin, garde assommé en lui tombant dessus, butin pris sur un socle — `66E6wNN6e5nN5EEeEN`
+- Pêcheur — arracher le butin de loin au grappin [Grappin] : **18** — sortie en 20,2, hauteur max 2, actions : grappin (tyrolienne), descente, saut, grappin, butin arraché au grappin — `66E6wNEnEe555EEeEN`
+- Écran de fumée — un fumigène : pas trouvée dans le plafond de recherche.
+- Marchand de sable — la fiole [Fiole] : **31** — sortie en 20,2, hauteur max 2, actions : escalade, saut, grappin (tyrolienne), grappin, garde assommé en lui tombant dessus, fiole, butin pris sur un socle — `SSEESEEEESEEEennE6eNN5nENE5EeEN`
+- Autre issue — ressortir ailleurs : **37** ≤ — sortie en 20,20, hauteur max 2, actions : escalade, saut, grappin (tyrolienne), descente, grappin, butin arraché au grappin — `SSEESEEEESEEEennE6EN5E5sSSeSsSSSSSEEE`
 
 ### 5. Le comptoir des changeurs — Port franc (24×20)
 
@@ -407,25 +460,27 @@ Ajout : ⑦ Fumigènes.
 ```
 ,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,
-X=,,,,,,,,,,,,,,,,,,,,,,
+X=,,,,,:::::::::::,,,,,,
 ,,A,,,,,###W#W###,,,,,,,
 ,,=,,,,,#...#.l.#,,,,,,,
 ,,,,,,,,#.l4#&T.#,,,,,,,
-,,,,,,,,#...#..f#!,,,,,S
-,,,######/###+####+##,,,
-,,,#..&.+.......#...#,A,
-,,,#T.T.#.T..2l3+...#T,,
-,,,#....#.C...T$#T%.#,,,
-,,,#....#!......#.f.W,,,
-,,,######t+########+#,,,
-,,,,,,,,#.......#,,,,,,,
-,,,,,,,,#.M.#...#,,,,,,,
-,,,,,,A,#1..#...#,,,,,o,
+,,:,,,,,#...#..f#!,,,,,S
+,,:######/###+####+##,,,
+,,:#..&.+....;;;#;;;#,A,
+,,:#T.T.#.T..2l3+;;;#T,,
+,,:#....#.C..;T$#T%;#,,,
+,,:#....#!...;;;#;f;W,,,
+,,:######t+########+#,,,
+,,:,,,,,#....;;;#,,,,,,,
+,,,,,,,,#.M.#;;;#,,,,,,,
+,,,,,,A,#1..#;;;#,,,,,o,
 ,,,,,,,,#######W#,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,:::::::::::,,,,,,
 ,5,=,,,,,,,,,,,,=,,,,,,,
 ,X,,,,,,,,,,,,,,,,,,,,,,
 ```
+
+Musique : motif `X...X.__X.X.X.__` (X coup, . temps, _ silence), 100 bpm conseillés. Sols bruyants : 30 cases de gravier, 25 de parquet qui grince. Lumières qui battent la mesure : 14,9 `0011001100110011`, 10,5 `0000111100001111`.
 
 Gardes : n° 1 — routine `9,15 fN w3 fE w4` ; n° 2 — routine `13,9 11,9 10,13 13,14` ; n° 3 — routine `15,9 17,9` ; n° 4 — routine `11,5 10,8 14,8` ; n° 5 — routine `1,18 1,1 22,1 22,18`.
 
@@ -433,35 +488,37 @@ Gardes : n° 1 — routine `9,15 fN w3 fE w4` ; n° 2 — routine `13,9 11,9 10,
 |---|---|---|
 | Mains nues | **41** ≤ | **57** ≤ |
 | Cailloux | **41** ≤ | **57** ≤ |
-| Grappin | **29** ≤ | **42** ≤ |
-| Fumigènes | **41** ≤ | **57** ≤ |
-| Fiole | **41** ≤ | **57** ≤ |
+| Grappin | **20** | **32** ≤ |
+| Fumigènes | **41** ≤ | **56** ≤ |
+| Fiole | **41** ≤ | **54** ≤ |
 
-- any% — Mains nues : **41** ≤ — `WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN` (repéré 6 fois)
-- 100 % — Mains nues : **57** ≤ — `WWSSSWNNWwWWnWWWSSWWws.wNNEE.sSSeSSSNNNeEEENEESEWnNEeEeEN`
-- any% — Cailloux : **41** ≤ — `WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN` (repéré 6 fois)
-- 100 % — Cailloux : **57** ≤ — `WWSSSWNNWwWWnWWWSSWWws.wNNEE.sSSeSSSNNNeEEENEESEWnNEeEeEN`
-- any% — Grappin : **29** ≤ — `WWSSSsWwWWwWSWsSwNWWSwWWWSSwS` (repéré 6 fois)
-- 100 % — Grappin : **42** ≤ — `WWWWSwnWwWWwWWSwSSeSSesEsWEnEEEnEEEnNeEeEN`
-- any% — Fumigènes : **41** ≤ — `WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN` (repéré 6 fois)
-- 100 % — Fumigènes : **57** ≤ — `WWSSSsWwNW3NWnNWnWWWSSeEs3SSWNwW3WNsSSSNNNWWwNNNnWWWWNwNN`
-- any% — Fiole : **41** ≤ — `WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN` (repéré 6 fois)
-- 100 % — Fiole : **57** ≤ — `WWSSSWNNWwWWnWWWSSWWws.wNNEE.sSSeSSSNNNeEEENEESEWnNEeEeEN`
+- any% — Mains nues : **41** ≤ — `WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN` (repéré 2 fois)
+- 100 % — Mains nues : **57** ≤ — `SSSWWWSswNWNEWwEWnWNNNENWWS..SsSWWS3SSSNNNWWwNNNnNWWWWwNN`
+- any% — Cailloux : **41** ≤ — `WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN` (repéré 2 fois)
+- 100 % — Cailloux : **57** ≤ — `WWSSSsWwNWNWnNNNwWWSSesSEWw<Ww3sSSNNNW>NNWWWSWNNnWWWWNwNN`
+- any% — Grappin : **20** — `WW8wWWwSs7eN6NEeEeEN` (repéré 3 fois)
+- 100 % — Grappin : **32** ≤ — `WW8NwWW8SSWWSeSe7eSEEEEEEnNeEeEN`
+- any% — Fumigènes : **41** ≤ — `WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN` (repéré 2 fois)
+- 100 % — Fumigènes : **56** ≤ — `SSSWWsWwWNEW2W1WnWNNNENWWSS.WsSWN2sSSSNNNWWwNNNnNWWWWwNN`
+- any% — Fiole : **41** ≤ — `WWSSSWSswWWWWW.WSWWESNNNeNEEEEEENNNNEEEEE` (repéré 3 fois)
+- 100 % — Fiole : **54** ≤ — `SSSWWsWwNWNWnNNNwWSSSSSEESWwWW4SSSSNNENWWNwNNnNWWWWwNN`
 
-Routes (toutes rejouées par le solveur ; 10 suites d'actions distinctes) :
+Routes (toutes rejouées par le solveur ; 11 suites d'actions distinctes) :
 
-- Par les portes — sans jamais quitter le sol : **56** — sortie en 23,6, hauteur max 0, actions : lampe, butin pris sur un socle — `WWWWWSENESWWWSSWSWWWEWWW..SS.W.WSSSNNEEENNEEEEENNNNEEEEE`
-- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **50** ≤ — sortie en 1,19, hauteur max 1, actions : escalade, saut, descente, fumigène, butin pris sur un socle — `WWSSSsWWSWWNNWWSWw3WNWSsSSEEEEESSSsSWWWWWWWWWWWWWW`
-- Par les hauteurs — en passant sur un mur ou un meuble haut : **45** ≤ — sortie en 23,6, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, descente — `WWSSSWSswWWWWW..SWW.WSNNENEE..EENEESWnNEeEeEN`
-- Fantôme — sans jamais être repéré : **45** ≤ — sortie en 1,19, hauteur max 2, actions : escalade, saut, fumigène, descente, butin pris sur un socle — `WWSSSsWwEESwWWWWWWs4WWNEESSEESsWWWWWWWWWWWWwS`
-- Culot — se faire voir et semer les gardes : **45** ≤ — sortie en 23,6, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, descente — `WWSSSWSswWWWWW..SWW.WSNNENEE..EENEESWnNEeEeEN`
-- Chute libre — assommer un garde en lui tombant dessus : **45** ≤ — sortie en 23,6, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, descente — `WWSSSWSswWWWWW..SWW.WSNNENEE..EENEESWnNEeEeEN`
-- Diversion — un caillou bien lancé [Cailloux] : **43** ≤ — sortie en 23,6, hauteur max 2, actions : escalade, saut, lancer de caillou, garde assommé en lui tombant dessus, butin pris sur un socle, dormeur déplacé — `WWSSSWSswWWWWWWsnW^WSSNNNeNvEEEEESWnNEeEeEN`
-- Déménageur — en poussant une caisse : **41** ≤ — sortie en 0,2, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, caisse poussée — `WWSSSWSswWWWWW..SWW.WSNNENWWWwNwWNNnWNwNN`
-- Monte-en-l'air — au grappin [Grappin] : **29** ≤ — sortie en 1,19, hauteur max 2, actions : escalade, saut, grappin, butin pris sur un socle — `SSSWWsWwWWwWSWsSwNWSWwWSWWSwS`
-- Écran de fumée — un fumigène [Fumigènes] : **44** ≤ — sortie en 0,2, hauteur max 2, actions : escalade, saut, fumigène, garde assommé en lui tombant dessus, butin pris sur un socle, descente — `WWSSSWSswWWWWWW4.SWWSN.1NNNWNWWWSWwWNNnWNwNN`
-- Marchand de sable — la fiole [Fiole] : **45** ≤ — sortie en 23,6, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, descente, fiole — `WWSSSWSswWWWWW..SWW.WSNNNeEENNSENEESWnNEeEeEN`
-- Autre issue — ressortir ailleurs : **41** ≤ — sortie en 0,2, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, butin pris sur un socle, descente, caisse poussée — `WWSSSWSswWWWWW..SWW.WSNNNEWWWwNwWNNnWNwNN`
+- Par les portes — sans jamais quitter le sol : **65** ≤ — sortie en 23,6, hauteur max 0, actions : porte refermée, caisse poussée, lampe, butin pris sur un socle — `WWWWW.SEWEEWWSSnWSWWWWNnWWWWSSEESWWSSS..NNWEE.ENNEE.EEwENNNNEEEEE`
+- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **60** ≤ — sortie en 1,19, hauteur max 1, actions : porte refermée, escalade, descente, saut, caisse poussée, butin pris sur un socle — `WWWWW.SsSSSWSSS.NN.WWeeSSWNwWWNsSSSnEE.ESEESSsWWWWWWWWWWWWwS`
+- Par les hauteurs — en passant sur un mur ou un meuble haut : **41** ≤ — sortie en 0,2, hauteur max 2, actions : escalade, saut, butin pris sur un socle, descente — `WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN`
+- Fantôme — sans jamais être repéré : **50** ≤ — sortie en 1,19, hauteur max 2, actions : escalade, saut, descente, butin pris sur un socle — `WWSSSWSswWWWsSSWWWN....NW.WNEESSEESsWWWWWWWWWWWWwS`
+- Culot — se faire voir et semer les gardes : **41** ≤ — sortie en 0,2, hauteur max 2, actions : escalade, saut, butin pris sur un socle, descente — `WWSSSsWwWNWSSSwWWWWSNNNNWNWWWSWwWNNnWNwNN`
+- Chute libre — assommer un garde en lui tombant dessus : **48** ≤ — sortie en 23,6, hauteur max 2, actions : escalade, saut, butin pris sur un socle, lampe, fumigène, garde assommé en lui tombant dessus — `WWSSSsWwWNWSSSwWWWWSNNWN2eEEn.E.SEESWnNEe..ENEEE`
+- Diversion — un caillou bien lancé [Cailloux] : **42** ≤ — sortie en 0,2, hauteur max 2, actions : escalade, saut, lancer de caillou, garde assommé en lui tombant dessus, butin pris sur un socle, descente — `WWSSSWSswWWWWWW>WwSESNNNNWNWWWSWwWNNnWNwNN`
+- Déménageur — en poussant une caisse : **45** ≤ — sortie en 23,6, hauteur max 2, actions : escalade, saut, butin pris sur un socle, descente, fumigène, caisse poussée — `WWSSSsWwWNWSSSwWWWWSNNNW2EEeenE.SEEENNNNEEEEE`
+- Monte-en-l'air — grimper d'un coup au grappin [Grappin] : **20** — sortie en 23,6, hauteur max 2, actions : grappin (tyrolienne), saut, grappin, butin arraché au grappin — `WW8wWWwSs7eN6NEeEeEN`
+- Tyrolienne — se hisser de loin au grappin [Grappin] : **20** — sortie en 23,6, hauteur max 2, actions : grappin (tyrolienne), saut, grappin, butin arraché au grappin — `WW8wWWwSs7eN6NEeEeEN`
+- Pêcheur — arracher le butin de loin au grappin [Grappin] : **20** — sortie en 23,6, hauteur max 2, actions : grappin (tyrolienne), saut, grappin, butin arraché au grappin — `WW8wWWwSs7eN6NEeEeEN`
+- Écran de fumée — un fumigène [Fumigènes] : **44** ≤ — sortie en 0,2, hauteur max 2, actions : escalade, saut, garde assommé en lui tombant dessus, fumigène, butin pris sur un socle, lampe, descente — `WWSSSWSswWWWW.SWW4WWSN2NWNWNNWWWSWwWNNnWNwNN`
+- Marchand de sable — la fiole [Fiole] : **41** ≤ — sortie en 23,6, hauteur max 2, actions : escalade, saut, descente, fiole, butin pris sur un socle — `WWSSSWSswWWWWW.WSWWESNNNeNEEEEEENNNNEEEEE`
+- Autre issue — ressortir ailleurs : **45** ≤ — sortie en 23,6, hauteur max 2, actions : escalade, saut, butin pris sur un socle, lampe, fumigène, descente — `WWSSSsWwWNWSSSwWWWWSNNWN2eEE..E.NEEENNNNEEEEE`
 
 ### 6. Le donjon de Hautecombe — Citadelle (30×19)
 
@@ -470,60 +527,64 @@ Ajout : ⑧ Fiole de sommeil.
 ```
 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,A,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,##W###########t#####t###,,,
-S,,+....#.................#,,,
-,,!#&TT.#.....#.......T$..#,,,
-,,,#..../....!#..$T......./,,,
-,,,##+###############.....#!,,
-,A,#f...#,,,,,,,,,,,#..l..#,,,
-,,,#pl.$#,,=A,,,,,,,W..M.1#,,X
-,,,#..T./,,,,,,,,,,,#.....#,,,
-,,,##/#####t#####W###.....#,,,
-,,,#!...#..2To#..3..#.....#,=,
-,,,#....+...&./.TC../.4.C.#,,,
-,,,#.o..#.....#.....#!....#,,,
-,,,##W#####################,,,
+,,::::::::::::::::::::::::::,,
+,,:##W###########t#####t###,,,
+S,:+....#;;;;;............#,,,
+,,!#&TT.#;;;;;#.......T$..#,,,
+,,:#..../;;;;!#..$T......./,,,
+,,:##+###############.....#!,,
+,A:#f...#,,,,,,,,,,,#..l..#,,,
+,,:#pl.$#,,=A,,,,,,,W..M.1#,,X
+,,:#..T./,,,,,,,,,,,#.....#,,,
+,,:##/#####t#####W###.....#,,,
+,,:#!...#;;2To#;;3;;#.....#,=,
+,,:#....+;;;&;/;TC;;/.4.C.#,,,
+,,:#.o..#;;;;;#;;;;;#!....#,,,
+,,:##W#####################,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,,,T,,,
 ,,,,,,,,,,,,,,,,A,,=,,,,,,,,6,
 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,X,
 ```
 
+Musique : motif `X...X.__X..XX.__` (X coup, . temps, _ silence), 92 bpm conseillés. Sols bruyants : 38 cases de gravier, 37 de parquet qui grince. Lumières qui battent la mesure : 5,9 `0000111100001111`, 23,8 `0011001100110011`.
+
 Gardes : n° 1 — routine `25,9 fW w4 fS w3` ; n° 2 — routine `11,12 5,13 5,8` ; n° 3 — routine `17,12 11,13 5,13 6,9` ; n° 4 — routine `22,13 18,13 11,13` ; n° 6 — routine `28,17 1,17 1,1`.
 
 | équipement | any% | 100 % |
 |---|---|---|
-| Mains nues | **39** ≤ | **61** ≤ |
-| Cailloux | **39** ≤ | **59** ≤ |
-| Grappin | **31** | **42** ≤ |
-| Fumigènes | **39** ≤ | **61** ≤ |
-| Fiole | **39** ≤ | **60** ≤ |
+| Mains nues | **39** ≤ | **57** ≤ |
+| Cailloux | **39** ≤ | **57** ≤ |
+| Grappin | **21** ≤ | **33** ≤ |
+| Fumigènes | **39** ≤ | **57** ≤ |
+| Fiole | **39** ≤ | **57** ≤ |
 
 - any% — Mains nues : **39** ≤ — `EEEEEESWseEEEEEEEEEEEEEEeSESEENNEEESSSE` (repéré 1 fois)
-- 100 % — Mains nues : **61** ≤ — `EEEEEESWseESSSeWSEESeEESeEEEnnEEENNWWnWSESEEeSESNNNSEEEEESSSE`
+- 100 % — Mains nues : **57** ≤ — `EEEEEESWsesESWSEESeEESeEEEnnEEEeEWWNNWWWNEeEEENSEEEEESSSE`
 - any% — Cailloux : **39** ≤ — `EEEEEESWseEEEEEEEEEEEEEEeSESEENNEEESSSE` (repéré 1 fois)
-- 100 % — Cailloux : **59** ≤ — `EEEEEESWseEs^WSSEESeEESnEEEEenEEeEWWNNWWWNEeENE<ESEEEEESSSE`
-- any% — Grappin : **31** — `EENEEeSEEeEEEESeEESeSSeESESEEeE` (repéré 2 fois)
-- 100 % — Grappin : **42** ≤ — `EEEESEsesEEsEEEsEeNeNnENNNEeEEENSSSSESEEeE`
+- 100 % — Cailloux : **57** ≤ — `EEEEEESWsesESWSEESeEESeEEEnnEEEeEWWNNWWWNEeEEENSEEEEESSSE`
+- any% — Grappin : **21** ≤ — `EEEE6eS6eEESeSSeSE6eE` (repéré 2 fois)
+- 100 % — Grappin : **33** ≤ — `S6EsesESSs6eNeE5NEeEEENSSSSEEEeSE`
 - any% — Fumigènes : **39** ≤ — `EEEEEESWseEEEEEEEEEEEEEEeSESEENNEEESSSE` (repéré 1 fois)
-- 100 % — Fumigènes : **61** ≤ — `EEEEEESWseEs4SWSEESeEESnEEEEenEEeEWWNNWWWNEeEENNSEWeESEEESSSE`
+- 100 % — Fumigènes : **57** ≤ — `EEEEEESWsesESWSEESeEESeEEEnnEEEeEWWNNWWWNEeEEENSEEEEESSSE`
 - any% — Fiole : **39** ≤ — `EEEEEESWseEEEEEEEEEEEEEEeSESEENNEEESSSE` (repéré 1 fois)
-- 100 % — Fiole : **60** ≤ — `EEEEEESWseEsWWSSEESeEESnEEEEenEENNWWnWSESEEeESSNNNSEEEEESESS`
+- 100 % — Fiole : **57** ≤ — `EEEEEESWsesESWSEESeEESeEEEnnEEEeEWWNNWWWNEeEEENSEEEEESSSE`
 
-Routes (toutes rejouées par le solveur ; 11 suites d'actions distinctes) :
+Routes (toutes rejouées par le solveur ; 12 suites d'actions distinctes) :
 
-- Par les portes — sans jamais quitter le sol : **46** — sortie en 29,9, hauteur max 0, actions : butin pris sur un socle — `EEEEEEEESSEEEEENENEESEEEEEESSEESSNEE.N.EEESSSE`
-- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **44** ≤ — sortie en 29,9, hauteur max 1, actions : escalade, saut, descente, butin pris sur un socle — `EEEEEENsSEEEENNEEEEEEEEESSeESEESSNNEEEEESESS`
+- Par les portes — sans jamais quitter le sol : **45** — sortie en 29,9, hauteur max 0, actions : butin pris sur un socle — `EEEEEEEESSEEEEENENEEEEEE.SEESSSEESEENNEEESSSE`
+- Par les fenêtres — en enjambant au moins un rebord, sans monter plus haut : **44** ≤ — sortie en 29,9, hauteur max 1, actions : escalade, saut, descente, butin pris sur un socle — `EEEEEENsSEEEENNEEEEEEEESSEeESSEESNNEEEEESESS`
 - Par les hauteurs — en passant sur un mur ou un meuble haut : **39** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, butin pris sur un socle — `EEEEEESWseEEEEEEEEEEEEEEeSESEENNEEESESS`
-- Fantôme — sans jamais être repéré : **43** — sortie en 28,18, hauteur max 2, actions : escalade, saut, butin pris sur un socle, caisse poussée, descente — `EEEEEENEEEEEEEEEseSEESsEEeESSEEESWSSSSEEeSS`
+- Fantôme — sans jamais être repéré : **42** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, butin pris sur un socle — `EEEEEESWseEESeEEESEEEEEEEe..ENENEENEEESSSE`
 - Culot — se faire voir et semer les gardes : **39** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, butin pris sur un socle — `EEEEEESWseEEEEEEEEEEEEEEeSESEENNEEESESS`
-- Chute libre — assommer un garde en lui tombant dessus : **44** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, descente, garde assommé en lui tombant dessus, butin pris sur un socle — `EEEEEENEEESeEEEEESSEEESEESESWNeESEENNEEESESS`
-- Diversion — un caillou bien lancé [Cailloux] : **41** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, butin pris sur un socle, lancer de caillou — `EEEEEESWseEESeEEESEEEEEEEeENN^EEENEEESSSE`
-- Déménageur — en poussant une caisse : **42** ≤ — sortie en 28,18, hauteur max 2, actions : escalade, saut, butin pris sur un socle, caisse poussée — `EEEEEENEEESeEEEEESEEESSEsEeESESESSSSsSEEEE`
-- Monte-en-l'air — au grappin [Grappin] : **31** — sortie en 29,9, hauteur max 2, actions : grappin, saut, descente, escalade, butin pris sur un socle — `EENEEeSEEeEEEESeEESeSSeESESEEeE`
-- Écran de fumée — un fumigène [Fumigènes] : **42** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, fumigène, butin pris sur un socle — `EEEEEESWseEESeEEESEEEEEEEN2eESENE2NEEESSSE`
-- Marchand de sable — la fiole [Fiole] : **41** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, butin pris sur un socle, fiole, dormeur déplacé — `EEEEEESWseEESeEEESEEEEEEEeENNSsEEEEEESSSE`
-- Autre issue — ressortir ailleurs : **41** ≤ — sortie en 28,18, hauteur max 2, actions : escalade, saut, butin pris sur un socle, caisse poussée, descente — `EEEEEENEEEEEEEEEsSeEESsEEeESSEESSSSSEEeSS`
+- Chute libre — assommer un garde en lui tombant dessus : **44** ≤ — sortie en 28,18, hauteur max 2, actions : escalade, saut, butin pris sur un socle, garde assommé en lui tombant dessus, dormeur déplacé — `EEEEEESWseEESeEEESEEEEEEEeEWWSSSsSEESEwwEsEE`
+- Diversion — un caillou bien lancé [Cailloux] : **41** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, lancer de caillou, butin pris sur un socle — `EEEEEESWseEESeEEESEEEEE^EEeENEEENNEEESSSE`
+- Déménageur — en poussant une caisse : **42** ≤ — sortie en 28,18, hauteur max 2, actions : escalade, saut, butin pris sur un socle, caisse poussée — `EEEEEENEEESeEEEEESSEEESsEEeSENSESSSSsSEEEE`
+- Monte-en-l'air — grimper d'un coup au grappin [Grappin] : **21** ≤ — sortie en 29,9, hauteur max 2, actions : grappin (tyrolienne), saut, escalade, grappin, butin pris sur un socle — `EEEE6eS6eEESeSSeSE6eE`
+- Tyrolienne — se hisser de loin au grappin [Grappin] : **21** ≤ — sortie en 29,9, hauteur max 2, actions : grappin (tyrolienne), saut, escalade, grappin, butin pris sur un socle — `EEEE6eS6eEESeSSeSE6eE`
+- Pêcheur — arracher le butin de loin au grappin [Grappin] : **24** ≤ — sortie en 29,9, hauteur max 2, actions : grappin (tyrolienne), saut, escalade, grappin, butin arraché au grappin — `EEEE6eS6eEESeSSeEESEE8eE`
+- Écran de fumée — un fumigène [Fumigènes] : **41** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, fumigène, butin pris sur un socle — `EEEEEESWseEESeEEESEEEEE2EEeENENEENEEESSSE`
+- Marchand de sable — la fiole [Fiole] : **41** ≤ — sortie en 29,9, hauteur max 2, actions : escalade, saut, butin pris sur un socle, fiole, dormeur déplacé — `EEEEEESWseEESeEEESEEEEEEEeENEEEENsEEESSSE`
+- Autre issue — ressortir ailleurs : **42** ≤ — sortie en 28,18, hauteur max 2, actions : escalade, saut, butin pris sur un socle, caisse poussée, descente — `EEEEEENEEEEEEEEEEEEsSESsEEeESSESESSSSEEeSS`
 
 ## 5. Les contrats (mode procédural)
 
@@ -541,16 +602,16 @@ Scores du solveur (mains nues) sur les douze premiers contrats :
 |---|---|---|---|---|---|
 | 1 | Le bureau des douanes | 1 | 25×16 | **41** | **50** |
 | 2 | Le presbytère | 2 | 22×17 | **34** | **48** |
-| 3 | L'étude du notaire | 3 | 26×19 | **22** | **56** ≤ |
-| 4 | L'observatoire | 4 | 22×19 | **25** | **50** ≤ |
-| 5 | Le cabinet du collectionneur | 5 | 24×19 | **23** | **54** ≤ |
-| 6 | Le pavillon de chasse | 6 | 27×21 | **31** | **66** ≤ |
-| 7 | La maison du joaillier | 1 | 24×16 | **43** | **47** |
-| 8 | L'atelier de l'horloger | 2 | 23×16 | **37** | **59** |
-| 9 | Le cercle des négociants | 3 | 28×16 | **29** | **47** ≤ |
-| 10 | La villa des Glycines | 4 | 22×19 | **32** | **47** ≤ |
-| 11 | La réserve du musée | 5 | 23×16 | **35** | **48** |
-| 12 | L'hôtel des ventes | 6 | 25×21 | **46** ≤ | **69** |
+| 3 | L'étude du notaire | 3 | 26×19 | **22** | **55** ≤ |
+| 4 | L'observatoire | 4 | 22×21 | **28** | **49** ≤ |
+| 5 | Le cabinet du collectionneur | 5 | 25×17 | **23** | **35** |
+| 6 | Le pavillon de chasse | 6 | 26×22 | **31** | **60** ≤ |
+| 7 | La maison du joaillier | 1 | 24×16 | **42** | **47** |
+| 8 | L'atelier de l'horloger | 2 | 23×16 | **37** | **58** |
+| 9 | Le cercle des négociants | 3 | 30×18 | **40** ≤ | **52** ≤ |
+| 10 | La villa des Glycines | 4 | 23×22 | **29** ≤ | **33** |
+| 11 | La réserve du musée | 5 | 23×16 | **33** | **49** |
+| 12 | L'hôtel des ventes | 6 | 25×21 | **45** ≤ | **72** ≤ |
 
 **Contrat n° 1** (graine 1000)
 
@@ -558,18 +619,18 @@ Scores du solveur (mains nues) sur les douze premiers contrats :
 ,,,,,,,,,,,,,,,,,,,,,,,X,
 ,,,,,,,,,,,,=,,,,,,,,=,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,,
-,A,###t#####t####W####,,,
-,,,#.....#.....#.....#,,,
-,,,#.....+........2..#,,,
-,A,#..%..#...T.#.....#,,,
-,,,#.....#.....#.....#,,,
-,,,#####+#.###########,,,
-,,,+.....#...&......!#,,,
-S,!#...T.#...T.#..M..#,,,
-,,,#!....W.T...#....1#,,,
-,,,#############W#####,,,
-,,,,,,,,,,,,T,,,,,,,,,,,,
-,,,,,,,,,,,,,A,,,,,,,,,,,
+,A:###t#####t####W####:,,
+,,:#.....#.....#.....#:,,
+,,:#.....+........2..#:,,
+,A:#..%..#...T.#.....#:,,
+,,:#.....#.....#.....#:,,
+,,:#####+#.###########:,,
+,,:+.....#...&......!#:,,
+S,!#...T.#...T.#..M..#:,,
+,,:#!....W.T...#....1#:,,
+,,:#############W#####:,,
+,,::::::::::T::::::::::,,
+,,,,,,,,,,,::A,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,,
 ```
 
@@ -581,234 +642,240 @@ S,!#...T.#...T.#..M..#,,,
 ```
 ,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,=,,,,,,,3X
-,,,,,,,,,,,=,,,,,,,,,,
+,,,,,,,,:::=:::,,,,,,,
 ,,,,,,,,,##t##,,,,,,,,
-,,,,,,,,,#2..#,,,,,,,,
-,o,,,,,,,#...#,,,T,,,,
-,,,#####W###.##Wt##,,,
-,,,#...$.#$..#.*..#,,,
-,,,#.....+...+..1.#,,,
-,,,#+#####...####+#,=,
-,,,#.....#.l.#....W,,,
-,,,+..T..#.$o#.T..#,,,
-,,!#!....+...+....#,,,
-,,,###########+####,,,
-,,,,,,,,,,,,,!,,,,,,,,
+,,,,,,,,,#2;;#,,,,,,,,
+,o:,,,,,,#;;;#,,,T,:,,
+,,:#####W###.##Wt##:,,
+,,:#...$.#$..#.*..#:,,
+,,:#.....+...+..1.#:,,
+,,:#+#####...####+#:=,
+,,:#.....#.l.#....W:,,
+,,:+..T..#.$o#.T..#:,,
+,,!#!....+...+....#:,,
+,,:###########+####:,,
+,,,,,,,,,,,,,!,,,,,:,,
 ,,,,,,,,,,,,,,,,A,=,,,
 ,,,,,,S,,,,,,,,,,,,,,,
 ```
 
 - any% **34** : `EEEEEEEENNNNNENeNENwNWNNnEEEEEENNN`
-- 100 % **48** : `EEEEEEEENNNNNWWWNWWNNNNSWWWNENEEEeSevNnEEEEEENNN`
+- 100 % **48** : `EEEEEEEENNWNNNWWWWNWNNNNSWWWNENEEEeSeNnEEEEEENNN`
 
 **Contrat n° 3** (graine 3000)
 
 ```
 ,,,,,,,,,,,,,,,,,,,,,,,,,,
 X4,,,,,,,,,,,,,,,A,,,,,,,,
-,=,,,,A,,,,,,,,,,,,=C,,,,,
-,,C,,,,,,##########t###,,,
-,,,,,,,,,W....+.../.$.#,,,
-,,,,,,,,,#....#.C.#...#,o,
-,,,,A,,,,#.l..#.T3#...#,,,
-,,,,,,,,,#....#...#...#,,,
-,,=,,,,,,#....#...#...#,,,
-,,,#######+####+t####+#,,,
-,,,#.....#....#.1.W,,,!,,,
-,,,#.....#..../...#,,,,,,S
-,,,#.....#.l%.#.M.#,,,,,,,
-,,,#.....+.2T.#...#,,,,,,,
-,,,#..T&.#....#TT.#,,,,,,,
+,=,,,,A,:::::::::::=C:::,,
+,,C,,,,,,##########t###:,,
+,,,,,,,,,W....+.../.$.#:,,
+,,,,,,,,,#....#.C.#...#:o,
+,,,,A,,,,#.l..#.T3#...#:,,
+,,,,,,,,,#....#...#...#:,,
+,,=,,,,,,#....#...#...#:,,
+,,,#######+####+t####+#:,,
+,,,#;;;;;#....#.1.W,,,!:,,
+,,,#;;;;;#..../...#,,,,,,S
+,,,#;;;;;#.l%.#.M.#,,,,,,,
+,,,#;;;;;+.2T.#...#,,,,,,,
+,,,#;;T&;#....#TT.#,,,,,,,
 ,,,#######/######W#,,,,,,,
-,,,,,,,,,!,,,,,,,,,,,,,,,,
+,,:::::::!::::::::::,,,,,,
 X,,,A,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,,,
 ```
 
 - any% **22** : `WWWWNWWWwSSENENEEeeSES`
-- 100 % **56** ≤ : `WWWNWNNNNWNNNNSSWNNWWSWWWSSSSSsEESSWN.wNwWWWWSEWSWWWwWSS`
+- 100 % **55** ≤ : `WWWNWNNNNWNNNNSSWNNWWSWWWSSSSSsEESSWwNNwWWWWSESWWWWwWSS`
 
-**Contrat n° 4** (graine 4004)
+**Contrat n° 4** (graine 4005)
 
 ```
-,,,,,,,,,S,,,,,,,,,,,,
+,X,,,,,,,,,,,,,,,X,,,,
+,4,,A,,,,,,,,,,,A,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,!,,,,,,,,,,,,,,,
-,,,####+########W##,,,
-,,,#.....#!...+...#,,,
-,,,#..%..#.M.T#B$.#,,,
-,,,#.....#..1.#!..#C,,
-,,,##+t########t.##,,,
-,,,#.....#,,,,#...#,,,
-,A,WT.2..#,,,,#...#,=,
-,,,#&....#,,,,#...#,,,
-,,,##/###########/#,,,
-,,,#B....#....#.T.#,,,
-,,,#..l..#o...#l&g#,,,
-,,,#.....+....+.3.W,,,
-,,,#######/########,A,
-,,,,,,,,,,,!,,,,,,,,,X
-,,,,,,,,,,,,,,=,,,,A4,
-,X,,,,,,,,,,,,,,,,,,,,
+,,:############t###:,,
+,o:#&T;;;+..g#;;;1#:,,
+,,:#;;;;;#.3.+;M;;#:,,
+,,:#;;;;;#...#;;C;#:,,
+,,:W;;;;;#!.$#;;;;#:,,
+,,:#+#t########W###:,,
+,,:W.....#,,,#....#:,,
+,,:#.....#,,,#.&T.#:,,
+,,:#.....#,,,#....W:,,
+,,:#.....#,,,#....#:,,
+,,:###.####t###+###:,,
+,,!#.....#B..#....#:,,
+,,:+.2T.$#...#..B.#:,,
+,,:#.....+........#:,,
+,,:#######+########:,,
+,,,,,,,,,!,,,,,,,,,:,,
+,,=,,,,,A,,,,,,,,,,=,,
+,,,,,,,,,,,,,,S,,,,,,,
 ```
 
-- any% **25** : `ESSEEEEEESWsWwWEEnnWWWWWN`
-- 100 % **50** ≤ : `WSSWSSSSSWNWSSSWSSSeEEEEEEEEEEsEWnnNNNNWWwWNWNnWWN`
+- any% **28** : `ENEEEEnNNNNNNWNwWnNENNWNNEnN`
+- 100 % **49** ≤ : `WWWNNWWNNNWWeNWWnNNNWWNWNnNNEeEEEEEE7NSsEe5eNN5nN`
 
-**Contrat n° 5** (graine 5000)
-
-```
-,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,#####Wt#####W#T,,
-S,,,,,,+.f$#..2.#4..#,,,
-,,,,,,!#!..+....+..!#,,,
-,,,#######/##t/##+###,,,
-,,,W...#!T.+....#.3.#o=,
-,,,#...#.TT#.BT.#T&.#,,,
-,,,#...#..&#....#...#,,,
-,,,#.###+######+#####,,,
-,,,#...+...#.l..#,,,,,,,
-,,,#.M.#.C.#.$..#,,,,,,,
-,,,#.T1#.f.+....#!,,,,,,
-,,,#!..#T..#..../,,,,,,,
-,A,###W##########,,,,,,,
-,,,,,,,,,,,,,,,,,,,A=,,,
-,,,,,,,,,=,,,,,,,,A,,,5X
-,,,,,,,,,,,X,,,,,,,,,,,,
-```
-
-- any% **23** : `SEESSESSSSSSeNSESEEEseS`
-- 100 % **54** ≤ : `EESSSENEEEEEEENsSSSSSENeneEeswwWssWSWWWWSWwNNSESsEEEeS`
-
-**Contrat n° 6** (graine 6000)
+**Contrat n° 5** (graine 5001)
 
 ```
-,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,A,,6,
-,,,,,,,,,,,,,,,,,,,,,,,,,,X
-,,,A,,,,,##t########,A,,,,,
-,,,,,,,,,#1..L....o#,,,,,,,
-,,,,,C,,,#.M.#.T...#,,,,,,,
-,,,,,,,,,#.T.#.&...#,,,,,,,
-,A,,,!,,,W...#.....#,,,,,,,
-,,,###+##########+##t#W#,,,
-,,,#.....#!&TW.....#.$o#,,,
-,,,#.....+.T.#.%T..#f.2#,,,
-S,,#..T..#...#...../.p.#,,,
-,,,#/#####t+##+#t#####+#,,,
-,,,,,T,,,W......3..#,!,,,=,
-,,,,,,,,,#4........#,,=,,,,
-,,,,,,,,,#.....CT$.#,,,,,,,
-,,,,,,,,,#.........#,,,,,,,
-,,,,,,,,,#W#########,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,=,,,,,,,,,,=,,,,=,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,X,,,,
+,,,,,,,,,,,,,,,,,,,,,,X,,
+,,,=,,,,,,,,,,,,,,,,,,,5,
+,,,,,,,,,,C,,,!,,,,o,,,,,
+,A,############+######:,,
+,,,#....#...#.2.#;;;f#:,,
+,,,#.l.T#3B.+.%.+;lT;#:,,
+,,,#....+.B.#B4!#;;;;W:,,
+,,,##.#####+##+#####/#:,,
+,,,#....W...+;;;.....W:,X
+,,,#....#!..#;$;#..T&#:,,
+,,,###+###.####/######:,,
+,,,,,!,,Wf;T+;*;#,,,,,:,,
+,,,,,,,,#!;&#!;1#,,,,,,,,
+,,,,=,,,##W######,,,,,,,,
+,,A,,=,::T::::::::,,,,,,,
+,,,,,,,,A::,,,,,,,,,,,,,,
+,,,,,S,,,,,,,,,,,,,,,,,,,
 ```
 
-- any% **31** : `EESSEEEeEENNnNneNWSWSWWwWWSSSwW`
-- 100 % **66** ≤ : `SSEEEEEeEEeSSEEEEEEWW...nWNNNENWWWNnNWSWSSeeNNNesEeESeSSESSNSsSSSS`
+- any% **23** : `NNeEENeNEeNWWWWSSwSwWWs`
+- 100 % **35** : `NNeEENnEESEeNENNWNNNNSSEEE3SEEEEeEN`
+
+**Contrat n° 6** (graine 6002)
+
+```
+,,,,,,,,,,,,,,S,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,T,,,,
+,,:###+#,,,,,##Wt######:,,
+,A:#;4;#,A,,,#....#...#:,,
+,,:#;C;#,,,,!#..%.....#:,,
+,,o#;T;#,,,,,+....#..f#:,,
+,,:#;;;#,,,,,#....#..!#:,,
+,,:#t/##,AA,,###+##+t##:,,
+,,:#;;;#,,,,,#....+;;;#:A,
+,,:#;%;#,=,,,#.3C.#;T;#:,,
+,,:#o;;#,,,,,#$T..#&T;#:,,
+,,:#;p;W,,,,,#....#T;;#:,,
+,A:###L#,,,,,#....##t##:,,
+,,:#1l.W,,,,,#;;;;#;;;#:,,
+,,:#TM.#,,,,,/;2T;+;;;#:,,
+,=:#...#,,,,,#;;B;#;&T#:,,
+,,:#...#,,,,,#;;;;#;;;#:,X
+,,:#W###,,,,,########+#:,,
+,,,,,,,,,,,,,,,,,,,,!,,:,,
+,6,,,,,,,,,,,,,,,,,,,,,,,,
+,X,,,,,,,,,,,,,,,,,,,,,,,,
+```
+
+- any% **31** : `WSSWWSSSSSSSWWSsWWSwSWSEsSWwSSS`
+- 100 % **60** ≤ : `SESSsSENSSSSSSssSSeewnNSNEnWSWWWWNsWwWWWWwNNSEESsSwNWSSsWSWW`
 
 **Contrat n° 7** (graine 7000)
 
 ```
 ,,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,A,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,::::::::::::::,,
 ,,,,,,,,,##tW########,,,
 ,,,,,,,,,#....T#T...#,,,
 ,,,,=,,,,#.%...#.l..#!,,
-,,,,,,,,T#.....+....+,,S
-,,,#########/########,,,
-,,,#.....#....B#,,,,,,,,
-,,,#..M..#.&T2B#,A,=,,,,
-,,,#.1.../.....#,,,,,=,,
-,,,#!....#!....W,,,,,,,,
-,,,#############,,,,,,,,
+,,:,,,,,T#.....+....+,,S
+,,:#########/########,,,
+,,:#.....#....B#,,,,,,,,
+,,:#..M..#.&T2B#,A,=,,,,
+,,:#.1.../.....#,,,,,=,,
+,,:#!....#!....W,,,,,,,,
+,,:#############,,,,,,,,
 ,,,,,,,,,,,,,,,,,A,,,,,,
 X,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,
 ```
 
-- any% **43** : `WWSSWWSsWWWWwNNWWwe.wwWSEEEEENWneEEEEEEEeEN`
-- 100 % **47** : `WWWWWWWWNNWSSWeeeNESSSWwwWSEEEEENWneEEEEEEEneSE`
+- any% **42** : `WWSSWWSsWWWWwNWNWwwWSEEESEESEEEeEEEENeNNNN`
+- 100 % **47** : `WWWNWWWWWNNWSsWWwswswNWNEEEEEENnNNWSEEEEEEEEEEE`
 
 **Contrat n° 8** (graine 8000)
 
 ```
 ,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,T,,,,,,,,,!,,,,,,
-,,,#######,,A,,##/##,,,
-,,,#$.l..W,,,,,#...#,,,
-,,,#.....#,,,,,#...W,,,
-,,,###+#########/###,,,
-S,,#$.l..#..2...l*.W,,,
-,,,#.....#.....#..1#,,,
+,,,,,:::,,,,,,,,,,,,,,,
+,,::::T::::,,,::!::::,,
+,,:#######,,A,,##/##,,,
+,,:#$;l;;W,,,,,#...#,,,
+,,:#;;;;;#,,,,,#...W,,,
+,,:###+#########/###,,,
+S,:#$.l..#..2...l*.W,,,
+,,:#.....#.....#..1#,,,
 ,,!#####.###+###+t##,,,
-,,,+.....+....!#o..#,,,
-,,,#!....#.....W..$#,A,
-,,,#################,,,
+,,:+.....+;;;;!#o..#,,,
+,,:#!....#;;;;;W..$#,A,
+,,:#################,,,
 ,,=,,,,,,,,,,,,,,,,,,,,
 ,,,,A,,o,,,,,,,,,,,=,3,
 ,,,,,,,,,,,,,,,,,,,,X,,
 ```
 
-- any% **37** : `SSSEEEEEEEEEEEEEENEESEENNenEESSSSSsSE`
-- 100 % **59** : `EENNNNNEEEESsSSSWWEENNWWNEEEEESSEEEEEE.ESEEESSWsWWWSsSEEEEE`
+- any% **37** : `EENNNNNEEEESEEEsSEEEEEEe..SEESSSSSsSE`
+- 100 % **58** : `EENNNNNEEEESsSSSWWEENNWWNEEEEESSEEEE.EEeSEESSWsWWWSsSEEEEE`
 
-**Contrat n° 9** (graine 9001)
-
-```
-,X,,,,,,,,,,,,,,,,,,,,,,,,,,
-,4,,,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,!,,,,,,,,
-,,,,,,,,,##W######+######,,,
-,,,A,,,,,#!...+....#!2..#,,,
-,,,,,=,A,#..&.#..$.+.3C.#,,,
-,,,,,,,,,#..T.#....#....#,,,
-,,,##Wt#####+###.########,,,
-,,,#.....#....+....#,,,,,,,,
-X,,#..MC....T.#.l..#,,,,,,A,
-,,,W.BC1.#....#T%..#,A,,,,,,
-,,,#.B...#....#B...#,,,,,,,,
-,A,##############+##,,,A,,,,
-,,,,,,,,,,,,,,,,!,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,o,,,,
-,,,,,,,,,,,,,,,,S,,,,,,,,,,,
-```
-
-- any% **29** : `NENNNNNNWWSW.NnWwWWSswWNWwwWN`
-- 100 % **47** ≤ : `ENNNNNNNWWSW.NeSNsssEWsWWWSSWNeSSWwWWSswWNWwwWN`
-
-**Contrat n° 10** (graine 10000)
+**Contrat n° 9** (graine 9002)
 
 ```
-,,,,,,,,,,,,,,,,,,,,X,
-X,,,,,,A,,,,,,,,,,,,4,
-,,Ao,,,,,,,,,,,,,,,,,,
-,,,##tW###t####t###,,,
-,A,#....+....+....#,,,
-,,,#.&T.#.MT.#.2..#,,,
-,,,#....#1...#..g.#,,,
-,,,####+#######.###,,,
-,A,#....#,,,,#B...#,,,
-,,,#$3..#,,,,#.lC.#,,,
-,,,#!...#,,,,W....#,,,
-,,,###+########+t##,,,
-,,,#.&T......+....#,,,
-,,,#.TB.#$l..#....#,,,
-,,,#....#....#....#,,,
-,,,#W######+#####/#,,,
-,,,,,,,,,,!,,,,,!,,,,,
-,,,,,,,,,,,,,,,=,,,,,,
-,,,,,,,S,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,A,,,,,,,,AA,,,,,,,,,,,4X
+,,,,,,,,,,,,,,,,,,,,,,,,,,==,,
+,,:#########W#########,,,,,,,,
+,,:#;;;;;+.....#;;;;;#,,,,,,,,
+,,:#;;;;;#...T.#;;;;;#,,A,=,,,
+,,:#;;;;;#.C.T.#;2l3;W,,,,,,,,
+,,:#;;;;;#...../;;;;;#,,,,,,,,
+,,:#!;;$;#.....#;TT;;#,!,,,:,,
+,,:##/#######+######+#t#+##:,,
+S,:+.....#;;;;;#......o&..#:,,
+,,!#...../;;l;;#..M..#.T..#:,,
+,,:#.....#;C;;;#.1...#....#:,,
+,,:#.$..!#;;;;;#...B!#....#:,,
+,,:####################W###:,X
+,,:::::::::::::::C::::::::::,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ```
 
-- any% **32** : `NNWWWNnEEenNNNNN.ENENWWWNnWWWWWW`
-- 100 % **47** ≤ : `NNWWWNnEEeENWWWWN.WnEENENNNWWeNEESENWWWNnWWWWWW`
+- any% **40** ≤ : `EEEEESEEEEEEwSEEEEEeENEE...NNEESEsSEEEeE`
+- 100 % **52** ≤ : `EEEEEENNEEWWSSSSSENNEEEESEEEEENNeESwEnEE<SENSsSEEEeE`
+
+**Contrat n° 10** (graine 10001)
+
+```
+,,,,,,,,,,,,,X,,,,,,,,,
+,,,,,,,=,=,,,,,,,,,,,4,
+,,:::::::::::::::::::,X
+,,,##########W##t###:,,
+,,,#.....#!...#...1#:,,
+,,,#...B./....#.M..W:,,
+,=,#.....#.T&.#....#:,,
+,,,#.....#.........#:,,
+,,,#.....######t#+##:,,
+,,,#;;;;;#,,,,#.$..#:,,
+,,,#;3l2;#,,,,#....#:,,
+,,,#&;;;;#,,,,W....#:,,
+,,,#T;;;;#,,,,#....#:A,
+,,,###t.#########+##:,,
+,,,+.........!#;;;;#:,,
+S,!#B..........;C;;#:,,
+,,,#.g$.......#;;;;#:,,
+,,,#..........#;;TT#:,,
+,,,#####+###########:,,
+,,,,,,,,,,,,,,,,,,,o:,,
+,,A,,,,,,,,,,,,,A,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,
+```
+
+- any% **29** ≤ : `ENESEE...EESSNWnnn66NnN6WNNnN`
+- 100 % **33** : `ENESE.E..EESSEN8nnn66eNnNWWwnENnN`
 
 **Contrat n° 11** (graine 11000)
 
@@ -816,52 +883,52 @@ X,,,,,,A,,,,,,,,,,,,4,
 ,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,=,,,,,
 ,,,,,,,T,,,,,,,,,,,,,,X
-,,,,A,,##t####W#####,,,
-,,,,A,,#$../l&4+l*1#,,,
-S,,,!,,W...#.T.#...#,,,
-,,,##+######...#...#,,,
-,,,#ol.#!....2.#...#,,,
-,,,W.3.+.....$.#..!#,,,
-,,,##t###t####/#####,A,
-,,,+...#ff.#.l.#,,,,,,,
-,,!#.....$.....#,,,,,,,
-,,,#######W#####,,,A,,,
+,,,,A,,##t####W#####:,,
+,,,,A,,#$../l&4+l*1#:,,
+S,:,!,,W...#;T;#...#:,,
+,,:##+######...#...#:,,
+,,:#ol.#!....2.#;;;#:,,
+,,:W.3.+.....$.#;;!#:,,
+,,:##t###t####/#####:A,
+,,:+...#ff;#;l;#,,,,:,,
+,,!#....;$;.;;;#,,,,,,,
+,,:#######W#####,,,A,,,
 ,,,,,,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,5,
 ,,,,,,,,,,,,,,,,,,,,,X,
 ```
 
-- any% **35** : `SSSEEENNEe.EEEEEeNN.eEEWWWNEEEEEeEN`
-- 100 % **48** : `SSSEEESseEEEEESEnNE.NENNNNeEEWWWNWSwWWWSWSWwWwWN`
+- any% **33** : `SSSEEENNEeEEEEENeNeEEWWWNEEEEEeEN`
+- 100 % **49** : `SSSEEENNEeEEnSWSSsSeSESEnN4EENNsNNeEEWWWNEEEEEeEN`
 
 **Contrat n° 12** (graine 12001)
 
 ```
 ,,,,,,,,,,,,,,X,,,,,,,,,,
 ,,,A,Ao,,,,,,=,,,,,,,=,6,
-,o=,,,,,,,,,,,!,,,,,,,,,X
-,,,######tW##+########,,,
-,,,#....#...#...#!T..#,,,
-,,,#.l..#.T.+.l.#.&..#,,,
-,,,#....#...#.$.#....#,,,
-,,,#..../...#.../....#,,,
-,,,###+###########/t##,,,
-,C,#.l..#,,,,,,,#....#,,,
-,,,#.$..W,,,,,,,#..B.#,,,
-,,,#....#,,,,,,,#..C&#,,,
-,,,#....#,,,,,,!#...T#,,,
-,,,####+######+####L##,,,
-,,,#!pT.+.3..42.#!...#,,,
-,,,#f.T.#.....T.#BM..#,,,
-S,,+....#!....$.#B.1.#,,,
-,,,#######W#########W#,,,
-,,,,,,,,,,,,T,,,,,,,,,,,,
+,o=:::::::::::!::::::::,X
+,,:######tW##+########:,,
+,,:#....#;;;#...#!T..#:,,
+,,:#.l..#;T;+.l.#.&..#:,,
+,,:#....#;;;#.$.#....#:,,
+,,:#..../;;;#.../....#:,,
+,,:###+###########/t##:,,
+,C:#.l..#,,,,,,,#;;;;#:,,
+,,:#.$..W,,,,,,,#;;B;#:,,
+,,:#....#,,,,,,,#;;C&#:,,
+,,:#....#,,,,,,!#;;;T#:,,
+,,:####+######+####L##:,,
+,,:#!pT.+.3..42.#!...#:,,
+,,:#f.T.#.....T.#BM..#:,,
+S,:+....#!....$.#B.1.#:,,
+,,:#######W#########W#:,,
+,,,,,,,,,,,,T,,,,,,,,,:,,
 ,,,,,,,,,,,,,=,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,,,,,,
 ```
 
-- any% **46** ≤ : `EEEEEENNW.ENeEEEEEeEEseSWSESEeENNNNNNNNNNNNNNN`
-- 100 % **69** : `NNNNNNNEEEeSEEESSSEESEEEESSWWWWSEEEEEENEeNWsNNNENWNnwWnNewwSWNNNNNNEN`
+- any% **45** ≤ : `EEEEEEENNNeEEEEEeEEsSeNWSESEeENNNNNNNNNNNNNNN`
+- 100 % **72** ≤ : `NNNNNNNEEEeSEEESSSsSeSEEENEWWWWSEEEEEENEENEESENNNNWnWNnwWnNewwSWNNNNNNEN`
 
 ## 6. Le solveur
 
