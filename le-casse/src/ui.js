@@ -26,7 +26,7 @@ export class UI {
   hud(m) {
     const { def, L, S, cat } = m;
     const st = this.store, nb = this.niveaux.length;
-    $('titre').textContent = `Casse ${def.id} / ${nb}`;
+    $('titre').textContent = def.contrat ? `Contrat n° ${def.contrat}` : `Casse ${def.id} / ${nb}`;
     $('nom').textContent = def.nom;
     $('lieu').textContent = def.lieu;
     $('tours').textContent = S.t;
@@ -67,7 +67,7 @@ export class UI {
     const hist = f.hist.slice(-8).reverse();
     if (!hist.length) h += '<li class="rien">aucun essai terminé</li>';
     for (const e of hist) {
-      const txt = e.r === 'ok' ? `réussi en <b>${e.t}</b>` : e.r === 'pris' ? `repéré au tour ${e.t}` : `abandon au tour ${e.t}`;
+      const txt = e.r === 'ok' ? `réussi en <b>${e.t}</b>${e.al === 0 ? ' <i class="fant" title="sans alerte">◇</i>' : ''}` : e.r === 'pris' ? `attrapé au tour ${e.t}` : `abandon au tour ${e.t}`;
       h += `<li class="${e.r}${e.r === 'ok' && e.t === f.best ? ' top' : ''}"><span>n° ${e.n}</span> ${txt}</li>`;
     }
     h += '</ol></div>';
@@ -81,21 +81,23 @@ export class UI {
 
   victoire(m, record, ancien, dernier) {
     const { def, cat, S } = m;
-    const suite = dernier ? '' : '<span><kbd>Entrée</kbd> casse suivant</span>';
+    const suite = dernier ? '' : `<span><kbd>Entrée</kbd> ${def.contrat ? 'contrat' : 'casse'} suivant</span>`;
     $('ecran').innerHTML = `<div class="carte gagne">
       <h2>Casse réussi</h2>
       <p class="lieu">${def.nom}</p>
-      <p class="score"><b>${S.t}</b> tours <em class="badge ${cat}">${CAT[cat]}</em></p>
+      <p class="score"><b>${S.t}</b> tours <em class="badge ${cat}">${CAT[cat]}</em>${S.al === 0 ? ' <i class="fant" title="sans alerte">◇</i>' : ''}</p>
       <p class="rec">${record ? (ancien === null ? 'Premier temps enregistré' : `Nouveau record ! (ancien : ${ancien})`) : `Record : ${this.store.best(def.id, cat)}`}</p>
       <p class="aide">${suite}<span><kbd>R</kbd> rejouer</span><span><kbd>Tab</kbd> any% ↔ 100 %</span><span><kbd>Échap</kbd> menu</span></p></div>`;
     $('ecran').className = 'vu leger';
   }
 
-  menu(sel, cat, onPick) {
+  attente(n) { $('ecran').innerHTML = `<div class="carte"><h2>Contrat n° ${n}</h2><p class="lieu">Repérage des lieux…</p></div>`; $('ecran').className = 'vu'; }
+
+  menu(sel, cat, onPick, contrat = 1, contratOuvert = true) {
     const st = this.store, nb = this.niveaux.length;
     const tA = st.total('any', nb), tC = st.total('cent', nb);
     const tot = (t) => (t.faits === 0 ? '—' : `${t.somme}${t.complet ? '' : ` (${t.faits}/${nb})`}`);
-    let h = `<div class="carte menu"><h1>Le Casse</h1><p class="sous">six casses · au tour par tour</p><table class="niveaux">
+    let h = `<div class="carte menu"><h1>Le Casse</h1><p class="sous">six casses · des contrats sans fin · au tour par tour</p><table class="niveaux">
       <tr><th></th><th></th><th>any%</th><th>100 %</th></tr>`;
     this.niveaux.forEach((def, i) => {
       const ouvert = def.id <= st.d.debloque;
@@ -104,7 +106,14 @@ export class UI {
         <td class="nm">${ouvert ? `${def.nom}<small>${def.lieu}</small>` : '· · ·<small>verrouillé</small>'}</td>
         <td>${a === null ? '—' : a}</td><td>${c === null ? '—' : c}</td></tr>`;
     });
-    h += `<tr class="total"><td></td><td class="nm">Total</td><td>${tot(tA)}</td><td>${tot(tC)}</td></tr></table>
+    h += `<tr class="total"><td></td><td class="nm">Total</td><td>${tot(tA)}</td><td>${tot(tC)}</td></tr>`;
+    {
+      const a = st.best('c' + contrat, 'any'), c = st.best('c' + contrat, 'cent');
+      h += `<tr data-i="${nb}" class="contrat ${contratOuvert ? 'ouvert' : 'ferme'} ${sel === nb ? 'sel' : ''}"><td class="num">◆</td>
+        <td class="nm">Contrat n° ${contrat}<small>${contratOuvert ? 'un casse tiré au sort' : 'verrouillé'} · <kbd>←</kbd><kbd>→</kbd> changer de numéro</small></td>
+        <td>${a === null ? '—' : a}</td><td>${c === null ? '—' : c}</td></tr>`;
+    }
+    h += `</table>
       <p class="aide"><span><kbd>↑</kbd><kbd>↓</kbd> choisir</span><span><kbd>Entrée</kbd> jouer</span><span><kbd>Tab</kbd> catégorie : <em class="badge ${cat}">${CAT[cat]}</em></span></p></div>`;
     const e = $('ecran');
     e.innerHTML = h;

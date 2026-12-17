@@ -6,7 +6,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ATLAS } from './atlas.gen.js';
-import { DX, DY, GS, G_P, G_D, G_M, M_INV, M_FIX, M_WAKE, M_KO, lightGrid } from './engine.js';
+import { DX, DY, GS, G_P, G_D, G_M, M_INV, M_FIX, M_WAKE, M_KO, M_CHASE, lightGrid } from './engine.js';
 
 const ELEV = (52 * Math.PI) / 180; // inclinaison de la caméra
 const TILT = (26 * Math.PI) / 180; // inclinaison des sprites vers la caméra
@@ -389,7 +389,7 @@ export class Vue {
       N.butin.push({ m, halo, y0, vis: 1, ph: hash(L.X[lt.i], L.Y[lt.i], 9) * 6 });
     });
     L.items.forEach((it) => {
-      const m = this.sprite(it.kind === 'stone' ? 'caillou' : it.kind === 'key' ? 'cle' : 'fiole', 0.55, { min: 0.5 });
+      const m = this.sprite(it.kind === 'key' ? 'cle' : 'fiole', 0.55, { min: 0.5 });
       m.position.set(X(it.i), 0.02, Z(it.i) + 0.08);
       g.add(m);
       N.objets.push({ m, vis: 1 });
@@ -509,11 +509,36 @@ export class Vue {
     N.lampes.forEach((o, li) => { o.k = o.cible = (S.lamps >> li) & 1; });
     N.butin.forEach((o, k) => { o.vis = (S.loot >> k) & 1 ? 0 : 1; });
     N.objets.forEach((o, k) => { o.vis = (S.items >> k) & 1 ? 0 : 1; });
+    this.majCailloux(S, -1);
     this.S = S;
     this.majLumiere(S, true);
-    this.alerteCible = S.status === 1 ? 1 : 0;
+    this.alerteCible = this.tension(S);
     this.viser(false);
     this.ombres = 4;
+  }
+
+  // Cailloux posés par terre : autant de sprites que nécessaire, replacés à chaque tour.
+  majCailloux(S, sauf) {
+    const N = this.niv, L = N.L;
+    if (!N.cailloux) N.cailloux = [];
+    let k = 0;
+    for (const t of S.sf) {
+      if (t === sauf) { sauf = -1; continue; }
+      let m = N.cailloux[k];
+      if (!m) { m = this.sprite('caillou', 0.5, { min: 0.5 }); N.g.add(m); N.cailloux[k] = m; }
+      const dec = (k % 3) * 0.12 - 0.12;
+      m.position.set(L.X[t] + 0.5 + dec, 0.02, L.Y[t] + 0.58 + dec * 0.5);
+      m.visible = true;
+      k++;
+    }
+    for (; k < N.cailloux.length; k++) N.cailloux[k].visible = false;
+  }
+
+  // 0 : calme ; 0,45 : un garde est à nos trousses ; 1 : pris
+  tension(S) {
+    if (S.status === 1) return 1;
+    for (let o = 0; o < S.g.length; o += GS) if (S.g[o + G_M] === M_CHASE) return 0.45;
+    return 0;
   }
 
   // Anime la transition vers S à partir des événements du tour.
@@ -527,7 +552,9 @@ export class Vue {
       if (x0 === x1 && z0 === z1) return;
       this.tween(dur, (k) => { const e = ease(k); o.x = x0 + (x1 - x0) * e; o.z = z0 + (z1 - z0) * e; o.hop = hop * Math.sin(Math.PI * k); });
     };
-    const elan = (d, amp = 0.22) => { j.d = d; this.tween(dur, (k) => { const s = Math.sin(Math.PI * k) * amp; j.dx = DX[d] * s; j.dz = DY[d] * s; }); };
+    const elan = (d, amp = 0.22) => { if (d === undefined || d < 0) return; j.d = d; this.tween(dur, (k) => { const s = Math.sin(Math.PI * k) * amp; j.dx = DX[d] * s; j.dz = DY[d] * s; }); };
+    const vias = {};
+    let vol = -1;
     for (const e of ev) {
       switch (e.type) {
         case 'move': j.d = e.dir; break;
@@ -535,9 +562,12 @@ export class Vue {
         case 'ko': elan(e.dir, 0.3); N.gardes[e.gi].flash = 1; this.tween(dur * 2, (k) => { N.gardes[e.gi].flash = 1 - k; }); break;
         case 'unlock': case 'loot': case 'push': if (e.dir !== undefined && e.type !== 'push') elan(e.dir); break;
         case 'door': if (e.by === 'p') elan(e.dir, 0.15); break;
-        case 'lamp': if (e.by === 'p') elan(e.dir, 0.2); break;
+        case 'lamp': if (e.by === 'p' && !e.far) elan(e.dir, 0.2); break;
+        case 'steal': elan(e.dir, 0.28); break;
+        case 'gmove': if (e.via >= 0) vias[e.gi] = e.via; break;
+        case 'spot': this.signe(e.gi, 'bulle_x', 1100); N.gardes[e.gi].flash = 0.8; this.tween(380, (k) => { N.gardes[e.gi].flash = 0.8 * (1 - k); }); for (const gi of e.heard) this.signe(gi, 'bulle_q', 900); break;
         case 'throw': {
-          j.d = e.dir;
+          j.d = e.dir; vol = e.to;
           const m = this.sprite('caillou', 0.4, { min: 0.6 });
           N.g.add(m);
           const x0 = cx(e.from), z0 = cz(e.from), x1 = cx(e.to), z1 = cz(e.to);
@@ -553,18 +583,27 @@ export class Vue {
       }
     }
     glisse(j, cx(S.p), cz(S.p), 0.1);
-    N.gardes.forEach((o, gi) => { const p = S.g[gi * GS + G_P]; glisse(o, cx(p), cz(p), 0.06); const ko = S.g[gi * GS + G_M] === M_KO ? 1 : 0; if (ko !== o.ko) { const k0 = o.ko; this.tween(dur * 1.5, (k) => { o.ko = k0 + (ko - k0) * ease(k); }); } });
+    N.gardes.forEach((o, gi) => {
+      const p = S.g[gi * GS + G_P];
+      if (vias[gi] === undefined) return;
+      // course : deux cases dans le tour, en passant par la case intermédiaire
+      const x0 = o.x, z0 = o.z, xm = cx(vias[gi]), zm = cz(vias[gi]), x1 = cx(p), z1 = cz(p);
+      this.tween(dur, (k) => { const a = k < 0.5 ? k * 2 : 1, b = k < 0.5 ? 0 : (k - 0.5) * 2; o.x = x0 + (xm - x0) * a + (x1 - xm) * b; o.z = z0 + (zm - z0) * a + (z1 - zm) * b; o.hop = 0.09 * Math.abs(Math.sin(2 * Math.PI * k)); });
+    });
+    N.gardes.forEach((o, gi) => { const p = S.g[gi * GS + G_P]; if (vias[gi] === undefined) glisse(o, cx(p), cz(p), 0.06); const ko = S.g[gi * GS + G_M] === M_KO ? 1 : 0; if (ko !== o.ko) { const k0 = o.ko; this.tween(dur * 1.5, (k) => { o.ko = k0 + (ko - k0) * ease(k); }); } });
     N.caisses.forEach((o, ci) => { const x1 = cx(S.cr[ci]), z1 = cz(S.cr[ci]); const x0 = o.x, z0 = o.z; if (x0 !== x1 || z0 !== z1) this.tween(dur, (k) => { const e = ease(k); o.x = x0 + (x1 - x0) * e; o.z = z0 + (z1 - z0) * e; }); });
     N.portes.forEach((o, di) => { const a1 = S.doors[di] === 1 ? 1 : 0, a0 = o.a; if (a0 !== a1) this.tween(dur * 1.4, (k) => { o.a = a0 + (a1 - a0) * ease(k); }); });
     N.lampes.forEach((o, li) => { o.cible = (S.lamps >> li) & 1; });
     N.butin.forEach((o, k) => { const v = (S.loot >> k) & 1 ? 0 : 1; if (v !== o.vis) this.tween(dur * 1.6, (q) => { o.vis = 1 - q; }); });
     N.objets.forEach((o, k) => { const v = (S.items >> k) & 1 ? 0 : 1; if (v !== o.vis) this.tween(dur, (q) => { o.vis = 1 - q; }); });
+    this.majCailloux(S, vol);
+    if (vol >= 0) this.tween(dur * 1.3, (k) => { if (k >= 1) this.majCailloux(this.S, -1); });
     if (S.status === 2) this.tween(dur * 2.5, (k) => { j.vis = 1 - k; }, dur * 0.6);
     this.S = S;
     this.majLumiere(S, false);
     const m0 = 0;
     this.tween(dur, (k) => { this.U.uMix.value = m0 + (1 - m0) * k; });
-    this.alerteCible = S.status === 1 ? 1 : 0;
+    this.alerteCible = this.tension(S);
     this.ombres = 3;
   }
 
@@ -668,7 +707,7 @@ export class Vue {
       o.chev.rotation.z = -d * Math.PI / 2;
       let signe = null;
       if (o.signe && now < o.signeFin) signe = o.signe;
-      else if (mode === M_KO) signe = 'bulle_z'; else if (mode === M_INV) signe = 'bulle_q'; else if (mode === M_FIX || mode === M_WAKE) signe = 'bulle_x';
+      else if (mode === M_KO) signe = 'bulle_z'; else if (mode === M_INV) signe = 'bulle_q'; else if (mode === M_FIX || mode === M_WAKE || mode === M_CHASE) signe = 'bulle_x';
       o.bulle.visible = !!signe;
       if (signe) { this.cadre(o.bulle, signe, false); o.bulle.position.set(o.x - o.ko * 0.2, 0.95 - o.ko * 0.35 + 0.05 * Math.sin(time * 4 + gi), o.z - 0.25); }
     });
@@ -698,7 +737,7 @@ export class Vue {
 
     // caméra : cadre tout le niveau, léger suivi du voleur
     this.regard.lerp(new THREE.Vector3(this.centre.x + (j.x - this.centre.x) * 0.08, 0, this.centre.z + (j.z - this.centre.z) * 0.08), Math.min(1, dt * 3));
-    const tremble = this.alerte > 0.02 && this.alerte < 0.9 ? (1 - this.alerte) * 0.05 : 0;
+    const tremble = this.alerteCible >= 1 && this.alerte > 0.02 && this.alerte < 0.9 ? (1 - this.alerte) * 0.05 : 0;
     this.camera.position.copy(this.regard).addScaledVector(this.dirCam, this.dist);
     this.camera.position.x += Math.sin(time * 61) * tremble; this.camera.position.y += Math.cos(time * 53) * tremble;
     this.camera.lookAt(this.regard);

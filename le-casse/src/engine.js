@@ -19,6 +19,7 @@ export const M_INV = 1;
 export const M_FIX = 2;
 export const M_WAKE = 3;
 export const M_KO = 4;
+export const M_CHASE = 5;
 
 // Champs d'un garde dans le tableau plat S.g
 export const G_P = 0, G_D = 1, G_M = 2, G_RI = 3, G_W = 4, G_TG = 5, G_C = 6, GS = 7;
@@ -30,6 +31,9 @@ export const RULES = {
   THROW_RANGE: 5, // distance max d'un lancer
   LOOK: 2, // tours passés à regarder sur place après un bruit
   LAMP_R2: 5, // rayon² par défaut d'une lampe
+  SHOUT_R: 5, // portée du cri d'un garde qui repère le voleur
+  SCAN: 4, // tours passés à chercher du regard après une poursuite
+  CHASE_SPEED: 2, // pas par tour d'un garde qui poursuit
 };
 
 const INF = 32767;
@@ -68,7 +72,7 @@ export function compileLevel(def) {
     lamps: [], lampObjAt: new Int16Array(n).fill(-1),
     loot: [], lootAt: new Int16Array(n).fill(-1),
     items: [], itemAt: new Int16Array(n).fill(-1),
-    crates: [], guards: [], exits: [], isExit: new Uint8Array(n), start: -1,
+    crates: [], guards: [], exits: [], isExit: new Uint8Array(n), start: -1, stones0: [],
     losCache: new Map(), dfCache: new Map(), sndCache: new Map(),
     nb: new Int16Array(n * 4).fill(-1),
   };
@@ -104,10 +108,11 @@ export function compileLevel(def) {
           L.loot.push({ i, main: c === '*' || c === 'M', solid });
           break;
         }
-        case 'o': case 'k': case 'p':
+        case 'o': L.inside[i] = 1; L.stones0.push(i); break;
+        case 'k': case 'p':
           L.inside[i] = 1;
           L.itemAt[i] = L.items.length;
-          L.items.push({ i, kind: c === 'o' ? 'stone' : c === 'k' ? 'key' : 'potion' });
+          L.items.push({ i, kind: c === 'k' ? 'key' : 'potion' });
           break;
         case 'l': // lustre : lumière fixe, hors de portée
           L.inside[i] = 1;
@@ -169,7 +174,7 @@ export function initState(L) {
   L.lamps.forEach((lamp, li) => { if (lamp.init) lamps |= 1 << li; });
   return {
     t: 0, p: L.start, st: L.def.stones || 0, k: L.def.keys || 0, ko: L.def.potions || 0,
-    loot: 0, items: 0, gk: 0,
+    loot: 0, items: 0, gk: 0, sf: L.stones0.slice(), al: 0,
     doors: L.doors.map((d) => d.init), lamps, cr: L.crates.slice(), g,
     status: 0, // 0 en cours, 1 repéré, 2 réussi
     by: -1, // garde qui a repéré le joueur
@@ -178,7 +183,7 @@ export function initState(L) {
 
 export function cloneState(S) {
   return {
-    t: S.t, p: S.p, st: S.st, k: S.k, ko: S.ko, loot: S.loot, items: S.items, gk: S.gk,
+    t: S.t, p: S.p, st: S.st, k: S.k, ko: S.ko, loot: S.loot, items: S.items, gk: S.gk, sf: S.sf.slice(), al: S.al,
     doors: S.doors.slice(), lamps: S.lamps, cr: S.cr.slice(), g: S.g.slice(),
     status: S.status, by: S.by,
   };
@@ -193,6 +198,7 @@ export function stateKey(S) {
     for (let i = 0; i < c.length; i++) s += String.fromCharCode(c[i] + 1);
   }
   for (let i = 0; i < S.g.length; i++) s += String.fromCharCode(S.g[i] + 1);
+  for (let i = 0; i < S.sf.length; i++) s += String.fromCharCode(S.sf[i] + 1);
   return s;
 }
 
@@ -283,19 +289,48 @@ function guardSees(L, S, o, t) {
   return inCone(L, gp, S.g[o + G_D], t) && los(L, S, gp, t);
 }
 
-// Renvoie l'indice du garde qui repère le joueur, ou -1.
-export function detect(L, S) {
+// Un garde qui voit le voleur ne met pas fin à la partie : il donne l'alerte et le poursuit.
+function alert(L, S, gi, ev) {
+  const g = S.g, o = gi * GS;
+  g[o + G_M] = M_CHASE; g[o + G_TG] = S.p; g[o + G_C] = 0; g[o + G_W] = 0;
+  S.al++;
+  // son cri attire les collègues à portée de voix
+  const f = soundReach(L, S, g[o + G_P], RULES.SHOUT_R);
+  const heard = [];
+  for (let oj = 0, j = 0; oj < g.length; oj += GS, j++) {
+    if (j === gi || g[oj + G_M] === M_KO || g[oj + G_M] === M_CHASE) continue;
+    if (f[g[oj + G_P]] <= RULES.SHOUT_R) { g[oj + G_M] = M_INV; g[oj + G_TG] = S.p; g[oj + G_C] = 0; heard.push(j); }
+  }
+  if (ev) ev.push({ type: 'spot', gi, heard });
+}
+
+// Met à jour ce que chaque garde voit du voleur. Renvoie le masque des gardes qui le voient.
+function spot(L, S, ev) {
   const g = S.g;
-  let lit = -1;
+  let lit = -1, mask = 0;
   for (let o = 0, gi = 0; o < g.length; o += GS, gi++) {
     if (g[o + G_M] === M_KO) continue;
-    if (g[o + G_P] === S.p) return gi;
-    if (guardSees(L, S, o, S.p)) {
+    let sees = g[o + G_P] === S.p;
+    if (!sees && guardSees(L, S, o, S.p)) {
       if (lit < 0) lit = isLit(L, S, S.p) ? 1 : 0;
-      if (lit) return gi;
+      sees = lit === 1;
     }
+    if (!sees) continue;
+    mask |= 1 << gi;
+    if (g[o + G_M] !== M_CHASE) alert(L, S, gi, ev);
+    g[o + G_TG] = S.p; g[o + G_C] = 0;
   }
-  return -1;
+  return mask;
+}
+
+// Le voleur est-il vu en ce moment ? (affichage)
+export function seenNow(L, S) {
+  const g = S.g;
+  for (let o = 0; o < g.length; o += GS) {
+    if (g[o + G_M] === M_KO) continue;
+    if (g[o + G_P] === S.p || (guardSees(L, S, o, S.p) && isLit(L, S, S.p))) return true;
+  }
+  return false;
 }
 
 // Grilles complètes pour l'affichage.
@@ -411,6 +446,35 @@ function activeGuardAt(S, t) {
   return -1;
 }
 
+function koGuardAt(S, t) {
+  const g = S.g;
+  for (let o = 0, gi = 0; o < g.length; o += GS, gi++) if (g[o + G_M] === M_KO && g[o + G_P] === t) return gi;
+  return -1;
+}
+
+// Faire les poches d'un garde qui ne regarde pas dans notre direction.
+function steal(L, S, gi, dir, ev) {
+  const o = gi * GS;
+  if (!L.guards[gi].key || ((S.gk >> gi) & 1) || S.g[o + G_M] === M_CHASE) return false;
+  if (inCone(L, S.g[o + G_P], S.g[o + G_D], S.p)) return false;
+  S.gk |= 1 << gi; S.k++;
+  if (ev) ev.push({ type: 'steal', gi, at: S.g[o + G_P], dir });
+  return true;
+}
+
+function freeForBody(L, S, t) {
+  if (t < 0 || L.solid[t] || t === S.p) return false;
+  const di = L.doorAt[t];
+  if (di >= 0 && S.doors[di] !== 1) return false;
+  return crateAt(S, t) < 0 && !anyGuardAt(S, t);
+}
+
+function addStone(S, t) {
+  let i = 0;
+  while (i < S.sf.length && S.sf[i] < t) i++;
+  S.sf.splice(i, 0, t);
+}
+
 function anyGuardAt(S, t) {
   const g = S.g;
   for (let o = 0; o < g.length; o += GS) if (g[o + G_P] === t) return true;
@@ -449,15 +513,16 @@ export function step(L, S0, a, goalAll, ev) {
     const ci = S.cr.length ? crateAt(S, q) : -1;
     const lo = L.lootAt[q];
     if (gi >= 0) {
-      // endormir (il faut une fiole)
-      if (S.ko <= 0) { if (ev) ev.push({ type: 'nope', why: 'guard', at: q, dir: a }); return null; }
-      S.ko--;
-      const o = gi * GS;
-      S.g[o + G_M] = M_KO; S.g[o + G_C] = 0; S.g[o + G_TG] = 0;
-      let gotKey = false;
-      if (L.guards[gi].key && !((S.gk >> gi) & 1)) { S.gk |= 1 << gi; S.k++; gotKey = true; }
-      noiseT = q; noiseR = RULES.THUD_R;
-      if (ev) ev.push({ type: 'ko', gi, at: q, dir: a, key: gotKey });
+      if (S.ko > 0) {
+        // endormir (il faut une fiole)
+        S.ko--;
+        const o = gi * GS;
+        S.g[o + G_M] = M_KO; S.g[o + G_C] = 0; S.g[o + G_TG] = 0;
+        let gotKey = false;
+        if (L.guards[gi].key && !((S.gk >> gi) & 1)) { S.gk |= 1 << gi; S.k++; gotKey = true; }
+        noiseT = q; noiseR = RULES.THUD_R;
+        if (ev) ev.push({ type: 'ko', gi, at: q, dir: a, key: gotKey });
+      } else if (!steal(L, S, gi, a, ev)) { if (ev) ev.push({ type: 'nope', why: 'guard', at: q, dir: a }); return null; }
     } else if (di >= 0 && S.doors[di] !== 1) {
       if (S.doors[di] === 2) {
         if (S.k <= 0) { if (ev) ev.push({ type: 'nope', why: 'locked', at: q, dir: a }); return null; }
@@ -485,6 +550,12 @@ export function step(L, S0, a, goalAll, ev) {
       S.loot |= 1 << lo;
       if (ev) ev.push({ type: 'loot', lo, main: L.loot[lo].main, at: q, dir: a });
     } else if (walkableForPlayer(L, S, q)) {
+      // un garde endormi se pousse devant soi (sinon on l'enjambe)
+      const bi = koGuardAt(S, q);
+      if (bi >= 0) {
+        const dst = L.nb[q * 4 + a];
+        if (freeForBody(L, S, dst)) { S.g[bi * GS + G_P] = dst; if (ev) ev.push({ type: 'body', gi: bi, from: q, to: dst }); }
+      }
       const from = S.p;
       S.p = q;
       if (ev) ev.push({ type: 'move', from, to: q, dir: a });
@@ -499,21 +570,46 @@ export function step(L, S0, a, goalAll, ev) {
     const q = L.nb[S.p * 4 + d];
     if (q < 0) return null;
     const di = L.doorAt[q];
-    if (di < 0 || S.doors[di] !== 1 || anyGuardAt(S, q) || crateAt(S, q) >= 0) return null;
-    S.doors[di] = 0;
-    if (ev) ev.push({ type: 'door', di, open: false, by: 'p', dir: d });
+    const gi = activeGuardAt(S, q);
+    const ci = crateAt(S, q);
+    const bi = koGuardAt(S, q);
+    if (gi >= 0) {
+      if (!steal(L, S, gi, d, ev)) return null;
+    } else if (ci >= 0 || bi >= 0) {
+      // tirer vers soi une caisse ou un garde endormi, en reculant d'une case
+      const back = L.nb[S.p * 4 + ((d + 2) & 3)];
+      if (back < 0 || !walkableForPlayer(L, S, back) || activeGuardAt(S, back) >= 0) return null;
+      const from = S.p;
+      S.p = back;
+      if (ci >= 0) { S.cr[ci] = from; noiseT = from; noiseR = RULES.CRATE_R; if (ev) ev.push({ type: 'push', ci, from: q, to: from, dir: (d + 2) & 3 }); } else { S.g[bi * GS + G_P] = from; if (ev) ev.push({ type: 'body', gi: bi, from: q, to: from }); }
+      if (ev) ev.push({ type: 'move', from, to: back, dir: d, back: true });
+      pickup(L, S, ev);
+    } else if (di >= 0 && S.doors[di] === 1 && !anyGuardAt(S, q)) {
+      S.doors[di] = 0;
+      if (ev) ev.push({ type: 'door', di, open: false, by: 'p', dir: d });
+    } else return null;
   } else {
     const d = a - A_THROW;
     if (S.st <= 0) return null;
-    let cur = S.p;
+    let cur = S.p, hit = -1;
     for (let i = 0; i < RULES.THROW_RANGE; i++) {
       const nx = L.nb[cur * 4 + d];
-      if (nx < 0 || !walkableForPlayer(L, S, nx)) break;
+      if (nx < 0) break;
+      if (!walkableForPlayer(L, S, nx) || anyGuardAt(S, nx)) { hit = nx; break; }
       cur = nx;
     }
     S.st--;
+    addStone(S, cur); // le caillou reste par terre : on peut le reprendre
     noiseT = cur; noiseR = RULES.STONE_R;
     if (ev) ev.push({ type: 'throw', from: S.p, to: cur, dir: d });
+    // un caillou qui frappe une lampe allumée l'éteint
+    if (hit >= 0) {
+      const li = L.lampObjAt[hit];
+      if (li >= 0 && ((S.lamps >> li) & 1) && (!L.lamps[li].wall || L.lamps[li].src === cur)) {
+        S.lamps &= ~(1 << li);
+        if (ev) ev.push({ type: 'lamp', li, on: false, by: 'p', far: true });
+      }
+    }
   }
 
   S.t++;
@@ -525,9 +621,8 @@ export function step(L, S0, a, goalAll, ev) {
     return S;
   }
 
-  // Les gardes voient-ils le joueur après son action ?
-  let by = detect(L, S);
-  if (by >= 0) { S.status = 1; S.by = by; if (ev) ev.push({ type: 'caught', gi: by }); return S; }
+  // Les gardes voient-ils le voleur après son action ?
+  const vu = spot(L, S, ev);
 
   // Bruit
   const g = S.g;
@@ -538,6 +633,7 @@ export function step(L, S0, a, goalAll, ev) {
     for (let gi = 0; gi < ng; gi++) {
       const o = gi * GS;
       if (g[o + G_M] === M_KO) continue;
+      if (g[o + G_M] === M_CHASE && ((vu >> gi) & 1)) continue; // il a le voleur sous les yeux
       if (f[g[o + G_P]] <= noiseR) { g[o + G_M] = M_INV; g[o + G_TG] = noiseT; g[o + G_C] = 0; heard.push(gi); }
     }
     if (ev) ev.push({ type: 'noise', at: noiseT, r: noiseR, heard });
@@ -550,13 +646,24 @@ export function step(L, S0, a, goalAll, ev) {
     const o = gi * GS;
     if (g[o + G_M] === M_KO || ((woken >> gi) & 1)) continue;
     const from = g[o + G_P], fromD = g[o + G_D];
-    if (g[o + G_M] === M_PATROL || g[o + G_M] === M_INV) perceive(L, S, sig, gi, ev);
-    woken |= act(L, S, sig, gi, ev);
-    if (ev && (g[o + G_P] !== from || g[o + G_D] !== fromD)) ev.push({ type: 'gmove', gi, from, to: g[o + G_P], d: g[o + G_D] });
+    let via = -1;
+    if (g[o + G_M] === M_CHASE) {
+      // un garde qui poursuit court : deux pas par tour (ouvrir une porte lui coûte son élan)
+      chaseAct(L, S, sig, gi, ev);
+      for (let k = 1; k < RULES.CHASE_SPEED && S.status !== 1 && g[o + G_M] === M_CHASE && g[o + G_C] === 0 && g[o + G_P] !== from; k++) {
+        const mid = g[o + G_P];
+        chaseAct(L, S, sig, gi, ev);
+        if (g[o + G_P] !== mid) via = mid; else break;
+      }
+    } else {
+      if (g[o + G_M] === M_PATROL || g[o + G_M] === M_INV) perceive(L, S, sig, gi, ev);
+      woken |= act(L, S, sig, gi, ev);
+    }
+    if (ev && (g[o + G_P] !== from || g[o + G_D] !== fromD)) ev.push({ type: 'gmove', gi, from, to: g[o + G_P], d: g[o + G_D], via });
+    if (S.status === 1) return S;
   }
 
-  by = detect(L, S);
-  if (by >= 0) { S.status = 1; S.by = by; if (ev) ev.push({ type: 'caught', gi: by }); }
+  spot(L, S, ev);
   return S;
 }
 
@@ -566,11 +673,17 @@ function pickup(L, S, ev) {
     S.loot |= 1 << lo;
     if (ev) ev.push({ type: 'loot', lo, main: L.loot[lo].main, at: S.p });
   }
+  while (S.sf.length) {
+    const k = S.sf.indexOf(S.p);
+    if (k < 0) break;
+    S.sf.splice(k, 1); S.st++;
+    if (ev) ev.push({ type: 'item', kind: 'stone', at: S.p });
+  }
   const it = L.itemAt[S.p];
   if (it >= 0 && !((S.items >> it) & 1)) {
     S.items |= 1 << it;
     const kind = L.items[it].kind;
-    if (kind === 'stone') S.st++; else if (kind === 'key') S.k++; else S.ko++;
+    if (kind === 'key') S.k++; else S.ko++;
     if (ev) ev.push({ type: 'item', it, kind: L.items[it].kind, at: S.p });
   }
 }
@@ -622,7 +735,7 @@ function moveToward(L, S, gi, f, ev) {
     if (ev) ev.push({ type: 'door', di, open: true, by: gi, dir });
     return true;
   }
-  if (q === S.p) return true; // le joueur lui barre la route : il le voit
+  if (q === S.p) { if (g[o + G_M] !== M_CHASE) alert(L, S, gi, ev); return true; } // il bute sur le voleur
   g[o + G_P] = q;
   return true;
 }
@@ -651,6 +764,21 @@ function patrolAct(L, S, sig, gi, ev) {
     if (g[o + G_W] >= st.n) { g[o + G_W] = 0; g[o + G_RI] = (ri + 1) % len; }
     return;
   }
+}
+
+// Poursuite : le garde fonce vers le dernier endroit où il a vu le voleur.
+function chaseAct(L, S, sig, gi, ev) {
+  const g = S.g, o = gi * GS, gp = g[o + G_P];
+  // le voleur est à portée de main : il l'attrape
+  for (let d = 0; d < 4; d++) {
+    if (L.nb[gp * 4 + d] === S.p) { g[o + G_D] = d; S.status = 1; S.by = gi; if (ev) ev.push({ type: 'caught', gi }); return; }
+  }
+  const tg = g[o + G_TG];
+  if (gp !== tg && moveToward(L, S, gi, distField(L, S, sig, tg, [tg]), ev)) return;
+  // arrivé (ou bloqué) : il cherche du regard, puis abandonne
+  g[o + G_C]++;
+  if (g[o + G_C] > RULES.SCAN) { toPatrol(L, S, gi); return; }
+  g[o + G_D] = (g[o + G_D] + 1) & 3;
 }
 
 // Renvoie un masque de gardes réveillés pendant cette action.
@@ -738,14 +866,16 @@ export function render(L, S) {
       if (c >= '1' && c <= '9') c = '.';
       if (c === 'S' || c === 'X') c = 'x';
       if (c === 'C') c = '.';
-      if (c === 'o' || c === 'k' || c === 'p') c = (S.items >> L.itemAt[t]) & 1 ? '.' : c;
+      if (c === 'o') c = '.';
+      if (c === 'k' || c === 'p') c = (S.items >> L.itemAt[t]) & 1 ? '.' : c;
+      if (S.sf.indexOf(t) >= 0) c = 'o';
       if (c === 'l') c = '.';
       if (L.lootAt[t] >= 0 && ((S.loot >> L.lootAt[t]) & 1)) c = L.loot[L.lootAt[t]].solid ? '_' : '.';
       if (L.doorAt[t] >= 0) c = '+/L'[S.doors[L.doorAt[t]]];
       if (L.lampObjAt[t] >= 0) { const li = L.lampObjAt[t]; const on = (S.lamps >> li) & 1; c = L.lamps[li].wall ? (on ? 't' : 'u') : (on ? '!' : 'i'); }
       if (c === '.' && !light[t]) c = ':';
       if (crateAt(S, t) >= 0) c = 'C';
-      for (let o = 0, gi = 0; o < S.g.length; o += GS, gi++) if (S.g[o + G_P] === t) c = S.g[o + G_M] === M_KO ? 'z' : '^>v<'[S.g[o + G_D]];
+      for (let o = 0, gi = 0; o < S.g.length; o += GS, gi++) if (S.g[o + G_P] === t) c = S.g[o + G_M] === M_KO ? 'z' : S.g[o + G_M] === M_CHASE ? 'AEVW'[S.g[o + G_D]] : '^>v<'[S.g[o + G_D]];
       if (S.p === t) c = '@';
       row += c;
     }

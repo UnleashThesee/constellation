@@ -1,217 +1,169 @@
-// Génère DOSSIER_MJ.md à partir des niveaux et de solveur/resultats.json (node outils/dossier.mjs).
+// Fabrique DOSSIER_MJ.md à partir des niveaux, des règles du moteur et des résultats du solveur.
+//   node outils/dossier.mjs      (après « node solveur/solveur.mjs »)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { RULES, compileLevel } from '../src/engine.js';
 import { LEVELS } from '../src/levels.js';
-import { RULES } from '../src/engine.js';
+import { PROFILS } from '../src/contrat.js';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const res = JSON.parse(fs.readFileSync(path.join(root, 'solveur', 'resultats.json'), 'utf8'));
-
-const NOTES = {
-  1: {
-    meca: 'Les trois mécaniques de base : **gardes à routine fixe**, **lumière et ombre**, **portes**.',
-    lieu: `La boutique (centre, objet principal \`*\`) a trois portes : au sud vers la grande salle, à l'ouest vers la réserve (bonus), à l'est vers la galerie (bonus sous un lustre).
-Garde 1 : ronde en boucle dans la grande salle. Garde 2 : sentinelle immobile à l'est, qui regarde vers l'ouest le long de la galerie éclairée. Les deux lustres (\`l\`) sont hors de portée : on ne peut pas les éteindre.`,
-    routes: [
-      'Par la porte sud de la boutique, en laissant passer le veilleur puis en entrant dans son dos. C\'est la route la plus courte.',
-      'Par la réserve : la porte ouest de la grande salle, puis la porte entre réserve et boutique. Tout le trajet est dans l\'ombre (et on ramasse un bonus au passage).',
-      'Par le couloir est : on monte jusqu\'à la galerie, on **referme la porte** au nez de la sentinelle (`e` = Maj+droite), ce qui lui bouche la vue ; la galerie éclairée devient sûre le temps qu\'elle rouvre.',
-    ],
-    cent: 'On combine : porte fermée sur la sentinelle, bonus de la galerie, boutique, puis sortie par la réserve (second bonus).',
-  },
-  2: {
-    meca: 'Nouvelle mécanique : **les lampes sur pied s\'allument et s\'éteignent** en se cognant dedans.',
-    lieu: `Le salon (est) contient l'objet principal et un bonus posé à côté de la sentinelle ; il est entièrement éclairé par une grande lampe (rayon² 20). La chambre (ouest) a sa propre lampe et un bonus ; une porte ouverte relie chambre et salon.
-Garde 1 : ronde en boucle dans le hall. Garde 2 : sentinelle du salon, qui regarde 5 tours vers l'ouest puis 3 tours vers le sud, en boucle.`,
-    routes: [
-      'Sans rien toucher : on entre par la porte nord du hall quand la sentinelle regarde ailleurs, on prend l\'objet pendant qu\'elle a le dos tourné.',
-      'Éteindre la grande lampe du salon (par la porte sud-est) : toute la pièce passe dans l\'ombre. La sentinelle, qui voit la lampe éteinte, va la rallumer : il faut avoir fini avant.',
-      'Éteindre la lampe de la chambre : la sentinelle la voit par la porte ouverte et **quitte son poste** pour venir la rallumer ; le salon reste éclairé mais n\'est plus surveillé.',
-    ],
-    cent: 'Le bonus du salon est collé à la sentinelle : il faut l\'éloigner (lampe de la chambre) ou plonger le salon dans le noir.',
-  },
-  3: {
-    meca: 'Nouvelle mécanique : **le bruit**. Un caillou ramassé peut être lancé (F + direction) ; les gardes qui l\'entendent vont voir.',
-    lieu: `Le grimoire est sur un lutrin (\`M\`, on le prend en se cognant dedans) dans la salle de lecture à l'ouest. Deux accès : la porte ouverte au sud, **gardée par une sentinelle** postée juste devant, qui regarde le couloir vers l'est (couloir éclairé par la lampe du fond) ; et la porte est, côté rayonnages, où un garde fait les cent pas sous la torche.
-Les étagères (\`B\`) bloquent la vue et la lumière. Deux bonus dans les rayonnages.`,
-    routes: [
-      'Par les rayonnages, entre deux passages du rondier, puis par la porte est de la salle de lecture ; on la referme derrière soi au retour.',
-      'Ramasser le caillou (sud-ouest) et le lancer dans le couloir : la sentinelle quitte la porte sud pour aller voir, on entre et on ressort pendant qu\'elle inspecte.',
-      'Sans caillou : éteindre la lampe au bout du couloir. La sentinelle la voit s\'éteindre et traverse tout le couloir pour la rallumer.',
-    ],
-    cent: 'Les deux bonus sont dans la zone du rondier : il faut lire sa ronde, et le solveur utilise en plus le caillou pour le décaler.',
-  },
-  4: {
-    meca: 'Nouvelle mécanique : **les fioles**. Avec une fiole, se cogner dans un garde l\'endort (la fiole est consommée, le corps fait un bruit sourd).',
-    lieu: `Un couloir en anneau, deux gardes qui tournent dans le même sens à une demi-boucle d'écart. Au centre, un poste de garde traversant (portes nord et sud) où une sentinelle regarde vers le sud — donc vers l'entrée. L'objet principal est dans l'alcôve nord, sous une torche.
-Une fiole traîne dans le couloir nord, un caillou dans le couloir sud ; un bonus dans le poste de garde, un autre dans le coin sud-est.`,
-    routes: [
-      'Faire le tour complet de l\'anneau en marchant dans le flux de la ronde (jamais face à un garde, jamais dans sa lanterne).',
-      'Le caillou pour faire sortir la sentinelle du poste, puis retour par le raccourci central.',
-      'La fiole : on arrive par le nord, dans le dos de la sentinelle, on l\'endort et on redescend tout droit par le poste de garde.',
-    ],
-    cent: 'Le bonus du poste de garde oblige à neutraliser ou déplacer la sentinelle ; le solveur fait les deux (fiole puis caillou).',
-  },
-  5: {
-    meca: 'Nouvelle mécanique : **les clés et les portes verrouillées** (`L`). Une clé ouvre une porte et est consommée. Un garde endormi lâche sa clé.',
-    lieu: `La chambre forte (centre nord) a trois portes : une porte verrouillée au sud (sous un lustre, dans le hall), une porte verrouillée à l'ouest vers le bureau du directeur (bonus, sans autre accès), et une porte de service **non verrouillée** à l'est, qui donne sur la salle des coffres — éclairée par une très grande lampe et tenue par une sentinelle.
-Le veilleur du hall porte une clé à la ceinture (on la voit sur son sprite). Une autre clé est dans le bureau sud-ouest, où un commis regarde alternativement vers l'ouest (4 tours) et le nord (3 tours). La remise sud-est contient une fiole et un caillou.`,
-    routes: [
-      'Voler la clé du bureau sud-ouest au rythme du commis, puis ouvrir la porte sud de la chambre forte entre deux passages du veilleur.',
-      'Prendre la fiole dans la remise, endormir le veilleur du hall : il lâche sa clé.',
-      'Sans clé : passer par la salle des coffres après avoir éteint la grande lampe ; la porte de service n\'est pas verrouillée.',
-    ],
-    cent: 'Il faut **deux** clés (chambre forte + bureau du directeur) ou une clé et la porte de service : le solveur endort le veilleur pour sa clé et utilise le caillou.',
-  },
-  6: {
-    meca: 'Nouvelle mécanique : **les caisses**. On les pousse en marchant dedans ; elles bloquent le passage, la vue et la lumière, et font un peu de bruit.',
-    lieu: `La salle du trésor (orbe sur un socle) a une porte verrouillée à l'ouest, côté salle des gardes, et une porte simple au sud qui donne sur le couloir — pile sous un lustre, dans l'axe d'une sentinelle postée au bout du couloir.
-Une caisse est posée dans le couloir. La salle des gardes (nord-ouest) contient une clé et un garde qui tourne ; le rondier du bas porte une autre clé. À l'est, une réserve verrouillée (bonus). Une fiole et deux cailloux dans la grande salle du bas.`,
-    routes: [
-      'Prendre la clé dans la salle des gardes (dans le dos du garde qui y tourne) et entrer par la porte verrouillée ouest.',
-      '**Pousser la caisse** le long du couloir en restant derrière elle : elle cache le voleur à la sentinelle jusqu\'à la porte du trésor.',
-      'Les cailloux : faire quitter son poste à la sentinelle du couloir, puis passer sous le lustre.',
-      'La fiole sur la sentinelle du couloir (elle voit loin : il faut l\'approcher par le passage est, dans l\'ombre).',
-    ],
-    cent: 'Le bonus est derrière la seconde porte verrouillée : il faut une clé pour la réserve, donc la caisse (pour le trésor) + la clé de la salle des gardes, ou deux clés.',
-  },
+const here = path.dirname(fileURLToPath(import.meta.url));
+const res = JSON.parse(fs.readFileSync(path.join(here, '../solveur/resultats.json'), 'utf8'));
+const q = (r) => (r.tours > 0 ? `**${r.tours}**${r.prouve ? '' : ' (meilleur trouvé, non prouvé optimal)'}` : '—');
+const FR = { close: 'porte refermée', lamp: 'lampe', throw: 'lancer de caillou', ko: 'fiole', steal: 'vol de clé', push: 'caisse poussée', pull: 'caisse ou dormeur tiré', unlock: 'porte déverrouillée' };
+const AJOUT = {
+  1: 'Trois mécaniques de départ : ① gardes à routines fixes, ② lumière et ombre, ③ portes.',
+  2: '④ Lampes et torches qu\'on allume ou qu\'on éteint.',
+  3: '⑤ Cailloux et bruit.',
+  4: '⑥ Fioles de sommeil (et corps endormis).',
+  5: '⑦ Clés et portes verrouillées (dont la clé dans la poche d\'un garde).',
+  6: '⑧ Caisses qu\'on pousse et qu\'on tire.',
 };
 
-let md = `# Le Casse — dossier du meneur de jeu
+let md = `# Dossier du meneur de jeu — « Le Casse »
 
-> **À n'ouvrir qu'à la fin.** Ce dossier révèle toutes les règles, les routes prévues et les meilleurs scores trouvés par le solveur.
+> À n'ouvrir qu'une fois le jeu terminé : tout y est dévoilé (règles exactes, routes, meilleurs scores).
 
-## 1. Lire les suites d'actions
+Ce dossier est fabriqué par \`node outils/dossier.mjs\` à partir du moteur de règles (\`src/engine.js\`),
+des plans (\`src/levels.js\`) et des résultats du solveur (\`solveur/resultats.json\`).
 
-Chaque caractère est une action, donc un tour :
+## 1. Ce qui a changé depuis la première version
 
-| Code | Action | Touche |
-|---|---|---|
-| \`N\` \`E\` \`S\` \`W\` | se déplacer / interagir en se cognant (nord, est, sud, ouest) | flèches ou ZQSD |
-| \`.\` | attendre | Espace |
-| \`n\` \`e\` \`s\` \`w\` | « agir » : refermer la porte voisine | Maj + direction |
-| \`^\` \`>\` \`v\` \`<\` | lancer un caillou (nord, est, sud, ouest) | F puis direction |
+La première version était un puzzle : être vu = perdu, un chemin étroit par niveau. Celle-ci est un bac à sable :
 
-## 2. Les mécaniques
+- **Être repéré n'arrête plus la partie.** Le garde donne l'alerte et vous poursuit ; on ne perd que s'il vous **attrape**. On peut donc semer un garde, l'attirer loin de son poste, lui claquer une porte au nez…
+- **Les objets agissent les uns sur les autres** (un caillou éteint une lampe, se ramasse et se relance ; une caisse se tire dans une embrasure ; un garde endormi se traîne dans l'ombre ; une clé se vole dans une poche).
+- **Les bâtiments sont ouverts** : plusieurs portes vers la salle du butin, des boucles, deux ou trois sorties. Les plans sortent d'un générateur (\`src/generateur.js\`) : les six casses sont des tirages choisis au solveur pendant la mise au point, puis figés dans \`src/levels.js\` (qui fait foi).
+- **Mode « Contrats »** : des casses générés à la demande, validés par le solveur dans le navigateur.
 
-Huit mécaniques en tout : trois au premier casse, une de plus à chaque casse suivant.
+## 2. Les règles exactes
 
-| Casse | Mécanique ajoutée |
-|---|---|
-| 1 | gardes à routine fixe · lumière et ombre · portes |
-| 2 | lampes qu'on allume / éteint |
-| 3 | bruit (cailloux) |
-| 4 | fioles (endormir un garde) |
-| 5 | clés et portes verrouillées |
-| 6 | caisses à pousser |
+Tour par tour : **le voleur agit, puis chaque garde agit** (dans l'ordre de leur numéro). Une action impossible ne coûte pas de tour. Tout est déterministe.
 
-### Déroulement d'un tour
+Ordre d'un tour : action du voleur → victoire ? → les gardes voient-ils le voleur ? → bruit éventuel → chaque garde agit → les gardes voient-ils le voleur ?
+La victoire (être sur une case de sortie avec l'objet principal — et tous les bonus en 100 %) est testée **avant** la vue : sortir sous le nez d'un garde est légal.
 
-1. Le voleur agit. **Une action impossible ne coûte pas de tour** (se cogner dans un mur, une porte verrouillée sans clé, un garde sans fiole, lancer sans caillou…).
-2. Si le voleur est sur la sortie avec l'objet principal (et tout le butin en 100 %), le casse est **réussi** — ce test passe *avant* celui des gardes.
-3. Les gardes regardent : s'ils voient le voleur, c'est perdu.
-4. Le bruit éventuel de l'action se propage.
-5. Chaque garde, dans l'ordre, remarque d'abord ce qui a changé (lampe, collègue endormi), puis fait un pas de sa routine.
-6. Les gardes regardent à nouveau.
+### ① Gardes à routines fixes
+- Une routine est une liste de points de passage, d'attentes et de demi-tours, répétée à l'infini. Une sentinelle regarde tour à tour dans deux directions ; un rondier fait le tour de quelques salles.
+- **Champ de vision** : un quart de plan devant lui (pour une case à \`f\` cases devant et \`l\` cases de côté : \`f ≥ 1\` et \`|l| ≤ f\`), **sans limite de distance**, arrêté par les murs, les meubles hauts, les portes fermées et les caisses.
+- **Il ne voit le voleur que si la case du voleur est éclairée** (voir ②).
+- **Alerte** : un garde qui voit le voleur crie et le poursuit. Son cri s'entend à ${RULES.SHOUT_R} pas : les collègues à portée vont voir à l'endroit où se trouvait le voleur.
+- **Poursuite** : le garde court (${RULES.CHASE_SPEED} pas par tour) vers le **dernier endroit où il a vu le voleur** ; s'il le revoit, il met sa cible à jour. Ouvrir une porte lui coûte son élan (fin de son tour).
+- **Capture** : au début de chacun de ses pas, si le voleur est sur une case voisine (haut, bas, gauche, droite), il l'attrape : essai perdu. C'est la seule façon de perdre.
+- Arrivé sans le revoir, il fouille du regard : un quart de tour par tour pendant ${RULES.SCAN} tours, puis il retourne à sa routine.
+- Un garde qui n'est pas en poursuite et qui bute sur le voleur (même dans le noir) donne l'alerte.
 
-Tout est déterministe : aucune part de hasard, mêmes actions → même résultat.
+### ② Lumière et ombre
+- Sources : lustres (fixes), lampes sur pied et torches murales (④), chacune avec son rayon ; la lumière est arrêtée comme la vue.
+- **La lanterne de chaque garde** éclaire les 8 cases autour de lui (et la sienne).
+- Dans le noir, le voleur est invisible, même en plein dans le champ d'un garde — tant qu'il n'est pas dans le halo de sa lanterne.
 
-### Lumière et vision (la règle centrale)
+### ③ Portes
+- On ouvre en marchant dedans (1 tour). **Maj + direction** referme une porte ouverte voisine.
+- Une porte fermée arrête la vue, la lumière **et le son**. Les gardes ouvrent les portes (1 tour) et ne les referment jamais.
 
-- Un garde voit dans un **cône de 90°** devant lui (à *n* cases devant lui, il voit jusqu'à *n* cases de chaque côté, diagonales comprises ; rien sur ses flancs ni derrière), **sans limite de portée**, tant que la ligne de vue est dégagée.
-- **Il ne voit le voleur que si la case du voleur est éclairée.** Dans l'ombre, on est invisible, même à une case de lui… sauf que :
-- chaque garde éveillé porte une **lanterne** qui éclaire les 8 cases autour de lui (si rien ne les cache). Passer devant un garde à une case, c'est être éclairé par sa lanterne. Derrière lui ou sur ses côtés hors du cône, on est éclairé mais pas vu.
-- Une lampe éclaire les cases dont la distance² à la source est ≤ ${RULES.LAMP_R2} (certaines lampes ont un rayon particulier, noté plus bas), si la ligne de vue depuis la source est dégagée. Une torche murale éclaire depuis la case devant le mur.
-- Murs, portes fermées, étagères et caisses bloquent la vue **et** la lumière. Lampes sur pied, socles et gardes ne bloquent rien.
-- Un garde qui avance sur la case du voleur ne peut pas : il s'arrête devant lui (et le voit, lanterne oblige).
+### ④ Lampes (casse 2)
+- On allume / éteint une lampe sur pied en marchant dedans depuis une case voisine ; une torche murale, depuis la case juste devant.
+- Un garde (en ronde ou en enquête) qui a sous les yeux une lampe dans un autre état que l'état d'origine va la remettre, puis reprend sa routine. C'est une diversion autant qu'un moyen de faire du noir.
 
-### Gardes
+### ⑤ Cailloux et bruit (casse 3)
+- **F puis direction** lance un caillou en ligne droite, jusqu'à ${RULES.THROW_RANGE} cases ; il s'arrête devant le premier obstacle (mur, meuble, porte fermée, caisse, garde).
+- Le bruit porte à ${RULES.STONE_R} pas (distance de marche, arrêtée par les murs et les portes fermées). Tout garde qui l'entend va voir, regarde ${RULES.LOOK} tours, puis retourne à sa routine. Un garde en poursuite qui a le voleur sous les yeux ignore le bruit ; s'il l'a perdu de vue, le bruit le détourne.
+- **Le caillou reste par terre** : on le reprend en repassant dessus, autant de fois qu'on veut.
+- **Un caillou qui frappe une lampe allumée l'éteint** (une torche murale : s'il tombe sur la case juste devant).
 
-- Routine fixe : suite de points de passage, de pauses et de changements de regard, en boucle. Entre deux points, plus court chemin (en gardant la direction courante en cas d'égalité).
-- Ils ouvrent les portes fermées (cela leur prend un tour) mais ne franchissent ni porte verrouillée ni caisse. Ils ne referment jamais une porte.
-- Deux gardes peuvent se croiser sur la même case.
-- En ronde ou en enquête, un garde **remarque** dans son cône (ligne de vue dégagée) :
-  - une **lampe dont l'état a changé** → il va la remettre dans son état d'origine (1 tour une fois à côté), puis reprend sa ronde ;
-  - un **collègue endormi sur une case éclairée** → il va le réveiller.
-  Il n'y va que si un chemin existe. Pendant qu'il s'en occupe, il continue de voir le voleur normalement.
-- Après une interruption, il reprend sa routine au dernier point de passage : **sa ronde est donc décalée**, ce qui est un outil de routage à part entière.
+### ⑥ Fioles (casse 4)
+- Avec une fiole en poche, marcher dans un garde l'endort pour de bon (la fiole est consommée). Sa chute fait un bruit de portée ${RULES.THUD_R}.
+- Un garde endormi ne voit plus et n'éclaire plus. On le **pousse** devant soi en marchant dedans (ou on l'enjambe s'il n'y a pas la place), on le **tire** avec Maj + direction.
+- Un collègue qui voit un corps **éclairé** va le réveiller (le réveillé reprend sa routine). Un corps dans le noir n'est jamais trouvé… sauf par la lanterne d'un garde qui passe à côté en regardant vers lui.
+- La fiole marche aussi sur un garde en pleine poursuite.
 
-### Portes
+### ⑦ Clés et portes verrouillées (casse 5)
+- Une porte verrouillée s'ouvre en marchant dedans avec une clé (consommée). Les gardes ne la franchissent pas.
+- Des clés traînent par terre ; certains gardes (trousseau à la ceinture) en portent une. **Maj + direction** vers un garde qui ne regarde pas dans votre direction (hors de son champ, même en pleine lumière) lui fait les poches — marcher dans lui sans fiole fait la même chose. Impossible sur un garde en poursuite. L'endormir donne aussi sa clé.
 
-- Se cogner dans une porte fermée l'ouvre (1 tour). « Agir » vers une porte ouverte voisine la referme (impossible si quelqu'un ou une caisse est dedans).
-- Une porte fermée bloque la vue, la lumière et le bruit.
-- Porte verrouillée : il faut une clé (consommée) ; elle s'ouvre du même geste et reste une porte ordinaire ensuite.
+### ⑧ Caisses (casse 6)
+- On pousse une caisse en marchant dedans, on la tire avec Maj + direction (on recule d'une case, elle suit). Bruit de portée ${RULES.CRATE_R}.
+- Une caisse arrête la vue et la lumière, et **les gardes ne savent pas la pousser** : s'il n'y a pas d'autre chemin, un rondier reste planté là, un garde en enquête ou en poursuite renonce.
 
-### Lampes
+## 3. Interactions voulues… et failles laissées ouvertes
 
-- Se cogner dans une lampe sur pied (depuis n'importe quel côté) ou dans une torche murale (depuis la case juste devant) l'éteint ou la rallume. Les lustres (\`l\`) sont hors de portée.
-- Éteindre une lampe crée de l'ombre… et attire tout garde qui la voit éteinte.
+Rien de ce qui suit n'est interdit ni corrigé : tout ce que le jeu permet est légal.
 
-### Bruit
+- **Appâter** : se montrer exprès, filer, et laisser le garde fouiller un coin vide pendant qu'on fait le tour par une autre porte. Son cri déplace aussi ses collègues.
+- **Sortir à découvert** : la victoire passe avant la vue, et un garde lointain met plusieurs tours à vous rattraper — la plupart des meilleurs temps any% se font repérer.
+- **Le caillou-interrupteur** : il éteint la lampe, attire les gardes au pied de la lampe, se ramasse et recommence. Un seul caillou suffit pour tout un niveau.
+- **La porte claquée** : refermer une porte devant un poursuivant lui casse son élan et lui cache votre fuite.
+- **La barricade** : une caisse tirée dans une embrasure ferme un passage aux gardes pour toute la partie, et fait de l'ombre.
+- **Le dormeur** : tiré dans le noir, on ne le réveillera pas ; laissé sous une lampe, il attire un collègue à heure fixe. Poussé dans un couloir, il ne gêne personne (on l'enjambe).
+- **La fiole de secours** : un poursuivant n'attrape qu'au début de son pas ; si c'est vous qui lui rentrez dedans, il dort.
+- **Le pickpocket** ne dépend que de la direction du regard, pas de la lumière.
+- **Rallumer** une lampe avant que le garde n'arrive annule son déplacement ; l'éteindre au bon moment le fait revenir.
+- Un essai any% qui ramasse tout compte aussi comme essai 100 %.
 
-- Caillou : ramassé en marchant dessus ; lancé en ligne droite jusqu'à ${RULES.THROW_RANGE} cases, il s'arrête avant le premier obstacle. Le lancer coûte un tour.
-- Portée du bruit : caillou ${RULES.STONE_R} pas, corps qui tombe ${RULES.THUD_R} pas, caisse poussée ${RULES.CRATE_R} pas. Le bruit se propage **en contournant** les murs et ne traverse pas les portes fermées.
-- Un garde qui entend va jusqu'au point du bruit, regarde ${RULES.LOOK} tours, puis retourne à sa routine. Un nouveau bruit relance l'enquête.
+## 4. Les six casses
 
-### Fioles, clés, caisses
+Légende des plans : \`#\` mur · \`.\` sol · \`+\` porte fermée · \`/\` porte ouverte · \`L\` porte verrouillée · \`S\` entrée (et sortie) · \`X\` autre sortie ·
+\`*\` \`M\` objet principal (au sol / sur socle) · \`$\` bonus · \`l\` lustre · \`!\` lampe sur pied · \`t\` torche murale · \`B\` meuble haut · \`o\` caillou · \`p\` fiole · \`k\` clé · \`C\` caisse · \`1\`–\`9\` gardes.
 
-- Fiole : se cogner dans un garde éveillé l'endort (fiole consommée) ; il ne se réveille pas tout seul. Sa lanterne s'éteint. S'il portait une clé, on la récupère. Un garde endormi **dans l'ombre** ne sera jamais retrouvé ; sur une case éclairée (y compris par la lanterne d'un collègue), le premier garde qui le voit vient le réveiller.
-- Clé : une clé = une porte verrouillée.
-- Caisse : on la pousse d'une case en marchant dedans (impossible contre un mur, un meuble, une porte fermée, une autre caisse ou un garde). Elle bloque déplacement, vue et lumière. Un garde dont le chemin est coupé reste sur place.
-
-### Catégories et scores
-
-- **any%** : sortir avec l'objet principal. **100 %** : la sortie ne compte qu'une fois *tout* le butin en poche.
-- Une partie any% terminée avec tout le butin est aussi enregistrée en 100 %.
-- R recommence instantanément ; les essais (réussite, repéré, abandon) sont consignés par casse et par catégorie.
-
-### Failles et bizarreries connues (laissées telles quelles)
-
-- La victoire est testée avant la vue des gardes : on peut sortir en pleine lumière sous le nez d'un garde.
-- Se cogner « à vide » ne coûte rien : on peut sonder gratuitement (porte verrouillée ? fiole nécessaire ?).
-- Refermer une porte sur un garde le neutralise un tour ou deux ; il la rouvrira, mais ne la referme jamais.
-- Une lampe éteinte est aussi un **appât** : on choisit quel garde elle déplace et jusqu'où.
-- Tout bruit décale durablement une ronde (le garde repart de son dernier point de passage).
-- Une caisse peut enfermer une ronde, boucher une porte ouverte ou recouvrir un objet au sol.
-- Un garde endormi dans l'ombre ne se réveille jamais, et les autres passent à côté sans rien voir… sauf si leur lanterne l'éclaire dans leur cône.
-
-## 3. Meilleurs scores du solveur
-
-Le solveur (dossier \`solveur/\`) est une recherche A* exacte sur les états du moteur de règles : ces scores sont **optimaux** pour les règles ci-dessus.
+Codes d'actions : \`NESW\` se déplacer / interagir, \`.\` attendre, \`nesw\` agir (Maj + direction), \`^>v<\` lancer.
 
 | Casse | any% | 100 % |
 |---|---|---|
 `;
-for (const r of res) md += `| ${r.id}. ${r.nom} | **${r.any.tours}** | **${r.cent.tours}** |\n`;
-md += `| **Total** | **${res.reduce((a, r) => a + r.any.tours, 0)}** | **${res.reduce((a, r) => a + r.cent.tours, 0)}** |\n`;
+for (const r of res.casses) md += `| ${r.id}. ${r.nom} | ${q(r.any)} | ${q(r.cent)} |\n`;
+md += `| **Total** | **${res.casses.reduce((a, r) => a + r.any.tours, 0)}** | **${res.casses.reduce((a, r) => a + r.cent.tours, 0)}** |\n\n`;
+md += 'Tous ces scores sont **prouvés optimaux** par le solveur (A* exact) sauf mention contraire.\n';
 
-md += `
-## 4. Les six casses
-
-Légende des plans : \`#\` mur · \`.\` sol · \`S\` entrée et sortie · \`+\` porte fermée · \`/\` porte ouverte · \`L\` porte verrouillée · \`*\` objet principal · \`M\` objet principal sur socle · \`$\` bonus · \`1\`–\`9\` gardes · \`!\` lampe sur pied · \`t\` torche murale · \`l\` lustre · \`B\` étagère · \`o\` caillou · \`p\` fiole · \`k\` clé · \`C\` caisse. Coordonnées : x vers la droite, y vers le bas, depuis 0.
-`;
-for (const def of LEVELS) {
-  const r = res.find((x) => x.id === def.id), n = NOTES[def.id];
-  md += `\n### Casse ${def.id} — ${def.nom} (${def.lieu})\n\n${n.meca}\n\n\`\`\`\n${def.map.join('\n')}\n\`\`\`\n\n${n.lieu}\n\n`;
-  md += 'Routines : ' + Object.entries(def.guards).map(([k, g]) => `garde ${k} — départ regard ${g.d}, \`${g.route}\`${g.key ? ' (porte une clé)' : ''}`).join(' ; ') + '.';
-  if (def.lamps) md += ' Rayons particuliers : ' + Object.entries(def.lamps).map(([k, v]) => `lampe en (${k}) rayon² ${v.r2}`).join(', ') + '.';
-  md += '\n\n**Routes prévues** (chacune vérifiée par le solveur sous contrainte, score any%) :\n\n';
-  r.routes.forEach((rt, i) => { md += `${i + 1}. **${rt.nom}** — ${rt.tours} tours. ${n.routes[i] || ''}\n   \`${rt.actions}\`\n`; });
-  md += `\n**Meilleur any% : ${r.any.tours} tours** — \`${r.any.actions}\`\n\n**Meilleur 100 % : ${r.cent.tours} tours** — \`${r.cent.actions}\`\n\n${n.cent}\n`;
+for (const r of res.casses) {
+  const def = LEVELS[r.id - 1];
+  const L = compileLevel(def);
+  md += `\n### ${r.id}. ${def.nom} — ${def.lieu} (${r.taille})\n\n`;
+  md += `Ajout : ${AJOUT[r.id]}\n\n\`\`\`\n${def.map.join('\n')}\n\`\`\`\n\n`;
+  md += 'Gardes : ' + L.guards.map((g) => `n° ${g.name}${g.key ? ' (porte une clé)' : ''} — routine \`${def.guards[g.name].route}\``).join(' ; ') + '.\n\n';
+  md += `- **any%** : ${q(r.any)} — \`${r.any.actions}\`${r.any.alertes ? ` (repéré ${r.any.alertes} fois)` : ' (sans alerte)'}\n`;
+  md += `- **100 %** : ${q(r.cent)} — \`${r.cent.actions}\`\n\nRoutes (toutes rejouées par le solveur ; ${r.routesDistinctes} suites d'actions distinctes) :\n\n`;
+  for (const rt of r.routes) {
+    if (rt.tours < 0) { md += `- ${rt.nom} : ${rt.prouve ? 'impossible dans ce bâtiment' : 'pas trouvée dans le plafond de recherche'}.\n`; continue; }
+    md += `- ${rt.nom} : ${q(rt)} — sortie en ${rt.sortie}${rt.outils.length ? `, actions marquantes : ${rt.outils.map((k) => FR[k] || k).join(', ')}` : ''} — \`${rt.actions}\`\n`;
+  }
 }
+
 md += `
-## 5. Refaire les vérifications
+## 5. Les contrats (mode procédural)
 
-\`\`\`
-cd le-casse
-npm install            # three, esbuild (pour reconstruire seulement)
-npm run solveur        # résout les 6 casses, écrit solveur/resultats.json et solveur/RESULTATS.md
-npm run build          # regénère game.js (script unique, sans module)
-npm run verif          # ouvre index.html en file:// dans Chromium et rejoue toutes les solutions au clavier
-\`\`\`
+Dans le menu, la dernière ligne ouvre un **contrat** : un casse généré à partir de son seul numéro (←/→ pour en changer, Maj pour sauter de 6).
+Le contrat n° N utilise le gabarit \`((N − 1) mod 6) + 1\` : les six gabarits reprennent la progression des six casses (un contrat n'est jouable que si le casse du même rang est débloqué).
 
-Les routes prévues sont décrites comme des contraintes dans \`solveur/routes.mjs\` (actions interdites ou obligatoires, zones interdites, objets à toucher ou non) : le solveur prouve que chacune est faisable et donne son meilleur score.
+Fabrication (\`src/contrat.js\`, \`src/generateur.js\`) : grille de salles de tailles tirées au sort ; arbre couvrant + boucles ; chaque liaison devient porte, porte entrouverte, trou dans le mur ou mur abattu ; entrée en bas, sorties sur les murs extérieurs, de préférence loin ; butin dans la salle la plus éloignée et la mieux desservie ; lumières salle par salle ; une sentinelle près du butin et des rondiers ; puis objets selon le gabarit.
+Chaque tirage passe au solveur **dans le navigateur** (A* pondéré, plafonné) : on ne garde que les plans où il trouve une solution any% (d'au moins 16 tours) et une solution 100 %. Sinon on passe au tirage suivant du même numéro. Le résultat est donc le même sur toutes les machines.
+
+Gabarits : ${Object.entries(PROFILS).map(([k, p]) => `${k} → ${p.cols}×${p.rows} salles, ${p.gardes} gardes, ${p.bonus} bonus, ${p.sorties} sorties`).join(' ; ')}.
+
+Scores du solveur sur les douze premiers contrats :
+
+| n° | Lieu | Gabarit | Taille | any% | 100 % |
+|---|---|---|---|---|---|
 `;
-fs.writeFileSync(path.join(root, 'DOSSIER_MJ.md'), md);
-console.log('DOSSIER_MJ.md écrit (' + md.length + ' caractères)');
+for (const c of res.contrats) if (c.nom) md += `| ${c.n} | ${c.nom} | ${c.gabarit} | ${c.taille} | ${q(c.any)} | ${q(c.cent)} |\n`;
+for (const c of res.contrats) if (c.nom) md += `\n**Contrat n° ${c.n}** (graine ${c.graine})\n\n\`\`\`\n${c.map.join('\n')}\n\`\`\`\n\n- any% ${q(c.any)} : \`${c.any.actions}\`\n- 100 % ${q(c.cent)} : \`${c.cent.actions}\`\n`;
+
+md += `
+## 6. Le solveur
+
+Dossier \`solveur/\` — il n'utilise que le moteur de règles, jamais l'affichage.
+
+- \`recherche.mjs\` : A* sur les états complets du jeu (position, sac, butin, portes, lampes, caisses, cailloux au sol, état de chaque garde). Heuristique admissible : plus court trajet à pied passant par le butin restant puis une sortie. Tant que la recherche tient dans le plafond d'états, **le score est prouvé optimal**. Sinon, A* pondéré à plusieurs poids : le score est alors « le meilleur trouvé ».
+- Contraintes de route : \`ghost\` (jamais repéré), \`alert\` (repéré au moins une fois), natures d'action interdites ou imposées, sorties autorisées, zones interdites ou imposées.
+- \`routes.mjs\` : les routes de référence ; \`solveur.mjs\` : lance tout, **rejoue chaque solution** dans le moteur pour la contrôler, écrit \`resultats.json\` et \`RESULTATS.md\`.
+- \`outils/verif.cjs\` rejoue ensuite ces mêmes solutions **au clavier dans le vrai jeu**, ouvert en \`file://\`.
+
+\`\`\`
+node solveur/solveur.mjs        # tout (six casses + contrats 1 à 12)
+node solveur/solveur.mjs 3      # le casse 3
+node solveur/solveur.mjs c 40   # le contrat n° 40
+node outils/verif.cjs           # vérification dans le navigateur
+\`\`\`
+`;
+fs.writeFileSync(path.join(here, '../DOSSIER_MJ.md'), md);
+console.log(`DOSSIER_MJ.md écrit (${md.length} caractères).`);

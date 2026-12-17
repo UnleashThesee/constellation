@@ -1,14 +1,16 @@
 // Vérification de bout en bout dans un vrai navigateur, ouvert en file:// (comme un double-clic) :
 //  - la page se charge sans erreur ;
-//  - les solutions du solveur (any%, 100 %, routes prévues) sont rejouées AU CLAVIER dans le jeu ;
-//  - les niveaux se débloquent un à un, les records sont enregistrés dans localStorage.
+//  - les solutions du solveur (any%, 100 %, routes) sont rejouées AU CLAVIER dans le jeu ;
+//  - les niveaux se débloquent un à un, les records sont enregistrés dans localStorage ;
+//  - les contrats générés dans le navigateur sont identiques à ceux du solveur, et ses solutions y passent.
 // Usage : node outils/verif.cjs [dossier de captures]
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 
 const racine = path.dirname(__dirname);
-const res = JSON.parse(fs.readFileSync(path.join(racine, 'solveur', 'resultats.json'), 'utf8'));
+const tout = JSON.parse(fs.readFileSync(path.join(racine, 'solveur', 'resultats.json'), 'utf8'));
+const res = tout.casses;
 const captures = process.argv[2];
 const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' };
 
@@ -53,11 +55,15 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
     if (captures) await page.screenshot({ path: path.join(captures, `niveau${r.id}.png`) });
     // routes prévues (any%)
     await categorie('any');
+    let faites = 0;
     for (const rt of r.routes) {
+      if (rt.tours < 0) continue;
+      faites++;
       await page.keyboard.press('KeyR');
       e = await jouer(rt.actions);
       verifie(e.statut === 2 && e.tours === rt.tours, `route « ${rt.nom} » : ${e.tours} tours`);
     }
+    verifie(faites >= 3 && r.routesDistinctes >= 3, `${faites} routes rejouées, dont ${r.routesDistinctes} suites d'actions distinctes`);
     // 100 %
     await categorie('cent');
     e = await jouer(r.cent.actions);
@@ -66,18 +72,49 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
     await categorie('any');
     e = await jouer(r.any.actions);
     verifie(e.statut === 2 && e.tours === r.any.tours, `any% : ${e.tours} tours`);
+    if (r.any.alertes > 0) verifie(e.alertes === r.any.alertes, `être repéré n'arrête pas la partie (${e.alertes} alerte(s) pendant ce any%)`);
     verifie(e.debloque === Math.max(r.id + 1, e.debloque), `casse ${r.id + 1 <= res.length ? r.id + 1 : '—'} débloqué`);
     if (captures && r.id === 1) { await page.waitForTimeout(900); await page.screenshot({ path: path.join(captures, 'victoire.png') }); }
     if (r.id < res.length) await page.keyboard.press('Enter');
   }
 
   console.log('Sauvegarde');
-  const sauve = await page.evaluate(() => JSON.parse(window.localStorage.getItem('le-casse.v1')));
+  let sauve = await page.evaluate(() => JSON.parse(window.localStorage.getItem('le-casse.v2')));
   for (const r of res) {
     const n = sauve.niveaux[r.id];
     verifie(n && n.any.best === r.any.tours && n.cent.best === r.cent.tours, `casse ${r.id} : records any% ${n && n.any.best} / 100 % ${n && n.cent.best} enregistrés`);
   }
-  // un échec : on se fait repérer exprès, puis R
+  // contrats : d'abord au clavier depuis le menu, puis un par un
+  console.log('Contrats');
+  await page.keyboard.press('Escape');
+  for (let k = 0; k < 8; k++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.LeCasse.etat().mode === 'jeu', null, { timeout: 60000 });
+  e = await etat();
+  verifie(e.niveau === 'c1', 'le menu ouvre le contrat n° 1');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.LeCasse.etat().mode === 'jeu', null, { timeout: 60000 });
+  e = await etat();
+  verifie(e.niveau === 'c2', '→ dans le menu passe au contrat n° 2');
+  for (const c of tout.contrats) {
+    await page.evaluate((n) => window.LeCasse.contrat(n), c.n);
+    await page.waitForFunction((id) => { const x = window.LeCasse.etat(); return x.mode === 'jeu' && x.niveau === id; }, 'c' + c.n, { timeout: 60000 });
+    e = await etat();
+    verifie(JSON.stringify(e.plan) === JSON.stringify(c.map), `contrat n° ${c.n} : même plan dans le navigateur que dans le solveur`);
+    if (captures && c.n <= 2) { await page.waitForTimeout(600); await page.screenshot({ path: path.join(captures, `contrat${c.n}.png`) }); }
+    await categorie('cent');
+    e = await jouer(c.cent.actions);
+    verifie(e.statut === 2 && e.tours === c.cent.tours, `contrat n° ${c.n} — 100 % : ${e.tours} tours`);
+    await categorie('any');
+    e = await jouer(c.any.actions);
+    verifie(e.statut === 2 && e.tours === c.any.tours, `contrat n° ${c.n} — any% : ${e.tours} tours`);
+  }
+  sauve = await page.evaluate(() => JSON.parse(window.localStorage.getItem('le-casse.v2')));
+  verifie(tout.contrats.every((c) => sauve.niveaux['c' + c.n] && sauve.niveaux['c' + c.n].any.best === c.any.tours), 'records des contrats enregistrés à part');
+  verifie(res.every((r) => sauve.niveaux[r.id].any.best === r.any.tours), 'les contrats ne touchent pas aux records des six casses');
+  // un échec : on se fait attraper exprès, puis R
   await page.evaluate(() => window.LeCasse.ouvrir(1));
   // plus courte suite d'actions qui mène à se faire repérer (cherchée avec le moteur de règles)
   const E = await import('../src/engine.js');
@@ -102,8 +139,8 @@ const FLECHE = { N: 'ArrowUp', E: 'ArrowRight', S: 'ArrowDown', W: 'ArrowLeft' }
     }
   }
   const pris = perdant ? await jouer(perdant) : null;
-  verifie(!!pris && pris.statut === 1 && pris.mode === 'pris', `se faire repérer termine l'essai (${perdant})`);
-  if (captures) { await page.waitForTimeout(700); await page.screenshot({ path: path.join(captures, 'repere.png') }); }
+  verifie(!!pris && pris.statut === 1 && pris.mode === 'pris', `se faire attraper termine l'essai (${perdant})`);
+  if (captures) { await page.waitForTimeout(700); await page.screenshot({ path: path.join(captures, 'attrape.png') }); }
   await page.keyboard.press('KeyR');
   e = await etat();
   verifie(e.statut === 0 && e.tours === 0, 'R recommence le niveau');

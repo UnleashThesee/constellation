@@ -65,6 +65,7 @@ export class Sons {
   }
   victoire() { [392, 494, 587, 784, 988].forEach((f, i) => this.note(f, i * 0.09, 0.5)); this.note(1175, 0.5, 0.9, 'sine', 0.12); }
   repere() { this.jouer('alerte', 0.7); this.note(196, 0, 0.7, 'sawtooth', 0.1); this.note(207.6, 0.02, 0.8, 'sawtooth', 0.1); this.note(98, 0.05, 1.0, 'square', 0.07); }
+  alarme() { this.jouer('alerte', 0.5); this.note(740, 0, 0.1, 'square', 0.06); this.note(988, 0.08, 0.22, 'square', 0.06); }
   doute() { this.note(660, 0, 0.12, 'sine', 0.1); this.note(880, 0.09, 0.18, 'sine', 0.1); }
   eveil() { this.note(880, 0, 0.1, 'square', 0.05); this.note(1320, 0.07, 0.16, 'square', 0.05); }
   menu() { this.note(520, 0, 0.08, 'sine', 0.07); }

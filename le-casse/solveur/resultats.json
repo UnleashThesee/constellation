@@ -1,242 +1,1241 @@
-[
- {
-  "id": 1,
-  "nom": "Le mont-de-piété",
-  "taille": "15×8",
-  "routes": [
-   {
-    "nom": "Chrono — par la boutique, dans le dos du veilleur",
-    "tours": 22,
-    "actions": "NEEENEE.WWNNNNSSSWWWSS",
+{
+ "casses": [
+  {
+   "id": 1,
+   "nom": "Le mont-de-piété",
+   "taille": "16×9",
+   "routes": [
+    {
+     "cle": "culot",
+     "nom": "Culot — se faire voir et prendre les gardes de vitesse",
+     "tours": 27,
+     "actions": "NNNNNSSENEENEEENWSSWWWWWSSS",
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "7,8",
+     "outils": [],
+     "etats": 813,
+     "ms": 7,
+     "valide": true
+    },
+    {
+     "cle": "fantome",
+     "nom": "Fantôme — sans jamais être repéré",
+     "tours": 39,
+     "actions": "NNNWWNNNSSSWWnEEwEEEEEEN.NENWWWSWWWSSSS",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "7,8",
+     "outils": [
+      "close"
+     ],
+     "etats": 4158,
+     "ms": 29,
+     "valide": true
+    },
+    {
+     "cle": "pur",
+     "nom": "Mains nues — fantôme, sans aucun outil (ombres, portes et patience)",
+     "tours": 39,
+     "actions": "NNNWWNNNSSSWWnEEwEEEEEEN.NENWWWSWWWSSSS",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "7,8",
+     "outils": [
+      "close"
+     ],
+     "etats": 4158,
+     "ms": 25,
+     "valide": true
+    },
+    {
+     "cle": "sortie",
+     "nom": "Autre issue — ressortir ailleurs",
+     "tours": 34,
+     "actions": "NNNNNSSENEENEEENWSSWWWWWWWWWNNWWWW",
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "0,3",
+     "outils": [],
+     "etats": 1968,
+     "ms": 7,
+     "valide": true
+    }
+   ],
+   "any": {
+    "tours": 27,
+    "actions": "NNNNNSSENEENEEENWSSWWWWWSSS",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "7,8",
+    "outils": [],
+    "etats": 813,
+    "ms": 21,
     "valide": true
    },
-   {
-    "nom": "Ombre — par la réserve",
-    "tours": 26,
-    "actions": "NNWWNNNNEEEEEEWWWWWSSSSEES",
-    "valide": true
-   },
-   {
-    "nom": "Porte — par le couloir, en aveuglant la sentinelle",
-    "tours": 39,
-    "actions": "NEEENEEEEENNNeWWWWWWEEEEESSSS.WWWWWWWWS",
-    "valide": true
-   }
-  ],
-  "any": {
-   "tours": 22,
-   "actions": "NEEENEE.WWNNNNSSSWWWSS",
-   "etats": 187,
-   "ms": 7,
-   "valide": true
-  },
-  "cent": {
-   "tours": 34,
-   "actions": "NEEENEEEEENNNeWWWWWWWWWWWWSSSSSEES",
-   "etats": 1021,
-   "ms": 11,
-   "valide": true
-  }
- },
- {
-  "id": 2,
-  "nom": "Le manoir Vaubert",
-  "taille": "16×8",
-  "routes": [
-   {
-    "nom": "Discrétion — au rythme de la sentinelle",
-    "tours": 21,
-    "actions": "NNNN..NNNWSS....ESSSS",
-    "valide": true
-   },
-   {
-    "nom": "Obscurité — éteindre la lampe du salon",
-    "tours": 35,
-    "actions": "NNNN..NNWN......EEEEESW...WWWSSSSSS",
-    "valide": true
-   },
-   {
-    "nom": "Diversion — éteindre la lampe de la chambre",
-    "tours": 31,
-    "actions": "NNNN..NNNWSWWWSWWWWEEESSSSEEEES",
-    "valide": true
-   }
-  ],
-  "any": {
-   "tours": 21,
-   "actions": "NNNN..NNNWSwS...ESSSS",
-   "etats": 394,
-   "ms": 6,
-   "valide": true
-  },
-  "cent": {
-   "tours": 55,
-   "actions": "NNNWWWWNNNNWNWW.WWEEEESEEEEwN.......EEEEESW...WSWWSSSSS",
-   "etats": 21226,
-   "ms": 150,
-   "valide": true
-  }
- },
- {
-  "id": 3,
-  "nom": "La bibliothèque des Archives",
-  "taille": "15×9",
-  "routes": [
-   {
-    "nom": "Discrétion — par les rayonnages",
-    "tours": 30,
-    "actions": "NENNENNWNWWWWWEe..EEESESSWSSWS",
-    "valide": true
-   },
-   {
-    "nom": "Diversion — le caillou",
-    "tours": 26,
-    "actions": "NWWWWWNNE>ENNNSSWWSSEEEEES",
-    "valide": true
-   },
-   {
-    "nom": "Diversion — la lampe du couloir",
-    "tours": 41,
-    "actions": "NEEEEEEENN.NNSWWWWWWNNWWWWNNNSSWWSSEEEEES",
-    "valide": true
-   }
-  ],
-  "any": {
-   "tours": 26,
-   "actions": "NWWWWWNNE>ENNNSSWWSSEEEEES",
-   "etats": 851,
-   "ms": 6,
-   "valide": true
-  },
-  "cent": {
-   "tours": 62,
-   "actions": "NWWWWEEEEENNENN..NWWENEESS.NNEESESWNvNWWWWWNSWWWWE.EESESSWSSWS",
-   "etats": 69267,
-   "ms": 431,
-   "valide": true
-  }
- },
- {
-  "id": 4,
-  "nom": "La galerie Montclar",
-  "taille": "17×8",
-  "routes": [
-   {
-    "nom": "Discrétion — le tour complet, dans le flux de la ronde",
-    "tours": 40,
-    "actions": "NWWWWWWWNNNNEEEEEEENSEEEEEEESSSSWWWWWWWS",
-    "valide": true
-   },
-   {
-    "nom": "Diversion — le caillou pour vider le poste de garde",
-    "tours": 35,
-    "actions": "NWWWWWWWNNNNEEEEEEESEE<.WNWNSSSnSSS",
-    "valide": true
-   },
-   {
-    "nom": "Force — la fiole sur la sentinelle, retour par le raccourci",
+   "cent": {
     "tours": 28,
-    "actions": "NWWWWWWWNNNNEEEEEEENSSSSSSSS",
-    "valide": true
-   }
-  ],
-  "any": {
-   "tours": 28,
-   "actions": "NWWWWWWWNNNNEEEEEEENSSSSSSSS",
-   "etats": 6108,
-   "ms": 37,
-   "valide": true
-  },
-  "cent": {
-   "tours": 49,
-   "actions": "NWWWWWWWNNNNEEEEEEENS<SSSSEEEWWWSSEEEEEEEWWWWWWWS",
-   "etats": 7860,
-   "ms": 39,
-   "valide": true
-  }
- },
- {
-  "id": 5,
-  "nom": "Le comptoir des changeurs",
-  "taille": "17×11",
-  "routes": [
-   {
-    "nom": "Discrétion — la clé du bureau, au rythme du commis",
-    "tours": 42,
-    "actions": "NWWWWWWWSENWSSSSNN.NEEEEEENNNNNEEEWWSSSSES",
+    "actions": "NWNNNNNEEENEES.EEWWSSWWWSSSS",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "7,8",
+    "outils": [],
+    "etats": 441,
+    "ms": 5,
     "valide": true
    },
-   {
-    "nom": "Force — endormir le veilleur pour sa clé",
+   "routesDistinctes": 3
+  },
+  {
+   "id": 2,
+   "nom": "Le manoir Vaubert",
+   "taille": "15×11",
+   "routes": [
+    {
+     "cle": "culot",
+     "nom": "Culot — se faire voir et prendre les gardes de vitesse",
+     "tours": 36,
+     "actions": "NENNNEEENNNsNNNE....WSWWSSWWSSSSSSES",
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "2,10",
+     "outils": [
+      "close"
+     ],
+     "etats": 4658,
+     "ms": 19,
+     "valide": true
+    },
+    {
+     "cle": "fantome",
+     "nom": "Fantôme — sans jamais être repéré",
+     "tours": 47,
+     "actions": "NENNNEWWNNNNENNNSESS.NNeWNNSEEENE.SSWSSSWWWSSSS",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "2,10",
+     "outils": [
+      "lamp",
+      "close"
+     ],
+     "etats": 30361,
+     "ms": 224,
+     "valide": true
+    },
+    {
+     "cle": "pur",
+     "nom": "Mains nues — fantôme, sans aucun outil (ombres, portes et patience)",
+     "tours": 57,
+     "actions": "NENNNEEEEEEEnWWWWWWWWNNNEWSSEEEENNsSNNNE....WSSSSSWWWSSSS",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "2,10",
+     "outils": [
+      "close"
+     ],
+     "etats": 62925,
+     "ms": 478,
+     "valide": true
+    },
+    {
+     "cle": "sortie",
+     "nom": "Autre issue — ressortir ailleurs",
+     "tours": 47,
+     "actions": "NENNNEWWNNNNENNN.NNWS.SEENEEwNSSSSSEEEENNNEENNN",
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "11,0",
+     "outils": [
+      "lamp",
+      "close"
+     ],
+     "etats": 20393,
+     "ms": 132,
+     "valide": true
+    },
+    {
+     "cle": "vedette-lamp",
+     "nom": "Lampiste — en jouant avec une lampe",
+     "tours": 42,
+     "actions": "NENNNEWWNNNNENNN.NNWS.SEENEEwNSSSSSWWWSSSS",
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "2,10",
+     "outils": [
+      "lamp",
+      "close"
+     ],
+     "etats": 22128,
+     "ms": 139,
+     "valide": true
+    }
+   ],
+   "any": {
+    "tours": 36,
+    "actions": "NENNNEEENNNsNNNE....WSWWSSWWSSSSSSES",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "2,10",
+    "outils": [
+     "close"
+    ],
+    "etats": 4658,
+    "ms": 53,
+    "valide": true
+   },
+   "cent": {
+    "tours": 47,
+    "actions": "NNNNEEWWNNNENNNN.NNWS.SEENEEwNSSSSSEEEENNNEENNN",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "11,0",
+    "outils": [
+     "lamp",
+     "close"
+    ],
+    "etats": 13244,
+    "ms": 67,
+    "valide": true
+   },
+   "routesDistinctes": 5
+  },
+  {
+   "id": 3,
+   "nom": "La bibliothèque des Archives",
+   "taille": "16×10",
+   "routes": [
+    {
+     "cle": "culot",
+     "nom": "Culot — se faire voir et prendre les gardes de vitesse",
+     "tours": 34,
+     "actions": "NWN..NNNENNNsEEEE^NS>WWeWSSWSSSSES",
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "8,9",
+     "outils": [
+      "close",
+      "throw"
+     ],
+     "etats": 18665,
+     "ms": 109,
+     "valide": true
+    },
+    {
+     "cle": "fantome",
+     "nom": "Fantôme — sans jamais être repéré",
+     "tours": 39,
+     "actions": "NWN..NNNENn^NNNWNNSEEEEENSWWWvSSWSSSSES",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "8,9",
+     "outils": [
+      "close",
+      "throw",
+      "lamp"
+     ],
+     "etats": 164898,
+     "ms": 1789,
+     "valide": true
+    },
+    {
+     "cle": "pur",
+     "nom": "Mains nues — fantôme, sans aucun outil (ombres, portes et patience)",
+     "tours": 53,
+     "actions": "NNEEWWNNNENNNEEEEW.....ENSW.....WeWNWWS.E..ESSWSSSSES",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "8,9",
+     "outils": [
+      "close"
+     ],
+     "etats": 39355,
+     "ms": 382,
+     "valide": true
+    },
+    {
+     "cle": "sortie",
+     "nom": "Autre issue — ressortir ailleurs",
+     "tours": 43,
+     "actions": "NWN..NNNE<NNNWNNSEsEEE.ENSWWWSSWWW<WWWNNWNW",
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "0,1",
+     "outils": [
+      "throw",
+      "lamp",
+      "close"
+     ],
+     "etats": 342291,
+     "ms": 3371,
+     "valide": true
+    },
+    {
+     "cle": "vedette-throw",
+     "nom": "Diversion — un caillou bien lancé",
+     "tours": 34,
+     "actions": "NWN..NNNENNNsEEEE^NS>WWeWSSWSSSSES",
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "8,9",
+     "outils": [
+      "close",
+      "throw"
+     ],
+     "etats": 18987,
+     "ms": 139,
+     "valide": true
+    }
+   ],
+   "any": {
+    "tours": 34,
+    "actions": "NWN..NNNENNNsEEEE^NS>WWeWSSWSSSSES",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "8,9",
+    "outils": [
+     "close",
+     "throw"
+    ],
+    "etats": 18653,
+    "ms": 112,
+    "valide": true
+   },
+   "cent": {
+    "tours": 40,
+    "actions": "NWN..NNNENNNsEEEENE<SESSSESSSWWSWNWWWWSS",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "8,9",
+    "outils": [
+     "close",
+     "throw"
+    ],
+    "etats": 20661,
+    "ms": 123,
+    "valide": true
+   },
+   "routesDistinctes": 4
+  },
+  {
+   "id": 4,
+   "nom": "La galerie Montclar",
+   "taille": "19×10",
+   "routes": [
+    {
+     "cle": "culot",
+     "nom": "Culot — se faire voir et prendre les gardes de vitesse",
+     "tours": 25,
+     "actions": "NWWWWWWWWWWWWWWNNSssssEsN",
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "1,0",
+     "outils": [
+      "ko",
+      "pull"
+     ],
+     "etats": 444,
+     "ms": 1,
+     "valide": true
+    },
+    {
+     "cle": "fantome",
+     "nom": "Fantôme — sans jamais être repéré",
+     "tours": 31,
+     "actions": "NWWWeWWWWWWWW..WWNNN....WNNNENN",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "1,0",
+     "outils": [
+      "close"
+     ],
+     "etats": 2354,
+     "ms": 14,
+     "valide": true
+    },
+    {
+     "cle": "pur",
+     "nom": "Mains nues — fantôme, sans aucun outil (ombres, portes et patience)",
+     "tours": 31,
+     "actions": "NWWWeWWWWWWWW..WWNNN....WNNNENN",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "1,0",
+     "outils": [
+      "close"
+     ],
+     "etats": 2122,
+     "ms": 10,
+     "valide": true
+    },
+    {
+     "cle": "sortie",
+     "nom": "Autre issue — ressortir ailleurs",
+     "tours": 33,
+     "actions": "NWWWWWWWWWWWWWWNNSENNNNSEEEENNENN",
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "6,0",
+     "outils": [
+      "ko"
+     ],
+     "etats": 1053,
+     "ms": 6,
+     "valide": true
+    },
+    {
+     "cle": "vedette-ko",
+     "nom": "Force — la fiole",
+     "tours": 25,
+     "actions": "NWWWWWWWWWWWWWWNNSssssEsN",
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "1,0",
+     "outils": [
+      "ko",
+      "pull"
+     ],
+     "etats": 444,
+     "ms": 4,
+     "valide": true
+    }
+   ],
+   "any": {
+    "tours": 25,
+    "actions": "NWWWWWWWWWWWWWWNNSssssEsN",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "1,0",
+    "outils": [
+     "ko",
+     "pull"
+    ],
+    "etats": 444,
+    "ms": 9,
+    "valide": true
+   },
+   "cent": {
+    "tours": 41,
+    "actions": "NWWWWNNNNNNNWW.SSWWNNW.WSSWWWSWSWNNSssEsN",
+    "prouve": true,
+    "alertes": 4,
+    "sortie": "1,0",
+    "outils": [
+     "ko",
+     "pull"
+    ],
+    "etats": 3369,
+    "ms": 48,
+    "valide": true
+   },
+   "routesDistinctes": 3
+  },
+  {
+   "id": 5,
+   "nom": "Le comptoir des changeurs",
+   "taille": "18×11",
+   "routes": [
+    {
+     "cle": "culot",
+     "nom": "Culot — se faire voir et prendre les gardes de vitesse",
+     "tours": 34,
+     "actions": "NNEEEESNNNWNN.NNNE<WSSnSSESSWWWWSS",
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "12,10",
+     "outils": [
+      "unlock",
+      "throw",
+      "close"
+     ],
+     "etats": 28224,
+     "ms": 276,
+     "valide": true
+    },
+    {
+     "cle": "fantome",
+     "nom": "Fantôme — sans jamais être repéré",
+     "tours": 41,
+     "actions": "NNEESEENNNWNN.N^N....NENW.S.vWWWWE.WWWWNN",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "8,0",
+     "outils": [
+      "unlock",
+      "throw"
+     ],
+     "etats": 146876,
+     "ms": 1974,
+     "valide": true
+    },
+    {
+     "cle": "pur",
+     "nom": "Mains nues — fantôme, sans aucun outil (ombres, portes et patience)",
+     "tours": -1,
+     "actions": null,
+     "prouve": false,
+     "etats": 3700011,
+     "ms": 49290
+    },
+    {
+     "cle": "sortie",
+     "nom": "Autre issue — ressortir ailleurs",
+     "tours": 38,
+     "actions": "NNEESEENNNWNN.N^N....NENWNS.^WWWWWWWNN",
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "8,0",
+     "outils": [
+      "unlock",
+      "throw",
+      "lamp"
+     ],
+     "etats": 97135,
+     "ms": 1168,
+     "valide": true
+    },
+    {
+     "cle": "vedette-unlock",
+     "nom": "Serrurier — par la porte verrouillée",
+     "tours": 34,
+     "actions": "NNEEEESNNNWNN.NNNE<WSSnSSESSWWWWSS",
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "12,10",
+     "outils": [
+      "unlock",
+      "throw",
+      "close"
+     ],
+     "etats": 28224,
+     "ms": 312,
+     "valide": true
+    }
+   ],
+   "any": {
+    "tours": 34,
+    "actions": "NNEEEESNNNWNN.NNNE<WSSnSSESSWWWWSS",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "12,10",
+    "outils": [
+     "unlock",
+     "throw",
+     "close"
+    ],
+    "etats": 28224,
+    "ms": 343,
+    "valide": true
+   },
+   "cent": {
+    "tours": 40,
+    "actions": "NNEESEENNNWNN.N^N....NENWNS.^WWWWWWWWNEN",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "8,0",
+    "outils": [
+     "unlock",
+     "throw",
+     "lamp"
+    ],
+    "etats": 47781,
+    "ms": 505,
+    "valide": true
+   },
+   "routesDistinctes": 3
+  },
+  {
+   "id": 6,
+   "nom": "Le donjon",
+   "taille": "18×11",
+   "routes": [
+    {
+     "cle": "culot",
+     "nom": "Culot — se faire voir et prendre les gardes de vitesse",
+     "tours": 26,
+     "actions": "NEWWN.NNNWWNWNW<WWNNNWSWWW",
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "0,2",
+     "outils": [
+      "push",
+      "throw"
+     ],
+     "etats": 5920,
+     "ms": 47,
+     "valide": true
+    },
+    {
+     "cle": "fantome",
+     "nom": "Fantôme — sans jamais être repéré",
+     "tours": 28,
+     "actions": "NWWN..NNNWWWNWNeeW^ENNNWWWSW",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "0,2",
+     "outils": [
+      "push",
+      "pull",
+      "throw"
+     ],
+     "etats": 30304,
+     "ms": 334,
+     "valide": true
+    },
+    {
+     "cle": "pur",
+     "nom": "Mains nues — fantôme, sans aucun outil (ombres, portes et patience)",
+     "tours": 38,
+     "actions": "NEEENNNNNNWWSNWWWWWWWWNNNS......SWWWNW",
+     "prouve": true,
+     "alertes": 0,
+     "sortie": "0,2",
+     "outils": [],
+     "etats": 36915,
+     "ms": 409,
+     "valide": true
+    },
+    {
+     "cle": "sortie",
+     "nom": "Autre issue — ressortir ailleurs",
+     "tours": 33,
+     "actions": "NEWWN.NNNNWWNWWWWN<NNSSSWWWSSSSSW",
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "0,9",
+     "outils": [
+      "throw"
+     ],
+     "etats": 5254,
+     "ms": 52,
+     "valide": true
+    },
+    {
+     "cle": "vedette-push",
+     "nom": "Déménageur — en déplaçant une caisse (poussée)",
+     "tours": 26,
+     "actions": "NEWWN.NNNWWNWNW<WWNNNWSWWW",
+     "prouve": true,
+     "alertes": 2,
+     "sortie": "0,2",
+     "outils": [
+      "push",
+      "throw"
+     ],
+     "etats": 5958,
+     "ms": 49,
+     "valide": true
+    },
+    {
+     "cle": "vedette-pull",
+     "nom": "Déménageur — en déplaçant une caisse (tirée)",
+     "tours": 26,
+     "actions": "NEWWN.NNNWWWNWN<eWNNNWSWWW",
+     "prouve": true,
+     "alertes": 1,
+     "sortie": "0,2",
+     "outils": [
+      "push",
+      "throw",
+      "pull"
+     ],
+     "etats": 6999,
+     "ms": 67,
+     "valide": true
+    }
+   ],
+   "any": {
+    "tours": 26,
+    "actions": "NEWWN.NNNWWNWNW<WWNNNWSWWW",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "0,2",
+    "outils": [
+     "push",
+     "throw"
+    ],
+    "etats": 5920,
+    "ms": 96,
+    "valide": true
+   },
+   "cent": {
     "tours": 43,
-    "actions": "NEEEEEEESSSWWEENNNNNWNWWWNWWWWWEEEESSSWWWSS",
+    "actions": "NWWNN^.NNEENNWNsNEEEEEWWWWNWWWWWSWWWNSWWWSW",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "0,2",
+    "outils": [
+     "throw",
+     "pull",
+     "unlock",
+     "ko"
+    ],
+    "etats": 39838,
+    "ms": 467,
     "valide": true
    },
-   {
-    "nom": "Obscurité — la porte de service, lampe éteinte",
-    "tours": 40,
-    "actions": "NEEEEEEESNNNNSSWWWWNNNWWWWWEEEES.SSWWWSS",
+   "routesDistinctes": 5
+  }
+ ],
+ "contrats": [
+  {
+   "n": 1,
+   "nom": "Le bureau des douanes",
+   "lieu": "Impasse du Puits",
+   "gabarit": 1,
+   "graine": 1000,
+   "taille": "19×10",
+   "map": [
+    "###############X###",
+    "#.....#.....#.....#",
+    "#.....#..l..#.2...#",
+    "#.....#*....#.....#",
+    "#...../...1.#.....#",
+    "#/######+######+###",
+    "#...........#.....#",
+    "#........l$./..l..#",
+    "#...........#.....#",
+    "#S#################"
+   ],
+   "any": {
+    "tours": 28,
+    "actions": "NNNNNEEEEE....ENSWWWWWWSSSSS",
+    "prouve": true,
+    "alertes": 0,
+    "sortie": "1,9",
+    "outils": [],
+    "etats": 430,
+    "ms": 2,
+    "valide": true
+   },
+   "cent": {
+    "tours": 45,
+    "actions": "NNNNNEEEEE....ENS.WWe...EEEESSnEESSWWWWWWWWWS",
+    "prouve": true,
+    "alertes": 3,
+    "sortie": "1,9",
+    "outils": [
+     "close"
+    ],
+    "etats": 11167,
+    "ms": 70,
     "valide": true
    }
-  ],
-  "any": {
-   "tours": 38,
-   "actions": "NEEEEEEESSSWWEENNWWW<WWWWWWNNNNNSSSSES",
-   "etats": 24554,
-   "ms": 179,
-   "valide": true
   },
-  "cent": {
-   "tours": 62,
-   "actions": "NEEEEEEESSSWWEENNNNNNSSS<WWWWWNNNNWWWWWWWWWWWEEEEEEEEESSSWWWSS",
-   "etats": 591756,
-   "ms": 5335,
-   "valide": true
-  }
- },
- {
-  "id": 6,
-  "nom": "Le donjon",
-  "taille": "19×9",
-  "routes": [
-   {
-    "nom": "Discrétion — la clé de la salle des gardes",
-    "tours": 40,
-    "actions": "NWWWNNNENNN.ENEESEEEEENWWWWWWWSSWSSSEEES",
+  {
+   "n": 2,
+   "nom": "Le presbytère",
+   "lieu": "Faubourg Saint-Loup",
+   "gabarit": 2,
+   "graine": 2000,
+   "taille": "16×9",
+   "map": [
+    "#####X##t#######",
+    "#..l......#..$.#",
+    "#..*.1#...+.l..#",
+    "#.....#...#....#",
+    "#####+########+#",
+    "#...../.2.#....#",
+    "#..l..#...+....#",
+    "#.....#!$.#....#",
+    "##############S#"
+   ],
+   "any": {
+    "tours": 29,
+    "actions": "NNNNNNWNNWWSWWWeWNNWWWWWSENEN",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "5,0",
+    "outils": [
+     "close",
+     "lamp"
+    ],
+    "etats": 1639,
+    "ms": 9,
     "valide": true
    },
-   {
-    "nom": "Caisse — avancer à couvert dans le couloir",
+   "cent": {
+    "tours": 46,
+    "actions": "NWWWNWW.WWSNWSEEEEEEENNNNWNNWWSWWWWWNWWWWSENEN",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "5,0",
+    "outils": [
+     "lamp"
+    ],
+    "etats": 9377,
+    "ms": 58,
+    "valide": true
+   }
+  },
+  {
+   "n": 3,
+   "nom": "L'étude du notaire",
+   "lieu": "Quai des Brumes",
+   "gabarit": 3,
+   "graine": 3002,
+   "taille": "18×10",
+   "map": [
+    "##t###############",
+    "#...1#.....+.....#",
+    "#*.../.....#...$.#",
+    "####.#.....#/#t###",
+    "X....#..2.....3..#",
+    "#...!#.....#.....#",
+    "######.###########",
+    "#..../.....#.....#",
+    "#.o..#..$.o+.....#",
+    "##S###############"
+   ],
+   "any": {
+    "tours": 34,
+    "actions": "NEEN.EENNNNN.E<.WW.WWW.>WEEESSWWWW",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "0,4",
+    "outils": [
+     "throw"
+    ],
+    "etats": 51392,
+    "ms": 369,
+    "valide": true
+   },
+   "cent": {
+    "tours": 55,
+    "actions": "NEEN.EESEEWWNNNEEEENEENNEEEWWWsNWWWWS<WWWWWWWE>EESSWWWW",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "0,4",
+    "outils": [
+     "close",
+     "throw"
+    ],
+    "etats": 93029,
+    "ms": 628,
+    "valide": true
+   }
+  },
+  {
+   "n": 4,
+   "nom": "L'observatoire",
+   "lieu": "Place aux Herbes",
+   "gabarit": 4,
+   "graine": 4000,
+   "taille": "20×10",
+   "map": [
+    "#Xt########t#####X##",
+    "#...#....#...1#.po.#",
+    "#.B.#.23.#*...#....#",
+    "#..$#....+....#....#",
+    "#...+....#....#....#",
+    "######t#+###.###/###",
+    "#...#o...#....#....#",
+    "#...#..$.#....+....#",
+    "#...+....+....#!...#",
+    "#S##################"
+   ],
+   "any": {
+    "tours": 41,
+    "actions": "NEEEEENNEES>WN.EESNNNNEENSWWWWWSWWWWWNNNN",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "1,0",
+    "outils": [
+     "throw"
+    ],
+    "etats": 2202,
+    "ms": 12,
+    "valide": true
+   },
+   "cent": {
+    "tours": 41,
+    "actions": "NEEEEENNESE>WN.EESNNNNEENSWWWWWSWWWNWWNNN",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "1,0",
+    "outils": [
+     "throw"
+    ],
+    "etats": 1377,
+    "ms": 4,
+    "valide": true
+   }
+  },
+  {
+   "n": 5,
+   "nom": "Le cabinet du collectionneur",
+   "lieu": "Ruelle de l'Écu",
+   "gabarit": 5,
+   "graine": 5000,
+   "taille": "18×11",
+   "map": [
+    "##################",
+    "#..3/.$.#....#..!#",
+    "X...#...+....+...#",
+    "#...#######.####L#",
+    "#o..#kk.+....#..2#",
+    "#!..+.p.#....+...#",
+    "###+###.##t###+###",
+    "#!......#....#...#",
+    "#$.o....L.MB.#...#",
+    "X......!#..1.#...#",
+    "################S#"
+   ],
+   "any": {
+    "tours": 44,
+    "actions": "NWWNNNNNWW.E...WWWWNWWWESSSSSE.EEEWWWWWWWWSW",
+    "prouve": true,
+    "alertes": 0,
+    "sortie": "0,9",
+    "outils": [
+     "lamp",
+     "unlock"
+    ],
+    "etats": 2985,
+    "ms": 14,
+    "valide": true
+   },
+   "cent": {
+    "tours": 63,
+    "actions": "NWWNNNNNWW.E...WWNWWWWWESSSSSE.EEEWWWWWWWWEENNNNNNNNE<EEWWWWSWW",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "0,2",
+    "outils": [
+     "lamp",
+     "unlock",
+     "throw"
+    ],
+    "etats": 53754,
+    "ms": 243,
+    "valide": true
+   }
+  },
+  {
+   "n": 6,
+   "nom": "Le pavillon de chasse",
+   "lieu": "Montée des Carmes",
+   "gabarit": 6,
+   "graine": 6001,
+   "taille": "19×10",
+   "map": [
+    "###########X###t###",
+    "#..3...o.#pl...1.*#",
+    "#...$#$..#........X",
+    "#+#####t##...#....#",
+    "#l$.o#.....l4#.l..#",
+    "#..2.+.......#....#",
+    "##+####t+###+#....#",
+    "#........+...+.l..#",
+    "#........#..!#....#",
+    "##S################"
+   ],
+   "any": {
+    "tours": 35,
+    "actions": "NEEEENW...W.EEEEEEEEEEEEEE.NNNNNNSE",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "18,2",
+    "outils": [],
+    "etats": 1958,
+    "ms": 13,
+    "valide": true
+   },
+   "cent": {
+    "tours": 80,
+    "actions": "NN..NNNN.EEvW.ESENW.WWNNN>sEENEEES.EN<.WWWS<WWNSWSSSEE.ESEEwNvEEEENNN>EEEEEEEESE",
+    "prouve": false,
+    "alertes": 3,
+    "sortie": "18,2",
+    "outils": [
+     "throw",
+     "close",
+     "ko"
+    ],
+    "etats": 1583196,
+    "ms": 18959,
+    "valide": true
+   }
+  },
+  {
+   "n": 7,
+   "nom": "La maison du joaillier",
+   "lieu": "Passage des Lanternes",
+   "gabarit": 1,
+   "graine": 7000,
+   "taille": "18×10",
+   "map": [
+    "##################",
+    "#.....#..2..#1...#",
+    "#..l../.....+.l*.X",
+    "#.....#.....#....#",
+    "#####+#/#####+####",
+    "#.....#.....#....#",
+    "#.....+..l..#..$.#",
+    "#.....#.....+....#",
+    "#.....#.....#....#",
+    "###S##############"
+   ],
+   "any": {
+    "tours": 34,
+    "actions": "NEENNNNNNNEEwSSSEESSEEEENN.NNEENEE",
+    "prouve": true,
+    "alertes": 0,
+    "sortie": "17,2",
+    "outils": [
+     "close"
+    ],
+    "etats": 9953,
+    "ms": 63,
+    "valide": true
+   },
+   "cent": {
+    "tours": 34,
+    "actions": "NEENNNNSEEENnSSEEEEEEEENWWNNNEENEE",
+    "prouve": true,
+    "alertes": 0,
+    "sortie": "17,2",
+    "outils": [
+     "close"
+    ],
+    "etats": 2010,
+    "ms": 6,
+    "valide": true
+   }
+  },
+  {
+   "n": 8,
+   "nom": "L'atelier de l'horloger",
+   "lieu": "Cours des Tanneurs",
+   "gabarit": 2,
+   "graine": 8000,
+   "taille": "17×9",
+   "map": [
+    "#####X########t##",
+    "#!..$......!#..*#",
+    "#...........#...#",
+    "#.............1.#",
+    "#.....#.....###+#",
+    "#.....#.........#",
+    "#.2l............#",
+    "#$....#.........#",
+    "########S########"
+   ],
+   "any": {
+    "tours": 37,
+    "actions": "NNNNNWWENESSEEENEENNEEWNWSSWWSSWWWSSS",
+    "prouve": true,
+    "alertes": 3,
+    "sortie": "8,8",
+    "outils": [
+     "lamp"
+    ],
+    "etats": 2937,
+    "ms": 13,
+    "valide": true
+   },
+   "cent": {
+    "tours": 48,
+    "actions": "NNWWWWWWWSENNNNNNEEESEESEEEEEEEENNWWSSWWSSWWWSSS",
+    "prouve": true,
+    "alertes": 2,
+    "sortie": "8,8",
+    "outils": [],
+    "etats": 754,
+    "ms": 2,
+    "valide": true
+   }
+  },
+  {
+   "n": 9,
+   "nom": "Le cercle des négociants",
+   "lieu": "Rue de la Monnaie",
+   "gabarit": 3,
+   "graine": 9000,
+   "taille": "16×11",
+   "map": [
+    "#X##############",
+    "#l*....3./.....#",
+    "#1.......#.....#",
+    "###.#+t#####/###",
+    "#!oo#....#...2.#",
+    "#$..+..../.$...#",
+    "#####+######+###",
+    "#........#.....#",
+    "#.B....B.#.....#",
+    "#........+.....#",
+    "##########S#####"
+   ],
+   "any": {
+    "tours": 29,
+    "actions": "NNNEENNNWWWWWWWWWWNEN.N^<WNWN",
+    "prouve": true,
+    "alertes": 0,
+    "sortie": "1,0",
+    "outils": [
+     "throw"
+    ],
+    "etats": 15101,
+    "ms": 96,
+    "valide": true
+   },
+   "cent": {
     "tours": 30,
-    "actions": "NWWWNNNEEEEEEEENNNNSSWWWWSSWSS",
-    "valide": true
-   },
-   {
-    "nom": "Diversion — les cailloux pour faire quitter son poste à la sentinelle",
-    "tours": 52,
-    "actions": "NENNN....SSWWWSWEEEEEEEE>NNWWWWNNEEEENNNNSSWWWWSSWSS",
-    "valide": true
-   },
-   {
-    "nom": "Force — la fiole sur la sentinelle du couloir",
-    "tours": 60,
-    "actions": "NENNN....SSWWWSWEEEENEEEEEEEEEEEEN.NNWWWWWWWWNNNNSSWWWWSSWSS",
+    "actions": "NEENNNNNWWWWWWWWWWWENENN^W>NWN",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "1,0",
+    "outils": [
+     "throw"
+    ],
+    "etats": 1317,
+    "ms": 4,
     "valide": true
    }
-  ],
-  "any": {
-   "tours": 30,
-   "actions": "NWWWNNNEEEEEEEENNNNSSWWWWSSWSS",
-   "etats": 290,
-   "ms": 5,
-   "valide": true
   },
-  "cent": {
-   "tours": 65,
-   "actions": "NWWWNNNENNNNENSWSSnE.EEEEEENNNNSSEEEEE..ENNNWNSESSWWWWWWWWWWSSWSS",
-   "etats": 86664,
-   "ms": 619,
-   "valide": true
+  {
+   "n": 10,
+   "nom": "La villa des Glycines",
+   "lieu": "Rue du Guet",
+   "gabarit": 4,
+   "graine": 10000,
+   "taille": "17×9",
+   "map": [
+    "##tX#############",
+    "#*..#...#..!#...#",
+    "#.1.#p..#...#.l.#",
+    "#.../...#...+...#",
+    "##/##...#/#####+#",
+    "#...#.2...o...3.#",
+    "X.B...l.#o..#..$#",
+    "#...#.$.#...#...#",
+    "#########S#######"
+   ],
+   "any": {
+    "tours": 20,
+    "actions": "NNNWWNNNWWSWWWWNNEEN",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "3,0",
+    "outils": [],
+    "etats": 945,
+    "ms": 3,
+    "valide": true
+   },
+   "cent": {
+    "tours": 38,
+    "actions": "NN<EENEESEEWWNWWWWWWWSSNNNN<WWWWWNNEEN",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "3,0",
+    "outils": [
+     "throw"
+    ],
+    "etats": 21024,
+    "ms": 95,
+    "valide": true
+   }
+  },
+  {
+   "n": 11,
+   "nom": "La réserve du musée",
+   "lieu": "Impasse du Puits",
+   "gabarit": 5,
+   "graine": 11001,
+   "taille": "18×11",
+   "map": [
+    "##X########t######",
+    "#*../....#.../o2.#",
+    "#.1!#..$./...#p..#",
+    "##L###.####t+##.##",
+    "#..!#.l..#.....l.#",
+    "#...+.k..L.......#",
+    "#####....##.####/#",
+    "#...+....#...#...#",
+    "#..o#.3..#.B.#...#",
+    "X...#..k$#...+...#",
+    "###############S##"
+   ],
+   "any": {
+    "tours": 30,
+    "actions": "NWWWWeNNWNNNWWWWeWWNNNWNWWWWEN",
+    "prouve": true,
+    "alertes": 0,
+    "sortie": "2,0",
+    "outils": [
+     "close",
+     "steal",
+     "unlock"
+    ],
+    "etats": 411,
+    "ms": 2,
+    "valide": true
+   },
+   "cent": {
+    "tours": 47,
+    "actions": "NWWWWeNNWNNNENNWWSWWWSSSSWNENNNWNWNNEWWN.WWWWEN",
+    "prouve": true,
+    "alertes": 0,
+    "sortie": "2,0",
+    "outils": [
+     "close",
+     "steal",
+     "unlock"
+    ],
+    "etats": 17273,
+    "ms": 144,
+    "valide": true
+   }
+  },
+  {
+   "n": 12,
+   "nom": "L'hôtel des ventes",
+   "lieu": "Faubourg Saint-Loup",
+   "gabarit": 6,
+   "graine": 12000,
+   "taille": "20×12",
+   "map": [
+    "#t##############t###",
+    "#.$.#....#....#....X",
+    "#3..+oC../....#.C..#",
+    "#...#.ok.#....+....#",
+    "#...###+########Lt##",
+    "#...#....#2..!#....#",
+    "#4l.#.B..#....#.*.1#",
+    "#...#..../.p.$#....X",
+    "##/####.####+##....#",
+    "#.l.#....#!........#",
+    "#.$.+....#.........#",
+    "#####S##############"
+   ],
+   "any": {
+    "tours": 31,
+    "actions": "NEENNNEEEEWWEESSSEEENN.ENSSEENE",
+    "prouve": true,
+    "alertes": 1,
+    "sortie": "19,7",
+    "outils": [
+     "ko"
+    ],
+    "etats": 4263,
+    "ms": 46,
+    "valide": true
+   },
+   "cent": {
+    "tours": 67,
+    "actions": "NWEENNNNNNSS.NNNNNWWWWWNSSWnnnnESSSEEEEENNN>EEEEEEEWSSSEEEENNNvSEEE",
+    "prouve": false,
+    "alertes": 3,
+    "sortie": "19,7",
+    "outils": [
+     "push",
+     "pull",
+     "throw",
+     "ko"
+    ],
+    "etats": 882309,
+    "ms": 8920,
+    "valide": true
+   }
   }
- }
-]
+ ]
+}

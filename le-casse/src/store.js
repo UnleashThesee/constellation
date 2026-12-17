@@ -1,13 +1,13 @@
 // Sauvegarde locale : records, historique des essais, niveaux débloqués.
-const CLE = 'le-casse.v1';
-const vide = () => ({ v: 1, debloque: 1, cat: 'any', dernier: 0, muet: false, niveaux: {} });
+const CLE = 'le-casse.v2';
+const vide = () => ({ v: 2, debloque: 1, cat: 'any', dernier: 0, contrat: 1, muet: false, niveaux: {} });
 
 export class Store {
   constructor() {
     this.d = vide();
     try {
       const raw = window.localStorage.getItem(CLE);
-      if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) this.d = Object.assign(vide(), o); }
+      if (raw) { const o = JSON.parse(raw); if (o && o.v === 2) this.d = Object.assign(vide(), o); }
     } catch (e) { /* stockage indisponible : on joue sans sauvegarde */ }
   }
   save() { try { window.localStorage.setItem(CLE, JSON.stringify(this.d)); } catch (e) { /* ignoré */ } }
@@ -16,15 +16,16 @@ export class Store {
     return (n[cat] = n[cat] || { best: null, code: '', n: 0, hist: [] });
   }
   // res : 'ok' | 'pris' | 'abandon'
-  essai(id, cat, res, tours, code) {
+  // al : nombre d'alertes données pendant l'essai
+  essai(id, cat, res, tours, code, al = 0) {
     const f = this.fiche(id, cat);
     f.n++;
-    f.hist.push({ n: f.n, r: res, t: tours });
+    f.hist.push({ n: f.n, r: res, t: tours, al });
     if (f.hist.length > 60) f.hist.splice(0, f.hist.length - 60);
     let record = false;
     if (res === 'ok') {
       if (f.best === null || tours < f.best) { f.best = tours; f.code = code; record = true; }
-      if (id + 1 > this.d.debloque) this.d.debloque = id + 1;
+      if (typeof id === 'number' && id + 1 > this.d.debloque) this.d.debloque = id + 1;
     }
     this.save();
     return record;

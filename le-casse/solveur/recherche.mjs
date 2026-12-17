@@ -12,10 +12,15 @@ const INF = 1e9;
 export function actionKind(L, S, a) {
   if (a === A_WAIT) return 'wait';
   if (a >= A_THROW) return 'throw';
-  if (a >= A_ACT) return 'close';
+  if (a >= A_ACT) {
+    const q = L.nb[S.p * 4 + a - A_ACT];
+    if (q < 0) return 'none';
+    for (let o = 0; o < S.g.length; o += GS) if (S.g[o + G_P] === q) return S.g[o + G_M] !== M_KO ? 'steal' : 'pull';
+    return S.cr.includes(q) ? 'pull' : 'close';
+  }
   const q = L.nb[S.p * 4 + a];
   if (q < 0) return 'none';
-  for (let o = 0; o < S.g.length; o += GS) if (S.g[o + G_M] !== M_KO && S.g[o + G_P] === q) return S.ko > 0 ? 'ko' : 'none';
+  for (let o = 0; o < S.g.length; o += GS) if (S.g[o + G_M] !== M_KO && S.g[o + G_P] === q) return S.ko > 0 ? 'ko' : 'steal';
   const di = L.doorAt[q];
   if (di >= 0 && S.doors[di] !== 1) return S.doors[di] === 2 ? 'unlock' : 'open';
   const li = L.lampObjAt[q];
@@ -40,7 +45,7 @@ function staticDist(L, from) {
 }
 
 // Heuristique : plus court trajet à pied passant par tout le butin requis puis une sortie.
-function makeHeuristic(L, goalAll) {
+function makeHeuristic(L, goalAll, exits) {
   const need = goalAll ? L.allMask : L.mainMask;
   const idx = [];
   for (let k = 0; k < L.loot.length; k++) if ((need >> k) & 1) idx.push(k);
@@ -55,7 +60,7 @@ function makeHeuristic(L, goalAll) {
   const dists = access.map((ac) => ac.tiles.map((t) => staticDist(L, t)));
   const distTo = (j, t) => { let m = INF; for (const f of dists[j]) if (f[t] < m) m = f[t]; return m + access[j].extra; };
   const exitD = new Int32Array(L.n).fill(INF);
-  for (const e of L.exits) { const f = staticDist(L, e); for (let t = 0; t < L.n; t++) if (f[t] < exitD[t]) exitD[t] = f[t]; }
+  for (const e of L.exits) { if (exits && !exits.has(e)) continue; const f = staticDist(L, e); for (let t = 0; t < L.n; t++) if (f[t] < exitD[t]) exitD[t] = f[t]; }
   const m = idx.length;
   // rest[mask][j] : coût minimal en partant du butin j (déjà pris), avec `mask` restant à prendre, jusqu'à une sortie
   const rest = Array.from({ length: 1 << m }, () => new Int32Array(m).fill(INF));
@@ -102,6 +107,10 @@ function makeHeuristic(L, goalAll) {
 //   requireTiles : liste de Set de cases ; le joueur doit passer par au moins une case de chaque Set
 //   forbidBump   : Set de cases que le joueur n'a pas le droit de toucher (action dirigée vers elles)
 //   requireBump  : liste de Set de cases ; le joueur doit toucher au moins une case de chaque Set
+//   ghost        : true = ne jamais être repéré
+//   alert        : true = être repéré au moins une fois
+//   exits        : Set de cases de sortie autorisées pour finir
+//   weight       : poids de l'heuristique (1 = exact ; > 1 = plus rapide, non garanti optimal)
 //   maxStates    : plafond d'états explorés
 export function solve(L, opts = {}) {
   const goalAll = !!opts.goalAll;
@@ -115,8 +124,13 @@ export function solve(L, opts = {}) {
   const needKinds = forbid.size > 0 || require.length > 0;
   const nReq = require.length;
   const nRT = requireTiles.length;
-  const fullFlags = (1 << (nReq + nRT + requireBump.length)) - 1;
-  const h = makeHeuristic(L, goalAll);
+  const ghost = !!opts.ghost, exits = opts.exits || null;
+  const bitAlert = opts.alert ? 1 << (nReq + nRT + requireBump.length) : 0;
+  const fullFlags = ((1 << (nReq + nRT + requireBump.length)) - 1) | bitAlert;
+  const h0 = makeHeuristic(L, goalAll, opts.exits || null);
+  // weight > 1 : recherche gloutonne (solution non garantie optimale, mais trouvée bien plus vite)
+  const weight = opts.weight || 1;
+  const h = weight === 1 ? h0 : (S) => { const v = h0(S); return v >= INF ? INF : Math.ceil(v * weight); };
 
   let cap = 1 << 16;
   let parent = new Int32Array(cap);
@@ -132,7 +146,7 @@ export function solve(L, opts = {}) {
   const nodes = []; // état en attente d'expansion (libéré ensuite)
   const flagsOf = [];
   const buckets = [];
-  let count = 0;
+  let count = 0, cur = 0;
 
   const push = (S, flags, par, a, g) => {
     const key = stateKey(S) + String.fromCharCode(flags + 1);
@@ -151,6 +165,7 @@ export function solve(L, opts = {}) {
     nodes[id] = S;
     const f = g + h(S);
     (buckets[f] || (buckets[f] = [])).push(id);
+    if (f < cur) cur = f; // heuristique pondérée : un état peut retomber dans un seau déjà passé
   };
 
   const S0 = initState(L);
@@ -159,11 +174,12 @@ export function solve(L, opts = {}) {
   push(S0, fl0, -1, 0, 0);
 
   let expanded = 0;
-  for (let f = 0; f < buckets.length; f++) {
+  for (cur = 0; cur < buckets.length;) {
+    const f = cur;
     const b = buckets[f];
-    if (!b) continue;
+    if (!b || !b.length) { cur++; continue; }
     // LIFO dans un même f : on creuse d'abord les états les plus avancés
-    while (b.length) {
+    {
       const id = b.pop();
       const S = nodes[id];
       if (S === null || S.t + h(S) !== f) continue; // entrée caduque
@@ -185,23 +201,36 @@ export function solve(L, opts = {}) {
         }
         const N = step(L, S, a, goalAll, null);
         if (!N || N.status === 1) continue;
+        if (ghost && N.al > 0) continue;
         if (forbidTiles && forbidTiles.has(N.p)) continue;
         let fl = flags;
+        if (bitAlert && N.al > 0) fl |= bitAlert;
         if (nReq && kind) { const k = require.indexOf(kind); if (k >= 0) fl |= 1 << k; }
         for (let k = 0; k < nRT; k++) if (requireTiles[k].has(N.p)) fl |= 1 << (nReq + k);
         if (target >= 0) for (let k = 0; k < requireBump.length; k++) if (requireBump[k].has(target)) fl |= 1 << (nReq + nRT + k);
         if (N.status === 2) {
-          if (fl !== fullFlags) continue;
+          if (fl !== fullFlags || (exits && !exits.has(N.p))) continue;
           const acts = [a];
           for (let c = id; parent[c] >= 0; c = parent[c]) acts.push(via[c]);
           acts.reverse();
-          return { turns: acts.length, actions: acts, code: acts.map((x) => ACTION_CODES[x]).join(''), explored: count, expanded };
+          return { turns: acts.length, actions: acts, code: acts.map((x) => ACTION_CODES[x]).join(''), explored: count, expanded, exact: weight === 1, alerts: N.al, exit: N.p };
         }
         push(N, fl, id, a, N.t);
       }
       if (count > maxStates) return { turns: -1, explored: count, expanded, aborted: true };
     }
-    buckets[f] = null;
   }
   return { turns: -1, explored: count, expanded };
+}
+
+// Natures d'action utilisées par une solution (pour décrire une route).
+export function kindsOf(L, actions) {
+  const out = new Set();
+  let S = initState(L);
+  for (const a of actions) {
+    out.add(actionKind(L, S, a));
+    S = step(L, S, a, false, null);
+    if (!S || S.status !== 0) break;
+  }
+  return out;
 }
